@@ -1,0 +1,87 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * Minimal fake Supabase client for tests: chainable query builder over
+ * in-memory tables, RPC recording, and a scriptable auth stub.
+ * No network, no credentials.
+ */
+
+export interface FakeSupabaseOptions {
+  tables: Record<string, any[]>;
+  authUserId?: string;
+  validPassword?: string;
+  rpcErrors?: Record<string, string>;
+}
+
+export function makeFakeSupabase(options: FakeSupabaseOptions) {
+  const tables: Record<string, any[]> = JSON.parse(JSON.stringify(options.tables));
+  const calls: any[] = [];
+  const authCalls: any[] = [];
+
+  class Builder implements PromiseLike<any> {
+    op = 'select';
+    filters: Array<[string, any]> = [];
+    singleMode = false;
+    updateObj: any = null;
+
+    constructor(private readonly table: string) {}
+
+    select() { return this; }
+    eq(column: string, value: any) { this.filters.push([column, value]); return this; }
+    order() { return this; }
+    update(obj: any) { this.op = 'update'; this.updateObj = obj; return this; }
+    single() { this.singleMode = true; return this; }
+
+    private execute(): any {
+      let rows = [...(tables[this.table] ?? [])];
+      for (const [column, value] of this.filters) {
+        rows = rows.filter((r) => r[column] === value);
+      }
+      if (this.op === 'update') {
+        for (const row of rows) Object.assign(row, this.updateObj);
+        return { data: rows, error: null };
+      }
+      if (this.singleMode) {
+        return rows.length > 0
+          ? { data: rows[0], error: null }
+          : { data: null, error: { message: 'Row not found' } };
+      }
+      return { data: rows, error: null };
+    }
+
+    then(onFulfilled?: any, onRejected?: any) {
+      return Promise.resolve().then(() => this.execute()).then(onFulfilled, onRejected);
+    }
+  }
+
+  const client: any = {
+    from(table: string) {
+      calls.push({ table });
+      return new Builder(table);
+    },
+    rpc: async (name: string, args: any) => {
+      calls.push({ rpc: name, args });
+      const message = options.rpcErrors?.[name];
+      return message ? { data: null, error: { message } } : { data: null, error: null };
+    },
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() { /* noop */ } } } }),
+      signInWithPassword: async ({ email, password }: any) => {
+        authCalls.push({ method: 'signInWithPassword', email, password });
+        if (password === options.validPassword) {
+          return {
+            data: { user: { id: options.authUserId }, session: { access_token: 'fake' } },
+            error: null,
+          };
+        }
+        return { data: { user: null, session: null }, error: { message: 'Invalid login credentials' } };
+      },
+      signOut: async () => {
+        authCalls.push({ method: 'signOut' });
+        return { error: null };
+      },
+    },
+  };
+
+  return { client, calls, authCalls, tables };
+}

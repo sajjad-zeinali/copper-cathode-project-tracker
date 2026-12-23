@@ -1,0 +1,82 @@
+import type { ReactNode } from 'react';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/AppShell';
+import { ErrorState, LoadingState } from './components/ui';
+import { SessionProvider, useSession } from './context/SessionContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { getTaskRepository } from './data/repository';
+import { useProjectData, type ProjectData } from './lib/useTasks';
+import { AllTasksPage } from './pages/AllTasksPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { LoginPage } from './pages/LoginPage';
+import { MyTasksPage } from './pages/MyTasksPage';
+import { ReviewsPage } from './pages/ReviewsPage';
+import { TaskDetailsPage } from './pages/TaskDetailsPage';
+
+/**
+ * UX route boundary only: unauthenticated visitors see the login page.
+ * This is NOT a security boundary — real access control is enforced by
+ * Supabase RLS/RPCs. Local preview (unconfigured builds only) is explicitly
+ * not sign-in.
+ */
+function RequireSession({ children }: { children: ReactNode }) {
+  const { authLoading, isAuthenticated, isPreview } = useSession();
+  if (authLoading) return <LoadingState label="Restoring your session…" />;
+  if (!isAuthenticated && !isPreview) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+function RoutedApp() {
+  const session = useSession();
+  const dataEnabled = !session.backendConfigured || session.isAuthenticated || session.isPreview;
+  const { data, status, error, retry } = useProjectData(dataEnabled);
+  const members = data?.members ?? [];
+  const repository = getTaskRepository() ?? undefined;
+
+  const shell = (page: (data: ProjectData) => ReactNode) => (
+    <RequireSession>
+      <AppShell members={members}>
+        {status === 'loading' && <LoadingState label="Loading project data…" />}
+        {status === 'error' && <ErrorState message={error ?? 'Failed to load project data.'} onRetry={retry} />}
+        {status === 'ready' && data && page(data)}
+      </AppShell>
+    </RequireSession>
+  );
+
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage members={members} membersReady={status === 'ready'} />} />
+      <Route path="/" element={shell((d) => <DashboardPage tasks={d.tasks} members={d.members} />)} />
+      <Route path="/tasks" element={shell((d) => <AllTasksPage tasks={d.tasks} nodes={d.nodes} members={d.members} />)} />
+      <Route
+        path="/tasks/:taskId"
+        element={shell((d) => (
+          <TaskDetailsPage
+            tasks={d.tasks}
+            members={d.members}
+            repository={repository}
+            currentUserId={session.currentUserId}
+            currentIsOwner={session.profile?.isOwner ?? false}
+            canMutate={session.isAuthenticated}
+            onDataChange={retry}
+          />
+        ))}
+      />
+      <Route path="/my-tasks" element={shell((d) => <MyTasksPage tasks={d.tasks} members={d.members} />)} />
+      <Route path="/reviews" element={shell((d) => <ReviewsPage tasks={d.tasks} members={d.members} />)} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <SessionProvider>
+      <ThemeProvider>
+        <HashRouter>
+          <RoutedApp />
+        </HashRouter>
+      </ThemeProvider>
+    </SessionProvider>
+  );
+}

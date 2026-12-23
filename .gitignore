@@ -1,0 +1,34 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Environment / secrets — never commit. Only the example file is tracked.
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs and OS/editor noise
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local agent tooling (installed skills are machine-local, never published)
+.agents/
+skills-lock.json
+.playwright-mcp/
+
+# Private project corpus — local only, never publish to the public repo.
+# Generated outputs (src/data fixture JSON, supabase/seed SQL) are committed;
+# the offline generators and their private source documents stay local.
+*.pdf
+*.docx
+PHASE-*.md
+FINAL-TASK-*.md
+Phase-06-Task-Allocation/
+Phase-07-Implementation/
+BACKUP-REMEDIATION-*/
+scripts/

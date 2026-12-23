@@ -1,0 +1,22 @@
+[
+ {
+  "id": "ali",
+  "displayName": "Ali",
+  "isOwner": false
+ },
+ {
+  "id": "helia",
+  "displayName": "Helia",
+  "isOwner": false
+ },
+ {
+  "id": "sajjad",
+  "displayName": "Sajjad",
+  "isOwner": true
+ },
+ {
+  "id": "tahura",
+  "displayName": "Tahura",
+  "isOwner": false
+ }
+]

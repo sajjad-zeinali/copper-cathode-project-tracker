@@ -1,0 +1,373 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { LifecyclePanel } from '../components/LifecyclePanel';
+import type { TaskRepository } from '../data/repository';
+import {
+  ActualExecutor,
+  ContributorList,
+  DependencyStatusText,
+  EffortDisplay,
+  EmptyState,
+  MemberLine,
+  StatusBadge,
+  SuggestedAssignee,
+  TaskIdWithCopy,
+} from '../components/ui';
+import { dependencyStatus, downstreamIds, formatHours } from '../lib/taskUtils';
+import type { ActivityEntry, Member, ReviewEntry, Task } from '../types/task';
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="panel detail-section" aria-labelledby={`sec-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`}>
+      <h2 id={`sec-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Prose({ text }: { text: string }) {
+  return text && text !== '—' ? <p className="prose">{text}</p> : <p className="muted">None recorded.</p>;
+}
+
+function DependencyList({
+  label,
+  ids,
+  tasksById,
+  note,
+}: {
+  label: string;
+  ids: string[];
+  tasksById: Map<string, Task>;
+  note?: string;
+}) {
+  return (
+    <div>
+      <h3 className="subsection-title">{label}</h3>
+      {note && <p className="muted small">{note}</p>}
+      {ids.length === 0 ? (
+        <p className="muted">None.</p>
+      ) : (
+        <ul className="dependency-list">
+          {ids.map((id) => {
+            const dep = tasksById.get(id);
+            return (
+              <li key={id}>
+                <TaskIdWithCopy taskId={id} />
+                {dep ? (
+                  <>
+                    <Link to={`/tasks/${encodeURIComponent(id)}`}>{dep.title}</Link>{' '}
+                    <StatusBadge status={dep.status} />
+                  </>
+                ) : (
+                  <span className="muted">Unknown task</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const EVENT_LABELS: Record<string, string> = {
+  started: 'Started',
+  contributor_added: 'Contributor added',
+  blocked: 'Blocked',
+  unblocked: 'Unblocked',
+  released: 'Released',
+  submitted_for_review: 'Submitted for review',
+  review_approved: 'Review approved',
+  review_rejected: 'Review rejected',
+  suggested_assignee_changed: 'Suggested Assignee changed',
+};
+
+const PREVIEW_REPO: TaskRepository = {
+  listMembers: async () => [],
+  listNodes: async () => [],
+  listTasks: async () => [],
+  getTask: async () => undefined,
+  getTaskActivity: async () => [],
+  getTaskReviews: async () => [],
+  startTask: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
+  addContributor: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
+  blockTask: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
+  unblockTask: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
+  releaseTask: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
+  submitForReview: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
+  reviewTask: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
+  setSuggestedAssignee: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
+};
+
+export function TaskDetailsPage({
+  tasks,
+  members,
+  repository: repositoryProp,
+  currentUserId = null,
+  currentIsOwner = false,
+  canMutate = false,
+  onDataChange,
+}: {
+  tasks: Task[];
+  members: Member[];
+  repository?: TaskRepository;
+  currentUserId?: string | null;
+  currentIsOwner?: boolean;
+  canMutate?: boolean;
+  onDataChange?: () => Promise<void> | void;
+}) {
+  const repository = repositoryProp ?? PREVIEW_REPO;
+  const { taskId: rawId } = useParams();
+  const taskId = rawId ? decodeURIComponent(rawId) : '';
+  const membersById = new Map(members.map((m) => [m.id, m]));
+  const tasksById = new Map(tasks.map((t) => [t.id, t]));
+  const task = tasksById.get(taskId);
+
+  const [activity, setActivity] = useState<ActivityEntry[]>([]);
+  const [reviews, setReviews] = useState<ReviewEntry[]>([]);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+
+  const loadHistory = useCallback(async () => {
+    if (!task) return;
+    try {
+      const [a, r] = await Promise.all([
+        repository.getTaskActivity(task.id),
+        repository.getTaskReviews(task.id),
+      ]);
+      setActivity(a);
+      setReviews(r);
+      setHistoryError(null);
+    } catch (err) {
+      setHistoryError(err instanceof Error ? err.message : 'Failed to load history.');
+    }
+  }, [repository, task]);
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
+
+  const handleMutated = useCallback(async () => {
+    await onDataChange?.();
+    await loadHistory();
+  }, [onDataChange, loadHistory]);
+
+  if (!task) {
+    return (
+      <div className="page">
+        <EmptyState
+          title="Task not found"
+          message={`No fixture task with ID “${taskId}” exists. Check the ID from All Tasks.`}
+        >
+          <p><Link to="/tasks">← Back to All Tasks</Link></p>
+        </EmptyState>
+      </div>
+    );
+  }
+
+  const deps = dependencyStatus(task, tasks);
+  const downstream = downstreamIds(task.id, tasks);
+  const reviewer = task.reviewerId ? (membersById.get(task.reviewerId) ?? null) : null;
+  const owner = members.find((m) => m.isOwner) ?? null;
+
+  return (
+    <div className="page">
+      <p className="back-link"><Link to="/tasks">← All Tasks</Link></p>
+
+      <header className="detail-header">
+        <div className="detail-title-row">
+          <TaskIdWithCopy taskId={task.id} />
+          <StatusBadge status={task.status} />
+          {task.tags.includes('[COL]') && <span className="tag-chip">[COL]</span>}
+        </div>
+        <h1>{task.title}</h1>
+        <p className="muted">
+          Category {task.categoryL1}.0 — {task.categoryLabel} · Parent {task.parentId} ·{' '}
+          {task.complexity} complexity
+          {task.tags.length > 0 && <> · Tags: {task.tags.join(' ')}</>}
+        </p>
+      </header>
+
+      <div className="detail-grid">
+        <div className="detail-main">
+          <Section title="Description"><Prose text={task.description} /></Section>
+          <Section title="Expected Output"><Prose text={task.expectedOutput} /></Section>
+          <Section title="Definition of Done"><Prose text={task.definitionOfDone} /></Section>
+
+          <Section title="Inputs">
+            <Prose text={task.inputsText} />
+            <p className="muted small">
+              Inputs are shown verbatim from the WBS. Resource/access steps recorded in a
+              task’s Inputs (for example the 1.2.x access tasks) appear here unchanged.
+            </p>
+          </Section>
+
+          <Section title="Dependencies">
+            <DependencyStatusText completed={deps.hardCompleted} total={deps.hardTotal} />
+            {deps.approvalBlocked && (
+              <p className="warning-note" role="note">
+                Approval is blocked until all direct hard dependencies are Completed.
+                Starting or submitting now would only warn in the backend phase.
+              </p>
+            )}
+            <DependencyList
+              label="Hard dependencies"
+              ids={task.hardDependencyIds}
+              tasksById={tasksById}
+              note="Warn at Start/Submit; block Approve until Completed."
+            />
+            <DependencyList
+              label="Conditional dependencies (never block)"
+              ids={task.conditionalDependencyIds}
+              tasksById={tasksById}
+            />
+            <DependencyList
+              label="Downstream (derived — tasks that hard-depend on this one)"
+              ids={downstream}
+              tasksById={tasksById}
+            />
+            <h3 className="subsection-title">Decision gates (display only)</h3>
+            <Prose text={task.gateText} />
+            {task.decRefs.length > 0 && (
+              <p className="muted small">
+                DEC references ({task.decRefs.join(', ')}) are shown for context only in v1;
+                there is no DEC tracking state.
+              </p>
+            )}
+          </Section>
+
+          <Section title="Collaboration and verification">
+            <Prose text={task.collaborationText} />
+          </Section>
+
+          <Section title="Review notes">
+            {historyError && <p className="form-errors" role="alert">Could not load history: {historyError}</p>}
+            {reviews.length === 0 ? (
+              <p className="muted">
+                No reviews yet. Decisions are recorded immutably; rejection returns the
+                task to In Progress with notes preserved.
+              </p>
+            ) : (
+              <ul className="history-list">
+                {reviews.map((r) => (
+                  <li key={r.id}>
+                    <strong>{r.decision === 'approved' ? 'Approved' : 'Rejected'}</strong>
+                    {' by '}{membersById.get(r.reviewerId)?.displayName ?? r.reviewerId}
+                    {' · cycle '}{r.cycleNo}
+                    {' · '}{new Date(r.createdAt).toLocaleString()}
+                    {r.notes && <span className="block">“{r.notes}”</span>}
+                    {r.telegramRefAtReview && (
+                      <span className="block small">
+                        Telegram at review:{' '}
+                        <a href={r.telegramRefAtReview} target="_blank" rel="noreferrer">{r.telegramRefAtReview}</a>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section title="Activity history">
+            {activity.length === 0 ? (
+              <p className="muted">
+                No activity yet. Starts, contributor changes, blocks, releases, submissions
+                and reviews will appear here as an append-only timeline.
+              </p>
+            ) : (
+              <ol className="history-list">
+                {activity.map((a) => (
+                  <li key={a.id}>
+                    <strong>{EVENT_LABELS[a.eventType] ?? a.eventType}</strong>
+                    {' by '}{membersById.get(a.actorId)?.displayName ?? a.actorId}
+                    {' · '}{new Date(a.createdAt).toLocaleString()}
+                    {a.details && <span className="block">“{a.details}”</span>}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Section>
+        </div>
+
+        <aside className="detail-side">
+          <div className="panel">
+            <h2>People and effort</h2>
+            <dl className="meta-list">
+              <div>
+                <dt>Status</dt>
+                <dd><StatusBadge status={task.status} /></dd>
+              </div>
+              <div>
+                <dt>Suggested Assignee (advisory)</dt>
+                <dd>
+                  <SuggestedAssignee task={task} members={membersById} />
+                  <span className="muted small block">
+                    {owner ? `Only ${owner.displayName} may change or clear this (backend phase).` : 'Owner-only editing arrives with the backend.'}{' '}
+                    It never restricts who may start the task.
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Actual Executor</dt>
+                <dd><ActualExecutor task={task} members={membersById} /></dd>
+              </div>
+              <div>
+                <dt>Contributors</dt>
+                <dd><ContributorList task={task} members={membersById} /></dd>
+              </div>
+              <div>
+                <dt>Reviewer</dt>
+                <dd><MemberLine label="Reviewer" member={reviewer} emptyText="None yet" /></dd>
+              </div>
+              <div>
+                <dt>Blocked reason</dt>
+                <dd>{task.blockedReason ? <span>{task.blockedReason}</span> : <span className="muted">—</span>}</dd>
+              </div>
+              <div>
+                <dt>Expected Effort</dt>
+                <dd>
+                  <EffortDisplay task={task} />
+                  <span className="muted small block">
+                    Low {formatHours(task.effort.low)}h · Most likely {formatHours(task.effort.mostLikely)}h ·{' '}
+                    High {formatHours(task.effort.high)}h · Expected {formatHours(task.effort.expected)}h
+                    {task.effortProvisional && ' · provisional 1/1/1/1 estimate'}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Skills</dt>
+                <dd>{task.skills !== '—' ? task.skills : <span className="muted">None recorded</span>}</dd>
+              </div>
+              <div>
+                <dt>Report map</dt>
+                <dd>{task.mapRef !== '—' ? task.mapRef : <span className="muted">None recorded</span>}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="panel">
+            <h2>Telegram reference</h2>
+            {task.telegramRef ? (
+              <p><a href={task.telegramRef} target="_blank" rel="noreferrer">{task.telegramRef}</a></p>
+            ) : (
+              <p className="muted">
+                No Telegram reference submitted. In the backend phase the executor posts
+                output to Telegram with the task ID in the caption (use the copy button
+                above) and may attach the message link when submitting for review.
+              </p>
+            )}
+          </div>
+
+          <LifecyclePanel
+            task={task}
+            members={members}
+            currentUserId={currentUserId}
+            currentIsOwner={currentIsOwner}
+            canMutate={canMutate}
+            repository={repository}
+            onDone={handleMutated}
+          />
+        </aside>
+      </div>
+    </div>
+  );
+}

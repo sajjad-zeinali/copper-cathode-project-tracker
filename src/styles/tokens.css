@@ -1,0 +1,67 @@
+/* Design tokens — Notion/Vercel/Linear-inspired, restrained.
+   Theme is selected by [data-theme] on <html> (see ThemeContext). */
+:root,
+:root[data-theme='light'] {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-subtle: #f1f0ec;
+  --border: #e2e1db;
+  --border-strong: #cfcec6;
+  --text: #20242a;
+  --text-muted: #676e78;
+  --accent: #a85a28;
+  --accent-hover: #8f4c20;
+  --accent-text: #ffffff;
+  --focus: #2563eb;
+
+  --status-not-started-bg: #ececea;
+  --status-not-started-text: #555b63;
+  --status-in-progress-bg: #e2ebfd;
+  --status-in-progress-text: #1e40af;
+  --status-blocked-bg: #fde4e1;
+  --status-blocked-text: #9b2c20;
+  --status-under-review-bg: #fdf0d5;
+  --status-under-review-text: #8a5a00;
+  --status-completed-bg: #dcf2e3;
+  --status-completed-text: #14632f;
+
+  --bar-not-started: #9aa0a8;
+  --bar-in-progress: #4a7dd6;
+  --bar-blocked: #d95b4a;
+  --bar-under-review: #e3ac3a;
+  --bar-completed: #3aa564;
+
+  --radius: 8px;
+  --radius-small: 6px;
+}
+
+:root[data-theme='dark'] {
+  --bg: #14161a;
+  --surface: #1d2026;
+  --surface-subtle: #24272f;
+  --border: #2f333d;
+  --border-strong: #434956;
+  --text: #e7e9ec;
+  --text-muted: #9aa3af;
+  --accent: #d98343;
+  --accent-hover: #e89a5f;
+  --accent-text: #1c1206;
+  --focus: #7aa5f8;
+
+  --status-not-started-bg: #2b2f37;
+  --status-not-started-text: #c3c9d1;
+  --status-in-progress-bg: #1e3357;
+  --status-in-progress-text: #a9c6fb;
+  --status-blocked-bg: #4d2622;
+  --status-blocked-text: #f3b3a9;
+  --status-under-review-bg: #4d3d17;
+  --status-under-review-text: #f5d78e;
+  --status-completed-bg: #1d4230;
+  --status-completed-text: #9fe3bb;
+
+  --bar-not-started: #6d7681;
+  --bar-in-progress: #5b8fe0;
+  --bar-blocked: #e07a63;
+  --bar-under-review: #eac05e;
+  --bar-completed: #4cbf7c;
+}

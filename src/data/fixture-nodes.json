@@ -1,0 +1,2872 @@
+[
+ {
+  "id": "1.0",
+  "title": "Project Setup and Coordination",
+  "level": "L1",
+  "parentId": null,
+  "sortOrder": 0
+ },
+ {
+  "id": "1.1",
+  "title": "Team confirmation and working roles",
+  "level": "L2",
+  "parentId": "1.0",
+  "sortOrder": 1
+ },
+ {
+  "id": "1.1.1",
+  "title": "Team confirmation and role functions",
+  "level": "L3",
+  "parentId": "1.1",
+  "sortOrder": 2
+ },
+ {
+  "id": "1.1.1.1",
+  "title": "Confirm member identities for the cover page",
+  "level": "L4",
+  "parentId": "1.1.1",
+  "sortOrder": 3
+ },
+ {
+  "id": "1.1.1.2",
+  "title": "Define role *functions* (not persons)",
+  "level": "L4",
+  "parentId": "1.1.1",
+  "sortOrder": 4
+ },
+ {
+  "id": "1.1.2",
+  "title": "Decision and integration procedures",
+  "level": "L3",
+  "parentId": "1.1",
+  "sortOrder": 5
+ },
+ {
+  "id": "1.1.2.1",
+  "title": "Agree decision and approval procedure",
+  "level": "L4",
+  "parentId": "1.1.2",
+  "sortOrder": 6
+ },
+ {
+  "id": "1.2",
+  "title": "Missing-resource acquisition",
+  "level": "L2",
+  "parentId": "1.0",
+  "sortOrder": 7
+ },
+ {
+  "id": "1.2.1",
+  "title": "Resource acquisition requests",
+  "level": "L3",
+  "parentId": "1.2",
+  "sortOrder": 8
+ },
+ {
+  "id": "1.2.1.1",
+  "title": "Request Workshop Session 3 slides (financial studies)",
+  "level": "L4",
+  "parentId": "1.2.1",
+  "sortOrder": 9
+ },
+ {
+  "id": "1.2.1.2",
+  "title": "Request Workshop Session 4 / Excel case materials",
+  "level": "L4",
+  "parentId": "1.2.1",
+  "sortOrder": 10
+ },
+ {
+  "id": "1.2.1.3",
+  "title": "Obtain Behinyab Excel files",
+  "level": "L4",
+  "parentId": "1.2.1",
+  "sortOrder": 11
+ },
+ {
+  "id": "1.2.1.4",
+  "title": "Obtain Peters & Timmerhaus textbook access",
+  "level": "L4",
+  "parentId": "1.2.1",
+  "sortOrder": 12
+ },
+ {
+  "id": "1.2.2",
+  "title": "Registers and inventory",
+  "level": "L3",
+  "parentId": "1.2",
+  "sortOrder": 13
+ },
+ {
+  "id": "1.2.2.1",
+  "title": "Build the project source register",
+  "level": "L4",
+  "parentId": "1.2.2",
+  "sortOrder": 14
+ },
+ {
+  "id": "1.2.2.2",
+  "title": "Inventory any further lecture decks received",
+  "level": "L4",
+  "parentId": "1.2.2",
+  "sortOrder": 15
+ },
+ {
+  "id": "1.2.3",
+  "title": "Data-source access, fallbacks and credential-safe procedures",
+  "level": "L3",
+  "parentId": "1.2",
+  "sortOrder": 16
+ },
+ {
+  "id": "1.2.3.1",
+  "title": "Check Trade Map access and fallback",
+  "level": "L4",
+  "parentId": "1.2.3",
+  "sortOrder": 17
+ },
+ {
+  "id": "1.2.3.2",
+  "title": "Check LME price-data access and fallback",
+  "level": "L4",
+  "parentId": "1.2.3",
+  "sortOrder": 18
+ },
+ {
+  "id": "1.2.3.3",
+  "title": "Check IME portal access and fallback",
+  "level": "L4",
+  "parentId": "1.2.3",
+  "sortOrder": 19
+ },
+ {
+  "id": "1.2.3.4",
+  "title": "Check Behinyab access and fallback",
+  "level": "L4",
+  "parentId": "1.2.3",
+  "sortOrder": 20
+ },
+ {
+  "id": "1.2.3.5",
+  "title": "Check other sources access (ICSG, USGS, Codal, geological, standards)",
+  "level": "L4",
+  "parentId": "1.2.3",
+  "sortOrder": 21
+ },
+ {
+  "id": "1.3",
+  "title": "Research and citation standards",
+  "level": "L2",
+  "parentId": "1.0",
+  "sortOrder": 22
+ },
+ {
+  "id": "1.3.1",
+  "title": "Evidence and source-record standards",
+  "level": "L3",
+  "parentId": "1.3",
+  "sortOrder": 23
+ },
+ {
+  "id": "1.3.1.1",
+  "title": "Adopt the evidence standard",
+  "level": "L4",
+  "parentId": "1.3.1",
+  "sortOrder": 24
+ },
+ {
+  "id": "1.3.1.2",
+  "title": "Define the source-record template",
+  "level": "L4",
+  "parentId": "1.3.1",
+  "sortOrder": 25
+ },
+ {
+  "id": "1.3.2",
+  "title": "Citation and verification standards",
+  "level": "L3",
+  "parentId": "1.3",
+  "sortOrder": 26
+ },
+ {
+  "id": "1.3.2.1",
+  "title": "Define report citation format",
+  "level": "L4",
+  "parentId": "1.3.2",
+  "sortOrder": 27
+ },
+ {
+  "id": "1.4",
+  "title": "Common assumptions and data conventions",
+  "level": "L2",
+  "parentId": "1.0",
+  "sortOrder": 28
+ },
+ {
+  "id": "1.4.1",
+  "title": "Registers and conventions",
+  "level": "L3",
+  "parentId": "1.4",
+  "sortOrder": 29
+ },
+ {
+  "id": "1.4.1.1",
+  "title": "Create the assumptions register template",
+  "level": "L4",
+  "parentId": "1.4.1",
+  "sortOrder": 30
+ },
+ {
+  "id": "1.4.1.2",
+  "title": "Define unit/symbol/currency conventions",
+  "level": "L4",
+  "parentId": "1.4.1",
+  "sortOrder": 31
+ },
+ {
+  "id": "1.4.2",
+  "title": "Parameter fields and rounding rules",
+  "level": "L3",
+  "parentId": "1.4",
+  "sortOrder": 32
+ },
+ {
+  "id": "1.4.2.1",
+  "title": "Define model parameter fields",
+  "level": "L4",
+  "parentId": "1.4.2",
+  "sortOrder": 33
+ },
+ {
+  "id": "1.5",
+  "title": "Document and calculation-model management",
+  "level": "L2",
+  "parentId": "1.0",
+  "sortOrder": 34
+ },
+ {
+  "id": "1.5.1",
+  "title": "File structure and workbook specification",
+  "level": "L3",
+  "parentId": "1.5",
+  "sortOrder": 35
+ },
+ {
+  "id": "1.5.1.1",
+  "title": "Define project file structure procedure",
+  "level": "L4",
+  "parentId": "1.5.1",
+  "sortOrder": 36
+ },
+ {
+  "id": "1.5.1.2",
+  "title": "Specify the calculation workbook structure",
+  "level": "L4",
+  "parentId": "1.5.1",
+  "sortOrder": 37
+ },
+ {
+  "id": "1.5.2",
+  "title": "Versioning and change control",
+  "level": "L3",
+  "parentId": "1.5",
+  "sortOrder": 38
+ },
+ {
+  "id": "1.5.2.1",
+  "title": "Define version and backup procedure",
+  "level": "L4",
+  "parentId": "1.5.2",
+  "sortOrder": 39
+ },
+ {
+  "id": "1.6",
+  "title": "Integration, review and decision procedures",
+  "level": "L2",
+  "parentId": "1.0",
+  "sortOrder": 40
+ },
+ {
+  "id": "1.6.1",
+  "title": "Integration, consistency and gate procedures",
+  "level": "L3",
+  "parentId": "1.6",
+  "sortOrder": 41
+ },
+ {
+  "id": "1.6.1.1",
+  "title": "Define the chapter-integration checklist",
+  "level": "L4",
+  "parentId": "1.6.1",
+  "sortOrder": 42
+ },
+ {
+  "id": "1.6.1.2",
+  "title": "Define the cross-chapter consistency procedure",
+  "level": "L4",
+  "parentId": "1.6.1",
+  "sortOrder": 43
+ },
+ {
+  "id": "1.6.1.3",
+  "title": "Define review sign-off gates",
+  "level": "L4",
+  "parentId": "1.6.1",
+  "sortOrder": 44
+ },
+ {
+  "id": "1.6.2",
+  "title": "Decision-register maintenance",
+  "level": "L3",
+  "parentId": "1.6",
+  "sortOrder": 45
+ },
+ {
+  "id": "1.6.2.1",
+  "title": "Set up Decision Register maintenance",
+  "level": "L4",
+  "parentId": "1.6.2",
+  "sortOrder": 46
+ },
+ {
+  "id": "2.0",
+  "title": "Market Studies (Report Chapter 1)",
+  "level": "L1",
+  "parentId": null,
+  "sortOrder": 47
+ },
+ {
+  "id": "2.1",
+  "title": "Product definition — introduction, properties, grades, standards",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 48
+ },
+ {
+  "id": "2.1.1",
+  "title": "Product research",
+  "level": "L3",
+  "parentId": "2.1",
+  "sortOrder": 49
+ },
+ {
+  "id": "2.1.1.1",
+  "title": "Collect cathode product names, forms and uses",
+  "level": "L4",
+  "parentId": "2.1.1",
+  "sortOrder": 50
+ },
+ {
+  "id": "2.1.1.2",
+  "title": "Collect physical/chemical properties of copper cathode",
+  "level": "L4",
+  "parentId": "2.1.1",
+  "sortOrder": 51
+ },
+ {
+  "id": "2.1.1.3",
+  "title": "Identify grades/categories and differentiators",
+  "level": "L4",
+  "parentId": "2.1.1",
+  "sortOrder": 52
+ },
+ {
+  "id": "2.1.1.4",
+  "title": "Determine applicable standards",
+  "level": "L4",
+  "parentId": "2.1.1",
+  "sortOrder": 53
+ },
+ {
+  "id": "2.1.2",
+  "title": "Drafting",
+  "level": "L3",
+  "parentId": "2.1",
+  "sortOrder": 54
+ },
+ {
+  "id": "2.1.2.1",
+  "title": "Draft product subsections MKT-01…03",
+  "level": "L4",
+  "parentId": "2.1.2",
+  "sortOrder": 55
+ },
+ {
+  "id": "2.2",
+  "title": "Product and customs codes",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 56
+ },
+ {
+  "id": "2.2.1",
+  "title": "Code identification",
+  "level": "L3",
+  "parentId": "2.2",
+  "sortOrder": 57
+ },
+ {
+  "id": "2.2.1.1",
+  "title": "Find the ISIC product code",
+  "level": "L4",
+  "parentId": "2.2.1",
+  "sortOrder": 58
+ },
+ {
+  "id": "2.2.1.2",
+  "title": "Verify HS 8-digit tariff code(s)",
+  "level": "L4",
+  "parentId": "2.2.1",
+  "sortOrder": 59
+ },
+ {
+  "id": "2.2.1.3",
+  "title": "Identify codes for intermediates/by-products",
+  "level": "L4",
+  "parentId": "2.2.1",
+  "sortOrder": 60
+ },
+ {
+  "id": "2.2.2",
+  "title": "Drafting",
+  "level": "L3",
+  "parentId": "2.2",
+  "sortOrder": 61
+ },
+ {
+  "id": "2.2.2.1",
+  "title": "Draft codes subsection",
+  "level": "L4",
+  "parentId": "2.2.2",
+  "sortOrder": 62
+ },
+ {
+  "id": "2.3",
+  "title": "Environmental, health and safety (product level)",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 63
+ },
+ {
+  "id": "2.3.1",
+  "title": "SDS and environmental research",
+  "level": "L3",
+  "parentId": "2.3",
+  "sortOrder": 64
+ },
+ {
+  "id": "2.3.1.1",
+  "title": "Collect the cathode SDS",
+  "level": "L4",
+  "parentId": "2.3.1",
+  "sortOrder": 65
+ },
+ {
+  "id": "2.3.1.2",
+  "title": "Summarize product environmental profile",
+  "level": "L4",
+  "parentId": "2.3.1",
+  "sortOrder": 66
+ },
+ {
+  "id": "2.3.2",
+  "title": "Drafting",
+  "level": "L3",
+  "parentId": "2.3",
+  "sortOrder": 67
+ },
+ {
+  "id": "2.3.2.1",
+  "title": "Draft safety/environment subsections",
+  "level": "L4",
+  "parentId": "2.3.2",
+  "sortOrder": 68
+ },
+ {
+  "id": "2.4",
+  "title": "Iranian copper industry structure and active producers",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 69
+ },
+ {
+  "id": "2.4.1",
+  "title": "Producer and production data",
+  "level": "L3",
+  "parentId": "2.4",
+  "sortOrder": 70
+ },
+ {
+  "id": "2.4.1.1",
+  "title": "Extract active-producer list by ISIC",
+  "level": "L4",
+  "parentId": "2.4.1",
+  "sortOrder": 71
+ },
+ {
+  "id": "2.4.1.2",
+  "title": "Collect actual production by producer (parent heading — subtasks below are the executable tasks; parent itself non-executable)",
+  "level": "PARENT",
+  "parentId": "2.4.1",
+  "sortOrder": 72
+ },
+ {
+  "id": "2.4.1.2.1",
+  "title": "Collect actual production from company (Codal) reports",
+  "level": "L4",
+  "parentId": "2.4.1.2",
+  "sortOrder": 73
+ },
+ {
+  "id": "2.4.1.2.2",
+  "title": "Collect production from IME/association statistics and reconcile",
+  "level": "L4",
+  "parentId": "2.4.1.2",
+  "sortOrder": 74
+ },
+ {
+  "id": "2.4.2",
+  "title": "Operating factor and industry structure",
+  "level": "L3",
+  "parentId": "2.4",
+  "sortOrder": 75
+ },
+ {
+  "id": "2.4.2.1",
+  "title": "Derive the industry operating factor",
+  "level": "L4",
+  "parentId": "2.4.2",
+  "sortOrder": 76
+ },
+ {
+  "id": "2.4.2.2",
+  "title": "Describe industry structure",
+  "level": "L4",
+  "parentId": "2.4.2",
+  "sortOrder": 77
+ },
+ {
+  "id": "2.5",
+  "title": "Under-construction projects and future capacity",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 78
+ },
+ {
+  "id": "2.5.1",
+  "title": "Projects data",
+  "level": "L3",
+  "parentId": "2.5",
+  "sortOrder": 79
+ },
+ {
+  "id": "2.5.1.1",
+  "title": "Extract under-construction projects list",
+  "level": "L4",
+  "parentId": "2.5.1",
+  "sortOrder": 80
+ },
+ {
+  "id": "2.5.2",
+  "title": "Timing assumptions and forecast",
+  "level": "L3",
+  "parentId": "2.5",
+  "sortOrder": 81
+ },
+ {
+  "id": "2.5.2.1",
+  "title": "Document timing/distribution assumptions",
+  "level": "L4",
+  "parentId": "2.5.2",
+  "sortOrder": 82
+ },
+ {
+  "id": "2.5.2.2",
+  "title": "Forecast capacity entering service by year",
+  "level": "L4",
+  "parentId": "2.5.2",
+  "sortOrder": 83
+ },
+ {
+  "id": "2.6",
+  "title": "Trade statistics, apparent consumption and balance",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 84
+ },
+ {
+  "id": "2.6.1",
+  "title": "Trade data and quality control",
+  "level": "L3",
+  "parentId": "2.6",
+  "sortOrder": 85
+ },
+ {
+  "id": "2.6.1.1",
+  "title": "Collect import statistics (≥10 years)",
+  "level": "L4",
+  "parentId": "2.6.1",
+  "sortOrder": 86
+ },
+ {
+  "id": "2.6.1.2",
+  "title": "Collect export statistics (≥10 years)",
+  "level": "L4",
+  "parentId": "2.6.1",
+  "sortOrder": 87
+ },
+ {
+  "id": "2.6.1.3",
+  "title": "Run unit-value and triangulation checks",
+  "level": "L4",
+  "parentId": "2.6.1",
+  "sortOrder": 88
+ },
+ {
+  "id": "2.6.2",
+  "title": "Consumption and balance",
+  "level": "L3",
+  "parentId": "2.6",
+  "sortOrder": 89
+ },
+ {
+  "id": "2.6.2.1",
+  "title": "Calculate historical apparent consumption",
+  "level": "L4",
+  "parentId": "2.6.2",
+  "sortOrder": 90
+ },
+ {
+  "id": "2.6.2.2",
+  "title": "Build the historical supply–demand balance table",
+  "level": "L4",
+  "parentId": "2.6.2",
+  "sortOrder": 91
+ },
+ {
+  "id": "2.7",
+  "title": "Future domestic demand estimation",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 92
+ },
+ {
+  "id": "2.7.1",
+  "title": "Forecast method selection",
+  "level": "L3",
+  "parentId": "2.7",
+  "sortOrder": 93
+ },
+ {
+  "id": "2.7.1.1",
+  "title": "Select and justify the forecast method",
+  "level": "L4",
+  "parentId": "2.7.1",
+  "sortOrder": 94
+ },
+ {
+  "id": "2.7.2",
+  "title": "Forecast and scenarios",
+  "level": "L3",
+  "parentId": "2.7",
+  "sortOrder": 95
+ },
+ {
+  "id": "2.7.2.1",
+  "title": "Forecast production, trade and consumption (≥5 years)",
+  "level": "L4",
+  "parentId": "2.7.2",
+  "sortOrder": 96
+ },
+ {
+  "id": "2.7.2.2",
+  "title": "Define base and pessimistic scenarios",
+  "level": "L4",
+  "parentId": "2.7.2",
+  "sortOrder": 97
+ },
+ {
+  "id": "2.8",
+  "title": "International market and export potential",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 98
+ },
+ {
+  "id": "2.8.1",
+  "title": "World market data",
+  "level": "L3",
+  "parentId": "2.8",
+  "sortOrder": 99
+ },
+ {
+  "id": "2.8.1.1",
+  "title": "Collect world production/consumption by region (parent heading — subtasks below are the executable tasks; parent itself non-executable)",
+  "level": "PARENT",
+  "parentId": "2.8.1",
+  "sortOrder": 100
+ },
+ {
+  "id": "2.8.1.1.1",
+  "title": "Collect regional capacity, production and consumption",
+  "level": "L4",
+  "parentId": "2.8.1.1",
+  "sortOrder": 101
+ },
+ {
+  "id": "2.8.1.1.2",
+  "title": "Compile top producer/consumer rankings and grade/application shares",
+  "level": "L4",
+  "parentId": "2.8.1.1",
+  "sortOrder": 102
+ },
+ {
+  "id": "2.8.2",
+  "title": "Trade matrix and constraints",
+  "level": "L3",
+  "parentId": "2.8",
+  "sortOrder": 103
+ },
+ {
+  "id": "2.8.2.1",
+  "title": "Export-market research by region block (parent heading — subtasks below are the executable tasks)",
+  "level": "PARENT",
+  "parentId": "2.8.2",
+  "sortOrder": 104
+ },
+ {
+  "id": "2.8.2.1.1",
+  "title": "Collect Middle East & neighbouring trade block data",
+  "level": "L4",
+  "parentId": "2.8.2.1",
+  "sortOrder": 105
+ },
+ {
+  "id": "2.8.2.1.2",
+  "title": "Collect Asia-Pacific trade block data",
+  "level": "L4",
+  "parentId": "2.8.2.1",
+  "sortOrder": 106
+ },
+ {
+  "id": "2.8.2.1.3",
+  "title": "Collect Europe/Americas/Africa trade block data",
+  "level": "L4",
+  "parentId": "2.8.2.1",
+  "sortOrder": 107
+ },
+ {
+  "id": "2.8.2.1.4",
+  "title": "Build consolidated trade matrix and balances",
+  "level": "L4",
+  "parentId": "2.8.2.1",
+  "sortOrder": 108
+ },
+ {
+  "id": "2.8.2.2",
+  "title": "Assess logistics, sanctions and channel constraints",
+  "level": "L4",
+  "parentId": "2.8.2",
+  "sortOrder": 109
+ },
+ {
+  "id": "2.8.3",
+  "title": "Attainable shares",
+  "level": "L3",
+  "parentId": "2.8",
+  "sortOrder": 110
+ },
+ {
+  "id": "2.8.3.1",
+  "title": "Define attainable export shares",
+  "level": "L4",
+  "parentId": "2.8.3",
+  "sortOrder": 111
+ },
+ {
+  "id": "2.9",
+  "title": "Copper pricing analysis",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 112
+ },
+ {
+  "id": "2.9.1",
+  "title": "Price history research",
+  "level": "L3",
+  "parentId": "2.9",
+  "sortOrder": 113
+ },
+ {
+  "id": "2.9.1.1",
+  "title": "Collect LME cathode price history and basis",
+  "level": "L4",
+  "parentId": "2.9.1",
+  "sortOrder": 114
+ },
+ {
+  "id": "2.9.1.2",
+  "title": "Collect IME domestic price basis/history",
+  "level": "L4",
+  "parentId": "2.9.1",
+  "sortOrder": 115
+ },
+ {
+  "id": "2.9.2",
+  "title": "Price-basis decision and derivation",
+  "level": "L3",
+  "parentId": "2.9",
+  "sortOrder": 116
+ },
+ {
+  "id": "2.9.2.1",
+  "title": "Decide and document the adopted price basis",
+  "level": "L4",
+  "parentId": "2.9.2",
+  "sortOrder": 117
+ },
+ {
+  "id": "2.9.2.2",
+  "title": "Derive the adopted product price",
+  "level": "L4",
+  "parentId": "2.9.2",
+  "sortOrder": 118
+ },
+ {
+  "id": "2.9.3",
+  "title": "Drafting and feed-price basis",
+  "level": "L3",
+  "parentId": "2.9",
+  "sortOrder": 119
+ },
+ {
+  "id": "2.9.3.1",
+  "title": "Draft pricing subsection",
+  "level": "L4",
+  "parentId": "2.9.3",
+  "sortOrder": 120
+ },
+ {
+  "id": "2.9.3.2",
+  "title": "Collect feedstock price basis (conditional on purchased feed)",
+  "level": "L4",
+  "parentId": "2.9.3",
+  "sortOrder": 121
+ },
+ {
+  "id": "2.10",
+  "title": "Market conclusion and capacity justification",
+  "level": "L2",
+  "parentId": "2.0",
+  "sortOrder": 122
+ },
+ {
+  "id": "2.10.1",
+  "title": "Summary and shortage calculation",
+  "level": "L3",
+  "parentId": "2.10",
+  "sortOrder": 123
+ },
+ {
+  "id": "2.10.1.1",
+  "title": "Build the market summary table",
+  "level": "L4",
+  "parentId": "2.10.1",
+  "sortOrder": 124
+ },
+ {
+  "id": "2.10.1.2",
+  "title": "Calculate domestic shortage and attainable market",
+  "level": "L4",
+  "parentId": "2.10.1",
+  "sortOrder": 125
+ },
+ {
+  "id": "2.10.2",
+  "title": "Capacity proposal and drafting",
+  "level": "L3",
+  "parentId": "2.10",
+  "sortOrder": 126
+ },
+ {
+  "id": "2.10.2.1",
+  "title": "Propose the market-based capacity range",
+  "level": "L4",
+  "parentId": "2.10.2",
+  "sortOrder": 127
+ },
+ {
+  "id": "2.10.2.2",
+  "title": "Draft market conclusion and chapter introduction",
+  "level": "L4",
+  "parentId": "2.10.2",
+  "sortOrder": 128
+ },
+ {
+  "id": "3.0",
+  "title": "Technical Studies (Report Chapter 2)",
+  "level": "L1",
+  "parentId": null,
+  "sortOrder": 129
+ },
+ {
+  "id": "3.1",
+  "title": "Design bases and operating calendar",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 130
+ },
+ {
+  "id": "3.1.1",
+  "title": "Operating calendar decision",
+  "level": "L3",
+  "parentId": "3.1",
+  "sortOrder": 131
+ },
+ {
+  "id": "3.1.1.1",
+  "title": "Decide the operating calendar",
+  "level": "L4",
+  "parentId": "3.1.1",
+  "sortOrder": 132
+ },
+ {
+  "id": "3.1.2",
+  "title": "Rates and drafting",
+  "level": "L3",
+  "parentId": "3.1",
+  "sortOrder": 133
+ },
+ {
+  "id": "3.1.2.1",
+  "title": "Derive daily and hourly production rates",
+  "level": "L4",
+  "parentId": "3.1.2",
+  "sortOrder": 134
+ },
+ {
+  "id": "3.1.2.2",
+  "title": "Draft design-bases subsection (rates)",
+  "level": "L4",
+  "parentId": "3.1.2",
+  "sortOrder": 135
+ },
+ {
+  "id": "3.2",
+  "title": "Feed definition, ore characteristics and reserve assessment",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 136
+ },
+ {
+  "id": "3.2.1",
+  "title": "Feed data needs and collection",
+  "level": "L3",
+  "parentId": "3.2",
+  "sortOrder": 137
+ },
+ {
+  "id": "3.2.1.1",
+  "title": "Define the ore-characterization data set",
+  "level": "L4",
+  "parentId": "3.2.1",
+  "sortOrder": 138
+ },
+ {
+  "id": "3.2.1.2",
+  "title": "Region-specific reserve research programme (parent heading — subtasks below are the executable tasks)",
+  "level": "PARENT",
+  "parentId": "3.2.1",
+  "sortOrder": 139
+ },
+ {
+  "id": "3.2.1.2.1",
+  "title": "Compile national oxide-copper reserve inventory by region",
+  "level": "L4",
+  "parentId": "3.2.1.2",
+  "sortOrder": 140
+ },
+ {
+  "id": "3.2.1.2.2",
+  "title": "Compile shortlisted-region reserve/grade dossiers",
+  "level": "L4",
+  "parentId": "3.2.1.2",
+  "sortOrder": 141
+ },
+ {
+  "id": "3.2.1.2.3",
+  "title": "Compile ore-quality profiles per shortlisted region",
+  "level": "L4",
+  "parentId": "3.2.1.2",
+  "sortOrder": 142
+ },
+ {
+  "id": "3.2.1.2.4",
+  "title": "Screen reserve life vs capacity range",
+  "level": "L4",
+  "parentId": "3.2.1.2",
+  "sortOrder": 143
+ },
+ {
+  "id": "3.2.2",
+  "title": "Availability and specification",
+  "level": "L3",
+  "parentId": "3.2",
+  "sortOrder": 144
+ },
+ {
+  "id": "3.2.2.1",
+  "title": "Assess feed availability against capacity range",
+  "level": "L4",
+  "parentId": "3.2.2",
+  "sortOrder": 145
+ },
+ {
+  "id": "3.2.2.2",
+  "title": "Define purchased-feed specification (conditional)",
+  "level": "L4",
+  "parentId": "3.2.2",
+  "sortOrder": 146
+ },
+ {
+  "id": "3.2.3",
+  "title": "Drafting",
+  "level": "L3",
+  "parentId": "3.2",
+  "sortOrder": 147
+ },
+ {
+  "id": "3.2.3.1",
+  "title": "Draft raw-materials subsection",
+  "level": "L4",
+  "parentId": "3.2.3",
+  "sortOrder": 148
+ },
+ {
+  "id": "3.3",
+  "title": "Utilities — requirements, supply and pricing basis",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 149
+ },
+ {
+  "id": "3.3.1",
+  "title": "Water demand and supply",
+  "level": "L3",
+  "parentId": "3.3",
+  "sortOrder": 150
+ },
+ {
+  "id": "3.3.1.1",
+  "title": "Estimate process-water demand (gross, recycle, net)",
+  "level": "L4",
+  "parentId": "3.3.1",
+  "sortOrder": 151
+ },
+ {
+  "id": "3.3.1.2",
+  "title": "Research water supply options and price basis",
+  "level": "L4",
+  "parentId": "3.3.1",
+  "sortOrder": 152
+ },
+ {
+  "id": "3.3.2",
+  "title": "Electricity demand and supply",
+  "level": "L3",
+  "parentId": "3.3",
+  "sortOrder": 153
+ },
+ {
+  "id": "3.3.2.1",
+  "title": "Estimate electricity demand by stage (including EW)",
+  "level": "L4",
+  "parentId": "3.3.2",
+  "sortOrder": 154
+ },
+ {
+  "id": "3.3.2.2",
+  "title": "Research electricity supply, tariff and backup basis",
+  "level": "L4",
+  "parentId": "3.3.2",
+  "sortOrder": 155
+ },
+ {
+  "id": "3.3.3",
+  "title": "Other utilities and drafting",
+  "level": "L3",
+  "parentId": "3.3",
+  "sortOrder": 156
+ },
+ {
+  "id": "3.3.3.1",
+  "title": "Estimate other utilities",
+  "level": "L4",
+  "parentId": "3.3.3",
+  "sortOrder": 157
+ },
+ {
+  "id": "3.3.3.2",
+  "title": "Draft utilities subsection",
+  "level": "L4",
+  "parentId": "3.3.3",
+  "sortOrder": 158
+ },
+ {
+  "id": "3.4",
+  "title": "Production-process alternatives — review",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 159
+ },
+ {
+  "id": "3.4.1",
+  "title": "Route identification",
+  "level": "L3",
+  "parentId": "3.4",
+  "sortOrder": 160
+ },
+ {
+  "id": "3.4.1.1",
+  "title": "Identify technically relevant routes for oxidized ore",
+  "level": "L4",
+  "parentId": "3.4.1",
+  "sortOrder": 161
+ },
+ {
+  "id": "3.4.1.2",
+  "title": "Position the pyrometallurgical comparator",
+  "level": "L4",
+  "parentId": "3.4.1",
+  "sortOrder": 162
+ },
+ {
+  "id": "3.4.2",
+  "title": "Route evidence and availability",
+  "level": "L3",
+  "parentId": "3.4",
+  "sortOrder": 163
+ },
+ {
+  "id": "3.4.2.1",
+  "title": "Route-reference collection programme (parent heading — subtasks below are the executable tasks)",
+  "level": "PARENT",
+  "parentId": "3.4.2",
+  "sortOrder": 164
+ },
+ {
+  "id": "3.4.2.1.1",
+  "title": "Collect heap/dump-leach + SX/EW route references",
+  "level": "L4",
+  "parentId": "3.4.2.1",
+  "sortOrder": 165
+ },
+ {
+  "id": "3.4.2.1.2",
+  "title": "Collect stirred/tank-leach + SX/EW route references",
+  "level": "L4",
+  "parentId": "3.4.2.1",
+  "sortOrder": 166
+ },
+ {
+  "id": "3.4.2.1.3",
+  "title": "Collect pyrometallurgical comparator route references",
+  "level": "L4",
+  "parentId": "3.4.2.1",
+  "sortOrder": 167
+ },
+ {
+  "id": "3.4.2.1.4",
+  "title": "Build cross-route synthesis dataset",
+  "level": "L4",
+  "parentId": "3.4.2.1",
+  "sortOrder": 168
+ },
+ {
+  "id": "3.4.2.2",
+  "title": "Evaluate raw-material and consumable availability per route",
+  "level": "L4",
+  "parentId": "3.4.2",
+  "sortOrder": 169
+ },
+ {
+  "id": "3.4.3",
+  "title": "Drafting",
+  "level": "L3",
+  "parentId": "3.4",
+  "sortOrder": 170
+ },
+ {
+  "id": "3.4.3.1",
+  "title": "Draft process-review subsection",
+  "level": "L4",
+  "parentId": "3.4.3",
+  "sortOrder": 171
+ },
+ {
+  "id": "3.5",
+  "title": "Process selection",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 172
+ },
+ {
+  "id": "3.5.1",
+  "title": "Criteria and scoring",
+  "level": "L3",
+  "parentId": "3.5",
+  "sortOrder": 173
+ },
+ {
+  "id": "3.5.1.1",
+  "title": "Define selection criteria and weights",
+  "level": "L4",
+  "parentId": "3.5.1",
+  "sortOrder": 174
+ },
+ {
+  "id": "3.5.1.2",
+  "title": "Score routes and compute weighted totals",
+  "level": "L4",
+  "parentId": "3.5.1",
+  "sortOrder": 175
+ },
+ {
+  "id": "3.5.2",
+  "title": "Robustness and approval",
+  "level": "L3",
+  "parentId": "3.5",
+  "sortOrder": 176
+ },
+ {
+  "id": "3.5.2.1",
+  "title": "Run weight-robustness sensitivity",
+  "level": "L4",
+  "parentId": "3.5.2",
+  "sortOrder": 177
+ },
+ {
+  "id": "3.5.2.2",
+  "title": "Prepare selection justification and obtain group approval (Gate G3)",
+  "level": "L4",
+  "parentId": "3.5.2",
+  "sortOrder": 178
+ },
+ {
+  "id": "3.6",
+  "title": "Balances — block diagram, mass and energy",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 179
+ },
+ {
+  "id": "3.6.1",
+  "title": "Block diagram",
+  "level": "L3",
+  "parentId": "3.6",
+  "sortOrder": 180
+ },
+ {
+  "id": "3.6.1.1",
+  "title": "Draw the block flow diagram (BFD)",
+  "level": "L4",
+  "parentId": "3.6.1",
+  "sortOrder": 181
+ },
+ {
+  "id": "3.6.2",
+  "title": "Mass balance and recoveries",
+  "level": "L3",
+  "parentId": "3.6",
+  "sortOrder": 182
+ },
+ {
+  "id": "3.6.2.1",
+  "title": "Build the overall mass balance",
+  "level": "L4",
+  "parentId": "3.6.2",
+  "sortOrder": 183
+ },
+ {
+  "id": "3.6.2.2",
+  "title": "Determine recoveries per stage and overall",
+  "level": "L4",
+  "parentId": "3.6.2",
+  "sortOrder": 184
+ },
+ {
+  "id": "3.6.3",
+  "title": "Coefficients and utility freeze",
+  "level": "L3",
+  "parentId": "3.6",
+  "sortOrder": 185
+ },
+ {
+  "id": "3.6.3.1",
+  "title": "Derive specific consumption coefficients",
+  "level": "L4",
+  "parentId": "3.6.3",
+  "sortOrder": 186
+ },
+ {
+  "id": "3.6.3.2",
+  "title": "Freeze energy/utility intensities for the selected route",
+  "level": "L4",
+  "parentId": "3.6.3",
+  "sortOrder": 187
+ },
+ {
+  "id": "3.7",
+  "title": "Process description and flow diagram",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 188
+ },
+ {
+  "id": "3.7.1",
+  "title": "Flowsheet preparation",
+  "level": "L3",
+  "parentId": "3.7",
+  "sortOrder": 189
+ },
+ {
+  "id": "3.7.1.1",
+  "title": "Prepare the process flow diagram (PFD)",
+  "level": "L4",
+  "parentId": "3.7.1",
+  "sortOrder": 190
+ },
+ {
+  "id": "3.7.2",
+  "title": "Description and stream table",
+  "level": "L3",
+  "parentId": "3.7",
+  "sortOrder": 191
+ },
+ {
+  "id": "3.7.2.1",
+  "title": "Write the step-by-step process description",
+  "level": "L4",
+  "parentId": "3.7.2",
+  "sortOrder": 192
+ },
+ {
+  "id": "3.7.2.2",
+  "title": "Compile the essential stream-information table",
+  "level": "L4",
+  "parentId": "3.7.2",
+  "sortOrder": 193
+ },
+ {
+  "id": "3.8",
+  "title": "Major equipment — identification, sizing, specification, pricing research",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 194
+ },
+ {
+  "id": "3.8.1",
+  "title": "Equipment list, sizing and specification",
+  "level": "L3",
+  "parentId": "3.8",
+  "sortOrder": 195
+ },
+ {
+  "id": "3.8.1.1",
+  "title": "Build the major-equipment list",
+  "level": "L4",
+  "parentId": "3.8.1",
+  "sortOrder": 196
+ },
+ {
+  "id": "3.8.1.2",
+  "title": "Equipment-sizing programme by equipment group (parent heading — subtasks below are the executable tasks)",
+  "level": "PARENT",
+  "parentId": "3.8.1",
+  "sortOrder": 197
+ },
+ {
+  "id": "3.8.1.2.1",
+  "title": "Size crushing/agglomeration/leaching equipment",
+  "level": "L4",
+  "parentId": "3.8.1.2",
+  "sortOrder": 198
+ },
+ {
+  "id": "3.8.1.2.2",
+  "title": "Size SX equipment",
+  "level": "L4",
+  "parentId": "3.8.1.2",
+  "sortOrder": 199
+ },
+ {
+  "id": "3.8.1.2.3",
+  "title": "Size EW equipment",
+  "level": "L4",
+  "parentId": "3.8.1.2",
+  "sortOrder": 200
+ },
+ {
+  "id": "3.8.1.2.4",
+  "title": "Size utilities/storage/offsite equipment",
+  "level": "L4",
+  "parentId": "3.8.1.2",
+  "sortOrder": 201
+ },
+ {
+  "id": "3.8.1.3",
+  "title": "Specify materials, conditions, power, counts and origin",
+  "level": "L4",
+  "parentId": "3.8.1",
+  "sortOrder": 202
+ },
+ {
+  "id": "3.8.2",
+  "title": "Pump and gas-handling checks",
+  "level": "L3",
+  "parentId": "3.8",
+  "sortOrder": 203
+ },
+ {
+  "id": "3.8.2.1",
+  "title": "Run pump-selection checks for liquid services",
+  "level": "L4",
+  "parentId": "3.8.2",
+  "sortOrder": 204
+ },
+ {
+  "id": "3.8.2.2",
+  "title": "Run gas-handling checks (conditional)",
+  "level": "L4",
+  "parentId": "3.8.2",
+  "sortOrder": 205
+ },
+ {
+  "id": "3.8.3",
+  "title": "Price-research inputs and drafting",
+  "level": "L3",
+  "parentId": "3.8",
+  "sortOrder": 206
+ },
+ {
+  "id": "3.8.3.1",
+  "title": "Collect equipment price-research inputs (parent heading — subtasks below are the executable tasks; parent itself non-executable)",
+  "level": "PARENT",
+  "parentId": "3.8.3",
+  "sortOrder": 207
+ },
+ {
+  "id": "3.8.3.1.1",
+  "title": "Collect leaching-group equipment price references",
+  "level": "L4",
+  "parentId": "3.8.3.1",
+  "sortOrder": 208
+ },
+ {
+  "id": "3.8.3.1.2",
+  "title": "Collect SX-group equipment price references",
+  "level": "L4",
+  "parentId": "3.8.3.1",
+  "sortOrder": 209
+ },
+ {
+  "id": "3.8.3.1.3",
+  "title": "Collect EW-group equipment price references",
+  "level": "L4",
+  "parentId": "3.8.3.1",
+  "sortOrder": 210
+ },
+ {
+  "id": "3.8.3.1.4",
+  "title": "Collect utilities/storage equipment price references",
+  "level": "L4",
+  "parentId": "3.8.3.1",
+  "sortOrder": 211
+ },
+ {
+  "id": "3.8.3.2",
+  "title": "Draft major-equipment subsection",
+  "level": "L4",
+  "parentId": "3.8.3",
+  "sortOrder": 212
+ },
+ {
+  "id": "3.9",
+  "title": "Layout and land",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 213
+ },
+ {
+  "id": "3.9.1",
+  "title": "Land and layout",
+  "level": "L3",
+  "parentId": "3.9",
+  "sortOrder": 214
+ },
+ {
+  "id": "3.9.1.1",
+  "title": "Estimate land area by plant section",
+  "level": "L4",
+  "parentId": "3.9.1",
+  "sortOrder": 215
+ },
+ {
+  "id": "3.9.1.2",
+  "title": "Draw the equipment layout",
+  "level": "L4",
+  "parentId": "3.9.1",
+  "sortOrder": 216
+ },
+ {
+  "id": "3.9.2",
+  "title": "Drafting",
+  "level": "L3",
+  "parentId": "3.9",
+  "sortOrder": 217
+ },
+ {
+  "id": "3.9.2.1",
+  "title": "Draft layout subsection",
+  "level": "L4",
+  "parentId": "3.9.2",
+  "sortOrder": 218
+ },
+ {
+  "id": "3.10",
+  "title": "Plant location",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 219
+ },
+ {
+  "id": "3.10.1",
+  "title": "Criteria and long-list",
+  "level": "L3",
+  "parentId": "3.10",
+  "sortOrder": 220
+ },
+ {
+  "id": "3.10.1.1",
+  "title": "Define location criteria and weights",
+  "level": "L4",
+  "parentId": "3.10.1",
+  "sortOrder": 221
+ },
+ {
+  "id": "3.10.1.2",
+  "title": "Long-list candidate regions/sites",
+  "level": "L4",
+  "parentId": "3.10.1",
+  "sortOrder": 222
+ },
+ {
+  "id": "3.10.2",
+  "title": "Site evidence and scoring",
+  "level": "L3",
+  "parentId": "3.10",
+  "sortOrder": 223
+ },
+ {
+  "id": "3.10.2.1",
+  "title": "Collect site evidence per criterion (parent heading — subtasks below are the executable tasks; parent itself non-executable)",
+  "level": "PARENT",
+  "parentId": "3.10.2",
+  "sortOrder": 224
+ },
+ {
+  "id": "3.10.2.1.1",
+  "title": "Collect resource and logistics site evidence",
+  "level": "L4",
+  "parentId": "3.10.2.1",
+  "sortOrder": 225
+ },
+ {
+  "id": "3.10.2.1.2",
+  "title": "Collect land, residue, incentive and services evidence",
+  "level": "L4",
+  "parentId": "3.10.2.1",
+  "sortOrder": 226
+ },
+ {
+  "id": "3.10.2.2",
+  "title": "Score sites and test robustness",
+  "level": "L4",
+  "parentId": "3.10.2",
+  "sortOrder": 227
+ },
+ {
+  "id": "3.10.3",
+  "title": "Approval and drafting",
+  "level": "L3",
+  "parentId": "3.10",
+  "sortOrder": 228
+ },
+ {
+  "id": "3.10.3.1",
+  "title": "Obtain group approval of location (Gate G4) and draft justification",
+  "level": "L4",
+  "parentId": "3.10.3",
+  "sortOrder": 229
+ },
+ {
+  "id": "3.11",
+  "title": "Technical chapter synthesis",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 230
+ },
+ {
+  "id": "3.11.1",
+  "title": "Technical synthesis and freeze",
+  "level": "L3",
+  "parentId": "3.11",
+  "sortOrder": 231
+ },
+ {
+  "id": "3.11.1.1",
+  "title": "Draft the technical chapter introduction paragraph",
+  "level": "L4",
+  "parentId": "3.11.1",
+  "sortOrder": 232
+ },
+ {
+  "id": "3.11.1.2",
+  "title": "Freeze the technical design basis",
+  "level": "L4",
+  "parentId": "3.11.1",
+  "sortOrder": 233
+ },
+ {
+  "id": "3.12",
+  "title": "Process environmental and safety assessment",
+  "level": "L2",
+  "parentId": "3.0",
+  "sortOrder": 234
+ },
+ {
+  "id": "3.12.1",
+  "title": "Residues, effluents, hazards and permitting",
+  "level": "L3",
+  "parentId": "3.12",
+  "sortOrder": 235
+ },
+ {
+  "id": "3.12.1.1",
+  "title": "Inventory leach residues and tailings",
+  "level": "L4",
+  "parentId": "3.12.1",
+  "sortOrder": 236
+ },
+ {
+  "id": "3.12.1.2",
+  "title": "Inventory spent electrolyte and SX waste",
+  "level": "L4",
+  "parentId": "3.12.1",
+  "sortOrder": 237
+ },
+ {
+  "id": "3.12.1.3",
+  "title": "Inventory wastewater and effluent",
+  "level": "L4",
+  "parentId": "3.12.1",
+  "sortOrder": 238
+ },
+ {
+  "id": "3.12.1.4",
+  "title": "Screen acid handling and process hazards",
+  "level": "L4",
+  "parentId": "3.12.1",
+  "sortOrder": 239
+ },
+ {
+  "id": "3.12.1.5",
+  "title": "Research water and environmental permitting requirements",
+  "level": "L4",
+  "parentId": "3.12.1",
+  "sortOrder": 240
+ },
+ {
+  "id": "3.12.1.6",
+  "title": "Link EHS outputs to utilities, location and investment",
+  "level": "L4",
+  "parentId": "3.12.1",
+  "sortOrder": 241
+ },
+ {
+  "id": "3.12.1.7",
+  "title": "Draft process-environmental subsection",
+  "level": "L4",
+  "parentId": "3.12.1",
+  "sortOrder": 242
+ },
+ {
+  "id": "4.0",
+  "title": "Investment Studies (Report Chapter 3)",
+  "level": "L1",
+  "parentId": null,
+  "sortOrder": 243
+ },
+ {
+  "id": "4.1",
+  "title": "Equipment cost estimation",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 244
+ },
+ {
+  "id": "4.1.1",
+  "title": "Baseline costs and adjustments",
+  "level": "L3",
+  "parentId": "4.1",
+  "sortOrder": 245
+ },
+ {
+  "id": "4.1.1.1",
+  "title": "Collect baseline purchased costs",
+  "level": "L4",
+  "parentId": "4.1.1",
+  "sortOrder": 246
+ },
+ {
+  "id": "4.1.1.2",
+  "title": "Apply capacity-exponent adjustments",
+  "level": "L4",
+  "parentId": "4.1.1",
+  "sortOrder": 247
+ },
+ {
+  "id": "4.1.1.3",
+  "title": "Update prices to the report date",
+  "level": "L4",
+  "parentId": "4.1.1",
+  "sortOrder": 248
+ },
+ {
+  "id": "4.1.2",
+  "title": "Delivered cost and drafting",
+  "level": "L3",
+  "parentId": "4.1",
+  "sortOrder": 249
+ },
+ {
+  "id": "4.1.2.1",
+  "title": "Apply material, pressure, location and delivery adjustments",
+  "level": "L4",
+  "parentId": "4.1.2",
+  "sortOrder": 250
+ },
+ {
+  "id": "4.1.2.2",
+  "title": "Draft equipment-pricing subsection",
+  "level": "L4",
+  "parentId": "4.1.2",
+  "sortOrder": 251
+ },
+ {
+  "id": "4.2",
+  "title": "Fixed capital investment (FCI)",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 252
+ },
+ {
+  "id": "4.2.1",
+  "title": "Classification and direct costs",
+  "level": "L3",
+  "parentId": "4.2",
+  "sortOrder": 253
+ },
+ {
+  "id": "4.2.1.1",
+  "title": "Select the FCI classification",
+  "level": "L4",
+  "parentId": "4.2.1",
+  "sortOrder": 254
+ },
+ {
+  "id": "4.2.1.2",
+  "title": "Estimate direct costs",
+  "level": "L4",
+  "parentId": "4.2.1",
+  "sortOrder": 255
+ },
+ {
+  "id": "4.2.2",
+  "title": "Indirect costs and treatments",
+  "level": "L3",
+  "parentId": "4.2",
+  "sortOrder": 256
+ },
+ {
+  "id": "4.2.2.1",
+  "title": "Estimate indirect costs and contingency",
+  "level": "L4",
+  "parentId": "4.2.2",
+  "sortOrder": 257
+ },
+ {
+  "id": "4.2.2.2",
+  "title": "Treat land, pre-production costs and interest during construction",
+  "level": "L4",
+  "parentId": "4.2.2",
+  "sortOrder": 258
+ },
+ {
+  "id": "4.2.3",
+  "title": "Reconciliation and drafting",
+  "level": "L3",
+  "parentId": "4.2",
+  "sortOrder": 259
+ },
+ {
+  "id": "4.2.3.1",
+  "title": "Reconcile FCI and cross-check by Lang factor",
+  "level": "L4",
+  "parentId": "4.2.3",
+  "sortOrder": 260
+ },
+ {
+  "id": "4.2.3.2",
+  "title": "Draft fixed-capital subsection",
+  "level": "L4",
+  "parentId": "4.2.3",
+  "sortOrder": 261
+ },
+ {
+  "id": "4.3",
+  "title": "Working capital and total capital investment",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 262
+ },
+ {
+  "id": "4.3.1",
+  "title": "Working-capital definition and calculation",
+  "level": "L3",
+  "parentId": "4.3",
+  "sortOrder": 263
+ },
+ {
+  "id": "4.3.1.1",
+  "title": "Define WC components and holding days",
+  "level": "L4",
+  "parentId": "4.3.1",
+  "sortOrder": 264
+ },
+ {
+  "id": "4.3.1.2",
+  "title": "Calculate working capital",
+  "level": "L4",
+  "parentId": "4.3.1",
+  "sortOrder": 265
+ },
+ {
+  "id": "4.3.2",
+  "title": "Checks, total capital and drafting",
+  "level": "L3",
+  "parentId": "4.3",
+  "sortOrder": 266
+ },
+ {
+  "id": "4.3.2.1",
+  "title": "Cross-check WC against the 10–20% of TCI rule",
+  "level": "L4",
+  "parentId": "4.3.2",
+  "sortOrder": 267
+ },
+ {
+  "id": "4.3.2.2",
+  "title": "Calculate and independently verify total capital (TCI)",
+  "level": "L4",
+  "parentId": "4.3.2",
+  "sortOrder": 268
+ },
+ {
+  "id": "4.3.2.3",
+  "title": "Draft WC/TCI subsections",
+  "level": "L4",
+  "parentId": "4.3.2",
+  "sortOrder": 269
+ },
+ {
+  "id": "4.4",
+  "title": "Raw-material and consumable costs",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 270
+ },
+ {
+  "id": "4.4.1",
+  "title": "Quantities and prices",
+  "level": "L3",
+  "parentId": "4.4",
+  "sortOrder": 271
+ },
+ {
+  "id": "4.4.1.1",
+  "title": "Annualise consumable quantities",
+  "level": "L4",
+  "parentId": "4.4.1",
+  "sortOrder": 272
+ },
+ {
+  "id": "4.4.1.2",
+  "title": "Collect dated unit prices",
+  "level": "L4",
+  "parentId": "4.4.1",
+  "sortOrder": 273
+ },
+ {
+  "id": "4.4.2",
+  "title": "Cost calculation and drafting",
+  "level": "L3",
+  "parentId": "4.4",
+  "sortOrder": 274
+ },
+ {
+  "id": "4.4.2.1",
+  "title": "Calculate annual raw-material cost",
+  "level": "L4",
+  "parentId": "4.4.2",
+  "sortOrder": 275
+ },
+ {
+  "id": "4.4.2.2",
+  "title": "Draft raw-material-cost subsection",
+  "level": "L4",
+  "parentId": "4.4.2",
+  "sortOrder": 276
+ },
+ {
+  "id": "4.5",
+  "title": "Labour, utilities, maintenance and other direct costs",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 277
+ },
+ {
+  "id": "4.5.1",
+  "title": "Labour and utilities costing",
+  "level": "L3",
+  "parentId": "4.5",
+  "sortOrder": 278
+ },
+ {
+  "id": "4.5.1.1",
+  "title": "Build the staffing table and labour cost",
+  "level": "L4",
+  "parentId": "4.5.1",
+  "sortOrder": 279
+ },
+ {
+  "id": "4.5.1.2",
+  "title": "Cost utilities annually",
+  "level": "L4",
+  "parentId": "4.5.1",
+  "sortOrder": 280
+ },
+ {
+  "id": "4.5.2",
+  "title": "Maintenance, other direct and drafting",
+  "level": "L3",
+  "parentId": "4.5",
+  "sortOrder": 281
+ },
+ {
+  "id": "4.5.2.1",
+  "title": "Estimate maintenance cost",
+  "level": "L4",
+  "parentId": "4.5.2",
+  "sortOrder": 282
+ },
+ {
+  "id": "4.5.2.2",
+  "title": "Estimate other direct costs",
+  "level": "L4",
+  "parentId": "4.5.2",
+  "sortOrder": 283
+ },
+ {
+  "id": "4.5.2.3",
+  "title": "Draft other-direct-cost subsection",
+  "level": "L4",
+  "parentId": "4.5.2",
+  "sortOrder": 284
+ },
+ {
+  "id": "4.6",
+  "title": "Fixed costs, overheads and total production cost",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 285
+ },
+ {
+  "id": "4.6.1",
+  "title": "Fixed charges and overheads",
+  "level": "L3",
+  "parentId": "4.6",
+  "sortOrder": 286
+ },
+ {
+  "id": "4.6.1.1",
+  "title": "Estimate depreciation and fixed charges",
+  "level": "L4",
+  "parentId": "4.6.1",
+  "sortOrder": 287
+ },
+ {
+  "id": "4.6.1.2",
+  "title": "Estimate plant overheads and general expenses",
+  "level": "L4",
+  "parentId": "4.6.1",
+  "sortOrder": 288
+ },
+ {
+  "id": "4.6.2",
+  "title": "Total production cost and drafting",
+  "level": "L3",
+  "parentId": "4.6",
+  "sortOrder": 289
+ },
+ {
+  "id": "4.6.2.1",
+  "title": "Build the total production-cost table with fixed/variable split",
+  "level": "L4",
+  "parentId": "4.6.2",
+  "sortOrder": 290
+ },
+ {
+  "id": "4.6.2.2",
+  "title": "Draft fixed-cost and overhead subsections",
+  "level": "L4",
+  "parentId": "4.6.2",
+  "sortOrder": 291
+ },
+ {
+  "id": "4.7",
+  "title": "Break-even, minimum economic capacity and cost price",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 292
+ },
+ {
+  "id": "4.7.1",
+  "title": "Break-even calculation and chart",
+  "level": "L3",
+  "parentId": "4.7",
+  "sortOrder": 293
+ },
+ {
+  "id": "4.7.1.1",
+  "title": "Calculate break-even point and minimum economic capacity",
+  "level": "L4",
+  "parentId": "4.7.1",
+  "sortOrder": 294
+ },
+ {
+  "id": "4.7.1.2",
+  "title": "Draw the break-even chart",
+  "level": "L4",
+  "parentId": "4.7.1",
+  "sortOrder": 295
+ },
+ {
+  "id": "4.7.2",
+  "title": "Cost price, capacity gate and drafting",
+  "level": "L3",
+  "parentId": "4.7",
+  "sortOrder": 296
+ },
+ {
+  "id": "4.7.2.1",
+  "title": "Calculate the product cost price",
+  "level": "L4",
+  "parentId": "4.7.2",
+  "sortOrder": 297
+ },
+ {
+  "id": "4.7.2.2",
+  "title": "Run the capacity feedback check (Gate G5)",
+  "level": "L4",
+  "parentId": "4.7.2",
+  "sortOrder": 298
+ },
+ {
+  "id": "4.7.2.3",
+  "title": "Draft break-even and cost-price subsections",
+  "level": "L4",
+  "parentId": "4.7.2",
+  "sortOrder": 299
+ },
+ {
+  "id": "4.8",
+  "title": "Annual sales revenue",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 300
+ },
+ {
+  "id": "4.8.1",
+  "title": "Sales split and revenue calculation",
+  "level": "L3",
+  "parentId": "4.8",
+  "sortOrder": 301
+ },
+ {
+  "id": "4.8.1.1",
+  "title": "Define sales split and ramp-up",
+  "level": "L4",
+  "parentId": "4.8.1",
+  "sortOrder": 302
+ },
+ {
+  "id": "4.8.1.2",
+  "title": "Calculate annual revenue by year",
+  "level": "L4",
+  "parentId": "4.8.1",
+  "sortOrder": 303
+ },
+ {
+  "id": "4.8.2",
+  "title": "Drafting",
+  "level": "L3",
+  "parentId": "4.8",
+  "sortOrder": 304
+ },
+ {
+  "id": "4.8.2.1",
+  "title": "Draft revenue subsection",
+  "level": "L4",
+  "parentId": "4.8.2",
+  "sortOrder": 305
+ },
+ {
+  "id": "4.9",
+  "title": "Investment chapter synthesis",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 306
+ },
+ {
+  "id": "4.9.1",
+  "title": "Investment synthesis and freeze",
+  "level": "L3",
+  "parentId": "4.9",
+  "sortOrder": 307
+ },
+ {
+  "id": "4.9.1.1",
+  "title": "Draft the investment chapter introduction",
+  "level": "L4",
+  "parentId": "4.9.1",
+  "sortOrder": 308
+ },
+ {
+  "id": "4.9.1.2",
+  "title": "Freeze the investment basis",
+  "level": "L4",
+  "parentId": "4.9.1",
+  "sortOrder": 309
+ },
+ {
+  "id": "4.10",
+  "title": "Export logistics and selling-cost adjustments",
+  "level": "L2",
+  "parentId": "4.0",
+  "sortOrder": 310
+ },
+ {
+  "id": "4.10.1",
+  "title": "Freight, insurance, duties and payment costs",
+  "level": "L3",
+  "parentId": "4.10",
+  "sortOrder": 311
+ },
+ {
+  "id": "4.10.1.1",
+  "title": "Cost freight by route/mode",
+  "level": "L4",
+  "parentId": "4.10.1",
+  "sortOrder": 312
+ },
+ {
+  "id": "4.10.1.2",
+  "title": "Cost insurance, duties and export fees",
+  "level": "L4",
+  "parentId": "4.10.1",
+  "sortOrder": 313
+ },
+ {
+  "id": "4.10.1.3",
+  "title": "Estimate payment and transaction costs",
+  "level": "L4",
+  "parentId": "4.10.1",
+  "sortOrder": 314
+ },
+ {
+  "id": "4.10.1.4",
+  "title": "Calculate export netback / revenue adjustment",
+  "level": "L4",
+  "parentId": "4.10.1",
+  "sortOrder": 315
+ },
+ {
+  "id": "5.0",
+  "title": "Financial Studies (Report Chapter 4)",
+  "level": "L1",
+  "parentId": null,
+  "sortOrder": 316
+ },
+ {
+  "id": "5.1",
+  "title": "Financial assumptions and model structure",
+  "level": "L2",
+  "parentId": "5.0",
+  "sortOrder": 317
+ },
+ {
+  "id": "5.1.1",
+  "title": "Financial assumptions",
+  "level": "L3",
+  "parentId": "5.1",
+  "sortOrder": 318
+ },
+ {
+  "id": "5.1.1.1",
+  "title": "Record the financial assumption set",
+  "level": "L4",
+  "parentId": "5.1.1",
+  "sortOrder": 319
+ },
+ {
+  "id": "5.1.2",
+  "title": "Schedule and model structure",
+  "level": "L3",
+  "parentId": "5.1",
+  "sortOrder": 320
+ },
+ {
+  "id": "5.1.2.1",
+  "title": "Build the investment schedule",
+  "level": "L4",
+  "parentId": "5.1.2",
+  "sortOrder": 321
+ },
+ {
+  "id": "5.1.2.2",
+  "title": "Specify the operating-model structure",
+  "level": "L4",
+  "parentId": "5.1.2",
+  "sortOrder": 322
+ },
+ {
+  "id": "5.1.3",
+  "title": "Financial escalation methodology (DEC-05/DEC-07-linked fields)",
+  "level": "L3",
+  "parentId": "5.1",
+  "sortOrder": 323
+ },
+ {
+  "id": "5.1.3.1",
+  "title": "Specify FX treatment",
+  "level": "L4",
+  "parentId": "5.1.3",
+  "sortOrder": 324
+ },
+ {
+  "id": "5.1.3.2",
+  "title": "Specify inflation/escalation treatment by line",
+  "level": "L4",
+  "parentId": "5.1.3",
+  "sortOrder": 325
+ },
+ {
+  "id": "5.1.3.3",
+  "title": "Specify nominal-vs-real consistency",
+  "level": "L4",
+  "parentId": "5.1.3",
+  "sortOrder": 326
+ },
+ {
+  "id": "5.1.3.4",
+  "title": "Apply escalation specification to model structure",
+  "level": "L4",
+  "parentId": "5.1.3",
+  "sortOrder": 327
+ },
+ {
+  "id": "5.2",
+  "title": "Annual cash-flow build",
+  "level": "L2",
+  "parentId": "5.0",
+  "sortOrder": 328
+ },
+ {
+  "id": "5.2.1",
+  "title": "Revenue and expense streams",
+  "level": "L3",
+  "parentId": "5.2",
+  "sortOrder": 329
+ },
+ {
+  "id": "5.2.1.1",
+  "title": "Build the annual revenue stream",
+  "level": "L4",
+  "parentId": "5.2.1",
+  "sortOrder": 330
+ },
+ {
+  "id": "5.2.1.2",
+  "title": "Build the annual operating-expense stream",
+  "level": "L4",
+  "parentId": "5.2.1",
+  "sortOrder": 331
+ },
+ {
+  "id": "5.2.2",
+  "title": "Cash-flow assembly",
+  "level": "L3",
+  "parentId": "5.2",
+  "sortOrder": 332
+ },
+ {
+  "id": "5.2.2.1",
+  "title": "Assemble the after-tax cash-flow table",
+  "level": "L4",
+  "parentId": "5.2.2",
+  "sortOrder": 333
+ },
+ {
+  "id": "5.3",
+  "title": "Net present value",
+  "level": "L2",
+  "parentId": "5.0",
+  "sortOrder": 334
+ },
+ {
+  "id": "5.3.1",
+  "title": "NPV calculation and verification",
+  "level": "L3",
+  "parentId": "5.3",
+  "sortOrder": 335
+ },
+ {
+  "id": "5.3.1.1",
+  "title": "Calculate NPV",
+  "level": "L4",
+  "parentId": "5.3.1",
+  "sortOrder": 336
+ },
+ {
+  "id": "5.3.1.2",
+  "title": "Independently verify NPV",
+  "level": "L4",
+  "parentId": "5.3.1",
+  "sortOrder": 337
+ },
+ {
+  "id": "5.4",
+  "title": "Internal rate of return",
+  "level": "L2",
+  "parentId": "5.0",
+  "sortOrder": 338
+ },
+ {
+  "id": "5.4.1",
+  "title": "IRR calculation and verification",
+  "level": "L3",
+  "parentId": "5.4",
+  "sortOrder": 339
+ },
+ {
+  "id": "5.4.1.1",
+  "title": "Calculate IRR",
+  "level": "L4",
+  "parentId": "5.4.1",
+  "sortOrder": 340
+ },
+ {
+  "id": "5.4.1.2",
+  "title": "Independently verify IRR",
+  "level": "L4",
+  "parentId": "5.4.1",
+  "sortOrder": 341
+ },
+ {
+  "id": "5.5",
+  "title": "Payback period",
+  "level": "L2",
+  "parentId": "5.0",
+  "sortOrder": 342
+ },
+ {
+  "id": "5.5.1",
+  "title": "Payback calculations",
+  "level": "L3",
+  "parentId": "5.5",
+  "sortOrder": 343
+ },
+ {
+  "id": "5.5.1.1",
+  "title": "Calculate static payback",
+  "level": "L4",
+  "parentId": "5.5.1",
+  "sortOrder": 344
+ },
+ {
+  "id": "5.5.1.2",
+  "title": "Calculate dynamic (discounted) payback",
+  "level": "L4",
+  "parentId": "5.5.1",
+  "sortOrder": 345
+ },
+ {
+  "id": "5.6",
+  "title": "Viability conclusion",
+  "level": "L2",
+  "parentId": "5.0",
+  "sortOrder": 346
+ },
+ {
+  "id": "5.6.1",
+  "title": "Viability conclusion",
+  "level": "L3",
+  "parentId": "5.6",
+  "sortOrder": 347
+ },
+ {
+  "id": "5.6.1.1",
+  "title": "Draft the financial-methods statement and viability conclusion",
+  "level": "L4",
+  "parentId": "5.6.1",
+  "sortOrder": 348
+ },
+ {
+  "id": "5.7",
+  "title": "Sensitivity analysis — supplementary (conditional, DEC-08)",
+  "level": "L2",
+  "parentId": "5.0",
+  "sortOrder": 349
+ },
+ {
+  "id": "5.7.1",
+  "title": "Sensitivity definition and runs",
+  "level": "L3",
+  "parentId": "5.7",
+  "sortOrder": 350
+ },
+ {
+  "id": "5.7.1.1",
+  "title": "Define sensitivity variables, ranges and scenarios",
+  "level": "L4",
+  "parentId": "5.7.1",
+  "sortOrder": 351
+ },
+ {
+  "id": "5.7.1.2",
+  "title": "Run sensitivity cases",
+  "level": "L4",
+  "parentId": "5.7.1",
+  "sortOrder": 352
+ },
+ {
+  "id": "5.7.2",
+  "title": "Sensitivity presentation",
+  "level": "L3",
+  "parentId": "5.7",
+  "sortOrder": 353
+ },
+ {
+  "id": "5.7.2.1",
+  "title": "Present sensitivity findings",
+  "level": "L4",
+  "parentId": "5.7.2",
+  "sortOrder": 354
+ },
+ {
+  "id": "5.8",
+  "title": "Financing analysis — supplementary (conditional, DEC-08)",
+  "level": "L2",
+  "parentId": "5.0",
+  "sortOrder": 355
+ },
+ {
+  "id": "5.8.1",
+  "title": "Financing scenarios and indicators",
+  "level": "L3",
+  "parentId": "5.8",
+  "sortOrder": 356
+ },
+ {
+  "id": "5.8.1.1",
+  "title": "Define financing scenarios",
+  "level": "L4",
+  "parentId": "5.8.1",
+  "sortOrder": 357
+ },
+ {
+  "id": "5.8.1.2",
+  "title": "Calculate indicative debt-service indicators",
+  "level": "L4",
+  "parentId": "5.8.1",
+  "sortOrder": 358
+ },
+ {
+  "id": "6.0",
+  "title": "Final Report Preparation and Quality Assurance",
+  "level": "L1",
+  "parentId": null,
+  "sortOrder": 359
+ },
+ {
+  "id": "6.1",
+  "title": "Front matter build",
+  "level": "L2",
+  "parentId": "6.0",
+  "sortOrder": 360
+ },
+ {
+  "id": "6.1.1",
+  "title": "Cover and abstract",
+  "level": "L3",
+  "parentId": "6.1",
+  "sortOrder": 361
+ },
+ {
+  "id": "6.1.1.1",
+  "title": "Complete the cover page",
+  "level": "L4",
+  "parentId": "6.1.1",
+  "sortOrder": 362
+ },
+ {
+  "id": "6.1.1.2",
+  "title": "Write abstract and keywords (last)",
+  "level": "L4",
+  "parentId": "6.1.1",
+  "sortOrder": 363
+ },
+ {
+  "id": "6.1.2",
+  "title": "Contents and lists generation",
+  "level": "L3",
+  "parentId": "6.1",
+  "sortOrder": 364
+ },
+ {
+  "id": "6.1.2.1",
+  "title": "Generate and update the table of contents",
+  "level": "L4",
+  "parentId": "6.1.2",
+  "sortOrder": 365
+ },
+ {
+  "id": "6.1.2.2",
+  "title": "Generate lists of tables and figures",
+  "level": "L4",
+  "parentId": "6.1.2",
+  "sortOrder": 366
+ },
+ {
+  "id": "6.2",
+  "title": "Chapter integration",
+  "level": "L2",
+  "parentId": "6.0",
+  "sortOrder": 367
+ },
+ {
+  "id": "6.2.1",
+  "title": "Market and technical integration",
+  "level": "L3",
+  "parentId": "6.2",
+  "sortOrder": 368
+ },
+ {
+  "id": "6.2.1.1",
+  "title": "Integrate Chapter 1 and finalise its introduction",
+  "level": "L4",
+  "parentId": "6.2.1",
+  "sortOrder": 369
+ },
+ {
+  "id": "6.2.1.2",
+  "title": "Integrate Chapter 2 and finalise its introduction",
+  "level": "L4",
+  "parentId": "6.2.1",
+  "sortOrder": 370
+ },
+ {
+  "id": "6.2.2",
+  "title": "Investment and financial integration",
+  "level": "L3",
+  "parentId": "6.2",
+  "sortOrder": 371
+ },
+ {
+  "id": "6.2.2.1",
+  "title": "Integrate Chapter 3 and finalise its introduction",
+  "level": "L4",
+  "parentId": "6.2.2",
+  "sortOrder": 372
+ },
+ {
+  "id": "6.2.2.2",
+  "title": "Integrate Chapter 4",
+  "level": "L4",
+  "parentId": "6.2.2",
+  "sortOrder": 373
+ },
+ {
+  "id": "6.3",
+  "title": "Formatting and template mechanics",
+  "level": "L2",
+  "parentId": "6.0",
+  "sortOrder": 374
+ },
+ {
+  "id": "6.3.1",
+  "title": "Styles and captions",
+  "level": "L3",
+  "parentId": "6.3",
+  "sortOrder": 375
+ },
+ {
+  "id": "6.3.1.1",
+  "title": "Apply template styles throughout",
+  "level": "L4",
+  "parentId": "6.3.1",
+  "sortOrder": 376
+ },
+ {
+  "id": "6.3.1.2",
+  "title": "Insert linked captions for every table/figure",
+  "level": "L4",
+  "parentId": "6.3.1",
+  "sortOrder": 377
+ },
+ {
+  "id": "6.3.2",
+  "title": "Cleanup and layout",
+  "level": "L3",
+  "parentId": "6.3",
+  "sortOrder": 378
+ },
+ {
+  "id": "6.3.2.1",
+  "title": "Remove template placeholders and guidance block",
+  "level": "L4",
+  "parentId": "6.3.2",
+  "sortOrder": 379
+ },
+ {
+  "id": "6.3.2.2",
+  "title": "Finalise layout and field update",
+  "level": "L4",
+  "parentId": "6.3.2",
+  "sortOrder": 380
+ },
+ {
+  "id": "6.4",
+  "title": "Calculation verification (independent)",
+  "level": "L2",
+  "parentId": "6.0",
+  "sortOrder": 381
+ },
+ {
+  "id": "6.4.1",
+  "title": "Market and technical verification",
+  "level": "L3",
+  "parentId": "6.4",
+  "sortOrder": 382
+ },
+ {
+  "id": "6.4.1.1",
+  "title": "Verify market calculations",
+  "level": "L4",
+  "parentId": "6.4.1",
+  "sortOrder": 383
+ },
+ {
+  "id": "6.4.1.2",
+  "title": "Verify technical calculations (parent heading — subtasks below are the executable tasks; parent itself non-executable)",
+  "level": "PARENT",
+  "parentId": "6.4.1",
+  "sortOrder": 384
+ },
+ {
+  "id": "6.4.1.2.1",
+  "title": "Verify rates, mass balance, coefficients and utility totals (C9–C12)",
+  "level": "L4",
+  "parentId": "6.4.1.2",
+  "sortOrder": 385
+ },
+ {
+  "id": "6.4.1.2.2",
+  "title": "Verify equipment sizing, specification, powers and pump checks (C13)",
+  "level": "L4",
+  "parentId": "6.4.1.2",
+  "sortOrder": 386
+ },
+ {
+  "id": "6.4.2",
+  "title": "Investment and financial verification",
+  "level": "L3",
+  "parentId": "6.4",
+  "sortOrder": 387
+ },
+ {
+  "id": "6.4.2.1",
+  "title": "Verify investment calculations (parent heading — subtasks below are the executable tasks; parent itself non-executable)",
+  "level": "PARENT",
+  "parentId": "6.4.2",
+  "sortOrder": 388
+ },
+ {
+  "id": "6.4.2.1.1",
+  "title": "Verify equipment prices, FCI, WC and TCI (C14–C16)",
+  "level": "L4",
+  "parentId": "6.4.2.1",
+  "sortOrder": 389
+ },
+ {
+  "id": "6.4.2.1.2",
+  "title": "Verify operating costs, break-even/cost price and revenue (C17–C21)",
+  "level": "L4",
+  "parentId": "6.4.2.1",
+  "sortOrder": 390
+ },
+ {
+  "id": "6.4.2.2",
+  "title": "Verify financial calculations",
+  "level": "L4",
+  "parentId": "6.4.2",
+  "sortOrder": 391
+ },
+ {
+  "id": "6.5",
+  "title": "Consistency reviews",
+  "level": "L2",
+  "parentId": "6.0",
+  "sortOrder": 392
+ },
+ {
+  "id": "6.5.1",
+  "title": "Consistency reviews",
+  "level": "L3",
+  "parentId": "6.5",
+  "sortOrder": 393
+ },
+ {
+  "id": "6.5.1.1",
+  "title": "Review technical consistency",
+  "level": "L4",
+  "parentId": "6.5.1",
+  "sortOrder": 394
+ },
+ {
+  "id": "6.5.1.2",
+  "title": "Review economic consistency",
+  "level": "L4",
+  "parentId": "6.5.1",
+  "sortOrder": 395
+ },
+ {
+  "id": "6.5.2",
+  "title": "Abstract audit",
+  "level": "L3",
+  "parentId": "6.5",
+  "sortOrder": 396
+ },
+ {
+  "id": "6.5.2.1",
+  "title": "Audit abstract-vs-body numbers",
+  "level": "L4",
+  "parentId": "6.5.2",
+  "sortOrder": 397
+ },
+ {
+  "id": "6.6",
+  "title": "Citation verification and references",
+  "level": "L2",
+  "parentId": "6.0",
+  "sortOrder": 398
+ },
+ {
+  "id": "6.6.1",
+  "title": "Citation audit and reference list",
+  "level": "L3",
+  "parentId": "6.6",
+  "sortOrder": 399
+ },
+ {
+  "id": "6.6.1.1",
+  "title": "Verify table-level source notes",
+  "level": "L4",
+  "parentId": "6.6.1",
+  "sortOrder": 400
+ },
+ {
+  "id": "6.6.1.2",
+  "title": "Compile the completed reference list",
+  "level": "L4",
+  "parentId": "6.6.1",
+  "sortOrder": 401
+ },
+ {
+  "id": "6.6.2",
+  "title": "Source-fidelity checks",
+  "level": "L3",
+  "parentId": "6.6",
+  "sortOrder": 402
+ },
+ {
+  "id": "6.6.2.1",
+  "title": "Check citation-to-source fidelity",
+  "level": "L4",
+  "parentId": "6.6.2",
+  "sortOrder": 403
+ },
+ {
+  "id": "6.7",
+  "title": "Final inspection and submission preparation",
+  "level": "L2",
+  "parentId": "6.0",
+  "sortOrder": 404
+ },
+ {
+  "id": "6.7.1",
+  "title": "Final inspection and proofreading",
+  "level": "L3",
+  "parentId": "6.7",
+  "sortOrder": 405
+ },
+ {
+  "id": "6.7.1.1",
+  "title": "Inspect the Word document against the template checklist",
+  "level": "L4",
+  "parentId": "6.7.1",
+  "sortOrder": 406
+ },
+ {
+  "id": "6.7.1.2",
+  "title": "Proofread and layout-check",
+  "level": "L4",
+  "parentId": "6.7.1",
+  "sortOrder": 407
+ },
+ {
+  "id": "6.7.2",
+  "title": "Submission preparation",
+  "level": "L3",
+  "parentId": "6.7",
+  "sortOrder": 408
+ },
+ {
+  "id": "6.7.2.1",
+  "title": "Prepare the submission file",
+  "level": "L4",
+  "parentId": "6.7.2",
+  "sortOrder": 409
+ }
+]
