@@ -8,6 +8,8 @@
 export interface FakeSupabaseOptions {
   tables: Record<string, any[]>;
   authUserId?: string;
+  /** When set, getSession() reports an existing signed-in session for this user id. */
+  initialAuthUserId?: string;
   validPassword?: string;
   rpcErrors?: Record<string, string>;
 }
@@ -64,7 +66,14 @@ export function makeFakeSupabase(options: FakeSupabaseOptions) {
       return message ? { data: null, error: { message } } : { data: null, error: null };
     },
     auth: {
-      getSession: async () => ({ data: { session: null }, error: null }),
+      getSession: async () => ({
+        data: {
+          session: options.initialAuthUserId
+            ? { user: { id: options.initialAuthUserId }, access_token: 'fake' }
+            : null,
+        },
+        error: null,
+      }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() { /* noop */ } } } }),
       signInWithPassword: async ({ email, password }: any) => {
         authCalls.push({ method: 'signInWithPassword', email, password });

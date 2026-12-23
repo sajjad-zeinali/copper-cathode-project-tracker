@@ -38,6 +38,7 @@ export class FixtureTaskRepository implements TaskRepository {
   }
 
   async startTask(): Promise<void> { throw new Error(FIXTURE_MUTATION_UNAVAILABLE); }
+  async undoStart(): Promise<void> { throw new Error(FIXTURE_MUTATION_UNAVAILABLE); }
   async addContributor(): Promise<void> { throw new Error(FIXTURE_MUTATION_UNAVAILABLE); }
   async blockTask(): Promise<void> { throw new Error(FIXTURE_MUTATION_UNAVAILABLE); }
   async unblockTask(): Promise<void> { throw new Error(FIXTURE_MUTATION_UNAVAILABLE); }

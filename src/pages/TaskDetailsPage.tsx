@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LifecyclePanel } from '../components/LifecyclePanel';
 import type { TaskRepository } from '../data/repository';
@@ -70,6 +70,16 @@ function DependencyList({
   );
 }
 
+/** Events that progress a started task beyond the accidental-start window. */
+const PROGRESSING_EVENT_TYPES = new Set([
+  'contributor_added',
+  'blocked',
+  'unblocked',
+  'submitted_for_review',
+  'review_approved',
+  'review_rejected',
+]);
+
 const EVENT_LABELS: Record<string, string> = {
   started: 'Started',
   contributor_added: 'Contributor added',
@@ -90,6 +100,7 @@ const PREVIEW_REPO: TaskRepository = {
   getTaskActivity: async () => [],
   getTaskReviews: async () => [],
   startTask: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
+  undoStart: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
   addContributor: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
   blockTask: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
   unblockTask: async () => { throw new Error('Lifecycle actions are unavailable in local preview mode.'); },
@@ -118,7 +129,17 @@ export function TaskDetailsPage({
 }) {
   const repository = repositoryProp ?? PREVIEW_REPO;
   const { taskId: rawId } = useParams();
-  const taskId = rawId ? decodeURIComponent(rawId) : '';
+  // The router already decodes params; a second decode of a hand-crafted
+  // malformed escape (e.g. "%E0%A4%A") would throw URIError and blank the
+  // page, so fall back to the raw value and let the not-found state show.
+  let taskId = '';
+  if (rawId) {
+    try {
+      taskId = decodeURIComponent(rawId);
+    } catch {
+      taskId = rawId;
+    }
+  }
   const membersById = new Map(members.map((m) => [m.id, m]));
   const tasksById = new Map(tasks.map((t) => [t.id, t]));
   const task = tasksById.get(taskId);
@@ -126,25 +147,44 @@ export function TaskDetailsPage({
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [reviews, setReviews] = useState<ReviewEntry[]>([]);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  // Sequence guard: history loads are async, so a slow load for the previous
+  // task must not overwrite the current task's history when it resolves late.
+  const historySeqRef = useRef(0);
 
   const loadHistory = useCallback(async () => {
     if (!task) return;
+    const seq = ++historySeqRef.current;
+    const currentTaskId = task.id;
     try {
       const [a, r] = await Promise.all([
-        repository.getTaskActivity(task.id),
-        repository.getTaskReviews(task.id),
+        repository.getTaskActivity(currentTaskId),
+        repository.getTaskReviews(currentTaskId),
       ]);
+      if (historySeqRef.current !== seq) return;
       setActivity(a);
       setReviews(r);
       setHistoryError(null);
     } catch (err) {
+      if (historySeqRef.current !== seq) return;
+      // Never leave the previous task's history on screen after a failed load.
+      setActivity([]);
+      setReviews([]);
       setHistoryError(err instanceof Error ? err.message : 'Failed to load history.');
     }
   }, [repository, task]);
 
+  const currentTaskId = task?.id;
   useEffect(() => {
+    // Clear the previous task's history immediately on navigation so stale
+    // entries are never shown under the new task while its load is pending.
+    setActivity([]);
+    setReviews([]);
+    setHistoryError(null);
     void loadHistory();
-  }, [loadHistory]);
+    // Reload only when the displayed task changes; same-task refreshes after
+    // a lifecycle action go through handleMutated -> loadHistory directly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTaskId]);
 
   const handleMutated = useCallback(async () => {
     await onDataChange?.();
@@ -156,7 +196,7 @@ export function TaskDetailsPage({
       <div className="page">
         <EmptyState
           title="Task not found"
-          message={`No fixture task with ID “${taskId}” exists. Check the ID from All Tasks.`}
+          message={`No task with ID “${taskId}” exists. Check the ID from All Tasks.`}
         >
           <p><Link to="/tasks">← Back to All Tasks</Link></p>
         </EmptyState>
@@ -166,6 +206,17 @@ export function TaskDetailsPage({
 
   const deps = dependencyStatus(task, tasks);
   const downstream = downstreamIds(task.id, tasks);
+  // Display mirror of the undo_start_task window (server re-enforces it):
+  // In Progress, caller is the executor, and nothing has progressed the
+  // task since the latest 'started' event.
+  const lastStartedIndex = activity.reduce((acc, a, i) => (a.eventType === 'started' ? i : acc), -1);
+  const canUndoStart =
+    task.status === 'in_progress' &&
+    currentUserId !== null &&
+    task.actualExecutorId === currentUserId &&
+    task.contributors.length === 0 &&
+    lastStartedIndex >= 0 &&
+    !activity.slice(lastStartedIndex + 1).some((a) => PROGRESSING_EVENT_TYPES.has(a.eventType));
   const reviewer = task.reviewerId ? (membersById.get(task.reviewerId) ?? null) : null;
   const owner = members.find((m) => m.isOwner) ?? null;
 
@@ -206,7 +257,7 @@ export function TaskDetailsPage({
             {deps.approvalBlocked && (
               <p className="warning-note" role="note">
                 Approval is blocked until all direct hard dependencies are Completed.
-                Starting or submitting now would only warn in the backend phase.
+                Starting or submitting is not blocked, but approval waits for them.
               </p>
             )}
             <DependencyList
@@ -277,7 +328,7 @@ export function TaskDetailsPage({
               <ol className="history-list">
                 {activity.map((a) => (
                   <li key={a.id}>
-                    <strong>{EVENT_LABELS[a.eventType] ?? a.eventType}</strong>
+                    <strong>{a.payload?.undo_start === true ? 'Start undone' : (EVENT_LABELS[a.eventType] ?? a.eventType)}</strong>
                     {' by '}{membersById.get(a.actorId)?.displayName ?? a.actorId}
                     {' · '}{new Date(a.createdAt).toLocaleString()}
                     {a.details && <span className="block">“{a.details}”</span>}
@@ -301,7 +352,7 @@ export function TaskDetailsPage({
                 <dd>
                   <SuggestedAssignee task={task} members={membersById} />
                   <span className="muted small block">
-                    {owner ? `Only ${owner.displayName} may change or clear this (backend phase).` : 'Owner-only editing arrives with the backend.'}{' '}
+                    {owner ? `Only ${owner.displayName} may change or clear this.` : 'Only the project owner may change this.'}{' '}
                     It never restricts who may start the task.
                   </span>
                 </dd>
@@ -358,8 +409,11 @@ export function TaskDetailsPage({
           </div>
 
           <LifecyclePanel
+            key={task.id}
             task={task}
             members={members}
+            allTasks={tasks}
+            canUndoStart={canUndoStart}
             currentUserId={currentUserId}
             currentIsOwner={currentIsOwner}
             canMutate={canMutate}

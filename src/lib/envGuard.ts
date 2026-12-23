@@ -59,7 +59,27 @@ export function assertProductionEnv(mode: string, env: EnvLike): void {
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)) {
     throw new Error('[production-env-guard] VITE_SYNTHETIC_EMAIL_DOMAIN must be a bare domain (e.g. cop.com).');
   }
-  if (key.includes('service_role')) {
+  if (isServiceRoleStyleKey(key)) {
     throw new Error('[production-env-guard] Refusing a service-role style key in a browser build; use the publishable/anon key only.');
+  }
+}
+
+/**
+ * Detects service-role keys without printing the key: the new
+ * `sb_secret_…` prefix, a literal marker, or a JWT whose payload role
+ * claim is `service_role` (legacy JWT keys do not contain the literal
+ * string, so the payload must be decoded to tell anon from service).
+ */
+function isServiceRoleStyleKey(key: string): boolean {
+  if (key.includes('service_role') || key.startsWith('sb_secret')) return true;
+  const parts = key.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const payload = JSON.parse(atob(padded)) as { role?: unknown };
+    return payload.role === 'service_role';
+  } catch {
+    return false;
   }
 }

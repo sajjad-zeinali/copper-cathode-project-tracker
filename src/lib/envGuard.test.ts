@@ -32,6 +32,20 @@ describe('assertProductionEnv', () => {
       .toThrow(/bare domain/);
     expect(() => assertProductionEnv('production', { ...complete, VITE_SUPABASE_PUBLISHABLE_KEY: 'service_role_secret' }))
       .toThrow(/service-role/);
+    expect(() => assertProductionEnv('production', { ...complete, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_example' }))
+      .toThrow(/service-role/);
+  });
+
+  it('rejects JWT keys whose payload role is service_role, allows anon JWTs', () => {
+    const jwt = (role: string) => {
+      const enc = (obj: unknown) =>
+        btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return `${enc({ alg: 'HS256', typ: 'JWT' })}.${enc({ role })}.fakesignature`;
+    };
+    expect(() => assertProductionEnv('production', { ...complete, VITE_SUPABASE_PUBLISHABLE_KEY: jwt('service_role') }))
+      .toThrow(/service-role/);
+    expect(() => assertProductionEnv('production', { ...complete, VITE_SUPABASE_PUBLISHABLE_KEY: jwt('anon') }))
+      .not.toThrow();
   });
 
   it('never blocks local development or tests (fixture preview stays usable)', () => {

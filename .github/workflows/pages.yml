@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Run test suite (release gate)
+        run: npm test
       - name: Build production bundle
         run: npm run build
         env:

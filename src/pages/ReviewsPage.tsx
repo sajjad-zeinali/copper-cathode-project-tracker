@@ -14,7 +14,7 @@ import type { Member, Task, TaskFilter } from '../types/task';
  * Real enforcement is server-side in the review RPC (later phase).
  */
 export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member[] }) {
-  const { currentUserId } = useSession();
+  const { currentUserId, isPreview } = useSession();
   const [filter, setFilter] = useState<TaskFilter>(EMPTY_TASK_FILTER);
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const currentMember = members.find((m) => m.id === currentUserId) ?? null;
@@ -26,7 +26,11 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
 
   const eligibilityNote = (task: Task) => {
     const { eligible, reasons } = reviewEligibility(task, currentUserId, tasks);
-    if (!currentMember) return 'Select a preview member to evaluate reviewer eligibility.';
+    if (!currentMember) {
+      return isPreview
+        ? 'Select a preview member to evaluate reviewer eligibility.'
+        : 'Your reviewer eligibility could not be evaluated.';
+    }
     return eligible
       ? `${currentMember.displayName} is eligible to review this task (display check; the server re-checks).`
       : `Not eligible for ${currentMember.displayName}: ${reasons.join(' ')}`;
@@ -57,8 +61,10 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
             title="Nothing pending your review"
             message={
               waiting.length === 0
-                ? 'No tasks are Under Review in the fixture data. The queue fills when executors submit work in the backend phase.'
-                : 'Tasks are waiting, but none are eligible for the preview member under reviewer independence.'
+                ? 'No tasks are Under Review yet. The queue fills when executors submit work.'
+                : isPreview
+                  ? 'Tasks are waiting, but none are eligible for the preview member under reviewer independence.'
+                  : 'Tasks are waiting, but none are eligible for you under reviewer independence.'
             }
           />
         ) : (
@@ -85,7 +91,7 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
         {visibleWaiting.length === 0 ? (
           <EmptyState
             title="Review queue is empty"
-            message="Zero-state fixture: every task is Not Started, so nothing awaits review yet."
+            message="Nothing is waiting for review yet."
           />
         ) : (
           <ul className="task-list">

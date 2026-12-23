@@ -26,6 +26,18 @@ function RequireSession({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/**
+ * Login route: an already signed-in (or previewing) visitor landing here —
+ * e.g. after a session restore or a bookmarked /login link — goes straight
+ * to the dashboard instead of seeing a sign-in form for a live session.
+ */
+function LoginRoute({ members, membersReady }: { members: ProjectData['members']; membersReady: boolean }) {
+  const { authLoading, isAuthenticated, isPreview } = useSession();
+  if (authLoading) return <LoadingState label="Restoring your session…" />;
+  if (isAuthenticated || isPreview) return <Navigate to="/" replace />;
+  return <LoginPage members={members} membersReady={membersReady} />;
+}
+
 function RoutedApp() {
   const session = useSession();
   const dataEnabled = !session.backendConfigured || session.isAuthenticated || session.isPreview;
@@ -45,7 +57,7 @@ function RoutedApp() {
 
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage members={members} membersReady={status === 'ready'} />} />
+      <Route path="/login" element={<LoginRoute members={members} membersReady={status === 'ready'} />} />
       <Route path="/" element={shell((d) => <DashboardPage tasks={d.tasks} members={d.members} />)} />
       <Route path="/tasks" element={shell((d) => <AllTasksPage tasks={d.tasks} nodes={d.nodes} members={d.members} />)} />
       <Route
@@ -64,7 +76,14 @@ function RoutedApp() {
       />
       <Route path="/my-tasks" element={shell((d) => <MyTasksPage tasks={d.tasks} members={d.members} />)} />
       <Route path="/reviews" element={shell((d) => <ReviewsPage tasks={d.tasks} members={d.members} />)} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route
+        path="*"
+        element={
+          session.authLoading
+            ? <LoadingState label="Restoring your session…" />
+            : <Navigate to={session.isAuthenticated || session.isPreview ? '/' : '/login'} replace />
+        }
+      />
     </Routes>
   );
 }

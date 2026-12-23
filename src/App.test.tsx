@@ -10,7 +10,18 @@ vi.mock('./lib/supabaseClient', () => ({
   getSupabaseClient: () => mocks.client,
   isSupabaseConfigured: () => mocks.client !== null,
   getSyntheticEmailDomain: () => 'cop.com',
-  syntheticEmail: (u: string) => `${u.trim().toLowerCase()}@cop.com`,
+  // Mirrors the real bareUsername/syntheticEmail contract (see
+  // src/lib/supabaseClient.test.ts for the unmocked unit tests).
+  bareUsername: (u: string) => {
+    const t = u.trim().toLowerCase();
+    const at = t.indexOf('@');
+    return at >= 0 ? t.slice(0, at) : t;
+  },
+  syntheticEmail: (u: string) => {
+    const t = u.trim().toLowerCase();
+    const at = t.indexOf('@');
+    return `${at >= 0 ? t.slice(0, at) : t}@cop.com`;
+  },
 }));
 
 function renderApp(hash = '#/login') {
@@ -161,7 +172,7 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
   const ALI = '11111111-1111-1111-1111-111111111111';
   const SAJJAD = '33333333-3333-3333-3333-333333333333';
 
-  function configuredFake() {
+  function configuredFake(opts: { initialAuthUserId?: string } = {}) {
     const taskRow = (id: string, status: string, suggested: string, executor: string | null) => ({
       task_id: id, description: 'd', expected_output: 'o', definition_of_done: 'done',
       inputs_text: 'in', conditional_inputs_text: '—', skills: 's', complexity: 'Low',
@@ -173,6 +184,7 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
     });
     return makeFakeSupabase({
       authUserId: ALI,
+      initialAuthUserId: opts.initialAuthUserId,
       validPassword: 'correct-password',
       tables: {
         profiles: [
@@ -282,5 +294,74 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
     expect(fake.calls.filter((c) => c.rpc === 'start_task')).toEqual([
       { rpc: 'start_task', args: { p_task_id: '1.1.1.1' } },
     ]);
+  });
+
+  it('tells users to enter the username only, not their email address', async () => {
+    mocks.client = configuredFake().client;
+    renderApp('#/login');
+    await screen.findByRole('heading', { name: 'Sign in' });
+    expect(screen.getAllByText(/username only/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/not your email address/i)).toBeTruthy();
+    expect(screen.getAllByText(/added automatically/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByPlaceholderText(/Username only/)).toBeTruthy();
+  });
+
+  it('signs in when the full synthetic address is pasted into the username field', async () => {
+    const fake = configuredFake();
+    mocks.client = fake.client;
+    renderApp('#/login');
+    await screen.findByRole('heading', { name: 'Sign in' });
+
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: '  ALI@cop.com ' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy();
+    expect(fake.authCalls[0]).toMatchObject({ method: 'signInWithPassword', email: 'ali@cop.com' });
+  });
+
+  it('rejects usernames with spaces and explains the expected format', async () => {
+    mocks.client = configuredFake().client;
+    renderApp('#/login');
+    await screen.findByRole('heading', { name: 'Sign in' });
+
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ali smith' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(await screen.findByText(/username only — no email address, no spaces/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy();
+  });
+
+  it('redirects a restored session away from /login to the dashboard', async () => {
+    mocks.client = configuredFake({ initialAuthUserId: ALI }).client;
+    renderApp('#/login');
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy();
+  });
+
+  it('sends unknown routes to the dashboard when signed in, to login when not', async () => {
+    mocks.client = configuredFake({ initialAuthUserId: ALI }).client;
+    renderApp('#/bogus-route');
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy();
+    cleanup();
+
+    mocks.client = configuredFake().client;
+    renderApp('#/bogus-route');
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
+  });
+
+  it('describes the signed-in member on My Tasks (never as a preview)', async () => {
+    mocks.client = configuredFake().client;
+    renderApp('#/login');
+    await screen.findByRole('heading', { name: 'Sign in' });
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ali' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    await screen.findByRole('heading', { name: 'Dashboard' });
+
+    fireEvent.click(screen.getByRole('link', { name: 'My Tasks' }));
+    expect(await screen.findByRole('heading', { name: 'My Tasks' })).toBeTruthy();
+    expect(screen.getByText(/Signed in as Ali/)).toBeTruthy();
+    expect(screen.queryByText(/Previewing as/)).toBeNull();
   });
 });

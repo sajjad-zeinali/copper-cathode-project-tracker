@@ -106,7 +106,7 @@ export function AppShell({
       <div className="main-column">
         <p className="fixture-banner" role="note">
           {isAuthenticated
-            ? 'Connected to the disposable test backend. Data is live — lifecycle actions call the approved RPCs.'
+            ? 'Connected to the Supabase backend. Data is live — lifecycle actions call the approved RPCs.'
             : 'Local fixture data generated from the approved WBS and Phase-06 assignment map. Execution state is a zero-state (all Not Started) — no backend is connected in this phase.'}
         </p>
         <main className="page-main">{children}</main>

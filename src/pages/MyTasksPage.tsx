@@ -12,7 +12,7 @@ import { useState } from 'react';
  * Suggested Assignee never qualifies a task as “mine” (advisory only).
  */
 export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member[] }) {
-  const { currentUserId } = useSession();
+  const { currentUserId, isAuthenticated, isPreview } = useSession();
   const [filter, setFilter] = useState<TaskFilter>(EMPTY_TASK_FILTER);
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const currentMember = members.find((m) => m.id === currentUserId) ?? null;
@@ -29,21 +29,31 @@ export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member
           <h1>My Tasks</h1>
           <p className="page-subtitle">
             Tasks where you are the Actual Executor or a Contributor.
-            {currentMember ? ` Previewing as ${currentMember.displayName} (not signed in).` : ' No preview member selected.'}
+            {currentMember
+              ? isAuthenticated
+                ? ` Signed in as ${currentMember.displayName}.`
+                : ` Previewing as ${currentMember.displayName} (not signed in).`
+              : isPreview
+                ? ' No preview member selected.'
+                : ' Signed-in member not found.'}
           </p>
         </div>
       </header>
 
       {!currentMember ? (
         <EmptyState
-          title="No member selected for preview"
-          message="My Tasks is scoped to Actual Executor / Contributor. Return to the login page and choose a preview member — or, in the backend phase, sign in. Suggested Assignee does not scope this list."
+          title={isPreview ? 'No member selected for preview' : 'No member selected'}
+          message={
+            isPreview
+              ? 'My Tasks is scoped to Actual Executor / Contributor. Return to the login page and choose a preview member — or sign in with the backend connected. Suggested Assignee does not scope this list.'
+              : 'My Tasks is scoped to Actual Executor / Contributor. Suggested Assignee does not scope this list.'
+          }
         />
       ) : mine.length === 0 ? (
         <>
           <EmptyState
             title="You have no executed tasks yet"
-            message="No task records you as Actual Executor or Contributor. That is the truthful zero-state: starting a task (backend phase) is what records the executor. Any member may start any Not Started task."
+            message="No task records you as Actual Executor or Contributor. Starting a task is what records the executor. Any member may start any Not Started task."
           />
           <p className="muted">
             For reference only: {suggestedForMe} tasks name {currentMember.displayName} as Suggested

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { TaskRepository } from '../data/repository';
+import { dependencyStatus, reviewEligibility } from '../lib/taskUtils';
 import type { Member, Task } from '../types/task';
 
 /**
@@ -11,6 +12,8 @@ import type { Member, Task } from '../types/task';
 export function LifecyclePanel({
   task,
   members,
+  allTasks,
+  canUndoStart = false,
   currentUserId,
   currentIsOwner,
   canMutate,
@@ -19,6 +22,14 @@ export function LifecyclePanel({
 }: {
   task: Task;
   members: Member[];
+  /** Full task list for display-side review/dependency checks (server still enforces). */
+  allTasks?: Task[];
+  /**
+   * Display-side mirror of the undo_start window (executor, In Progress, no
+   * progression after the latest start). The server RPC re-enforces every
+   * condition; this only decides whether the Undo Start button is offered.
+   */
+  canUndoStart?: boolean;
   currentUserId: string | null;
   currentIsOwner: boolean;
   canMutate: boolean;
@@ -33,9 +44,18 @@ export function LifecyclePanel({
   const [telegramRef, setTelegramRef] = useState('');
   const [reviewNotes, setReviewNotes] = useState('');
   const [confirmRelease, setConfirmRelease] = useState(false);
+  const [confirmUndo, setConfirmUndo] = useState(false);
   const [suggestedId, setSuggestedId] = useState<string>(task.suggestedAssigneeId ?? '');
 
+  // Keep the advisory editor in sync when the displayed task (or its saved
+  // Suggested Assignee) changes — this panel is reused across navigations.
+  useEffect(() => {
+    setSuggestedId(task.suggestedAssigneeId ?? '');
+  }, [task.id, task.suggestedAssigneeId]);
+
   const isExecutor = currentUserId !== null && task.actualExecutorId === currentUserId;
+  const reviewCheck = reviewEligibility(task, currentUserId, allTasks ?? [task]);
+  const approvalBlocked = dependencyStatus(task, allTasks ?? [task]).approvalBlocked;
 
   async function run(label: string, action: () => Promise<void>, success: string) {
     setBusy(label);
@@ -52,7 +72,9 @@ export function LifecyclePanel({
     }
   }
 
-  const memberOptions = members.filter((m) => m.id !== task.actualExecutorId);
+  const memberOptions = members.filter(
+    (m) => m.id !== task.actualExecutorId && !task.contributors.includes(m.id),
+  );
 
   return (
     <section className="panel" aria-labelledby="lifecycle-heading">
@@ -96,7 +118,10 @@ export function LifecyclePanel({
               type="button"
               className="button button-secondary"
               disabled={!canMutate || busy !== null || !contributorId}
-              onClick={() => void run('contributor', () => repository.addContributor(task.id, contributorId), 'Contributor added.')}
+              onClick={() => void run('contributor', async () => {
+                await repository.addContributor(task.id, contributorId);
+                setContributorId('');
+              }, 'Contributor added.')}
             >
               {busy === 'contributor' ? 'Adding…' : 'Add'}
             </button>
@@ -118,7 +143,7 @@ export function LifecyclePanel({
                 type="button"
                 className="button button-secondary"
                 disabled={!canMutate || !isExecutor || busy !== null || !blockReason.trim()}
-                onClick={() => void run('block', () => repository.blockTask(task.id, blockReason), 'Task blocked.')}
+                onClick={() => void run('block', () => repository.blockTask(task.id, blockReason.trim()), 'Task blocked.')}
               >
                 {busy === 'block' ? 'Blocking…' : 'Block'}
               </button>
@@ -165,6 +190,57 @@ export function LifecyclePanel({
               </button>
               {!isExecutor && <span className="muted small">Executor only.</span>}
             </div>
+          )}
+
+          {task.status === 'in_progress' && canUndoStart && (
+            <div className="action-row">
+              {confirmUndo ? (
+                <>
+                  <span>
+                    Undo your start? This returns the task to Not Started and clears you
+                    as Actual Executor. The original start stays in Activity history.
+                  </span>
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    disabled={!canMutate || busy !== null}
+                    onClick={() => void run('undo', async () => {
+                      await repository.undoStart(task.id);
+                      setConfirmUndo(false);
+                    }, 'Start undone. Task returned to Not Started.')}
+                  >
+                    {busy === 'undo' ? 'Undoing…' : 'Confirm undo'}
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    disabled={busy !== null}
+                    onClick={() => setConfirmUndo(false)}
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    disabled={!canMutate || busy !== null}
+                    onClick={() => setConfirmUndo(true)}
+                  >
+                    Undo Start
+                  </button>
+                  <span className="muted small">
+                    Started by mistake? Undo is available only immediately after starting, before other activity.
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+          {task.status === 'in_progress' && canMutate && isExecutor && !canUndoStart && (
+            <p className="muted small">
+              Undo Start is no longer available after other task activity. Use Release task below to reset this task instead.
+            </p>
           )}
 
           <div className="action-row">
@@ -223,11 +299,23 @@ export function LifecyclePanel({
             disabled={!canMutate || busy !== null}
             placeholder="Required when rejecting"
           />
+          {canMutate && !reviewCheck.eligible && (
+            <p className="muted small">
+              You cannot review this task: {reviewCheck.reasons.join(' ')} Reviewer
+              independence is enforced by the server.
+            </p>
+          )}
+          {canMutate && reviewCheck.eligible && approvalBlocked && (
+            <p className="muted small">
+              Approval is blocked until every direct hard dependency is Completed.
+              You can still reject with notes.
+            </p>
+          )}
           <div className="action-row">
             <button
               type="button"
               className="button button-primary"
-              disabled={!canMutate || busy !== null}
+              disabled={!canMutate || busy !== null || !reviewCheck.eligible || approvalBlocked}
               onClick={() => void run('approve', () => repository.reviewTask(task.id, 'approved', reviewNotes.trim() || null), 'Task approved and completed.')}
             >
               {busy === 'approve' ? 'Approving…' : 'Approve'}
@@ -235,8 +323,8 @@ export function LifecyclePanel({
             <button
               type="button"
               className="button button-secondary"
-              disabled={!canMutate || busy !== null || !reviewNotes.trim()}
-              onClick={() => void run('reject', () => repository.reviewTask(task.id, 'rejected', reviewNotes), 'Task rejected and returned to In Progress.')}
+              disabled={!canMutate || busy !== null || !reviewCheck.eligible || !reviewNotes.trim()}
+              onClick={() => void run('reject', () => repository.reviewTask(task.id, 'rejected', reviewNotes.trim()), 'Task rejected and returned to In Progress.')}
             >
               {busy === 'reject' ? 'Rejecting…' : 'Reject'}
             </button>
@@ -267,7 +355,7 @@ export function LifecyclePanel({
             <button
               type="button"
               className="button button-secondary"
-              disabled={busy !== null}
+              disabled={busy !== null || suggestedId === (task.suggestedAssigneeId ?? '')}
               onClick={() => void run(
                 'suggested',
                 () => repository.setSuggestedAssignee(task.id, suggestedId || null),

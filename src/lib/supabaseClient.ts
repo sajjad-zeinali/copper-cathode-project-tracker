@@ -19,17 +19,33 @@ const publishableKey =
   import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ||
   '';
 
-export function isSupabaseConfigured(): boolean {
-  return url.length > 0 && publishableKey.length > 0;
-}
-
 export function getSyntheticEmailDomain(): string {
   return import.meta.env.VITE_SYNTHETIC_EMAIL_DOMAIN?.trim().toLowerCase() ?? '';
 }
 
+/**
+ * True only when every value needed for username sign-in is present. The
+ * synthetic-email domain is required too: URL + key alone would otherwise
+ * report "configured" while every sign-in silently built `<user>@`.
+ */
+export function isSupabaseConfigured(): boolean {
+  return url.length > 0 && publishableKey.length > 0 && getSyntheticEmailDomain().length > 0;
+}
+
+/**
+ * Bare username from login input: trimmed, lowercased, with any pasted
+ * `@domain` suffix removed, so entering the full synthetic address by
+ * mistake still signs in as the username.
+ */
+export function bareUsername(username: string): string {
+  const trimmed = username.trim().toLowerCase();
+  const at = trimmed.indexOf('@');
+  return at >= 0 ? trimmed.slice(0, at) : trimmed;
+}
+
 /** `<username>@<domain>` for internal Auth mapping only — never render this. */
 export function syntheticEmail(username: string): string {
-  return `${username.trim().toLowerCase()}@${getSyntheticEmailDomain()}`;
+  return `${bareUsername(username)}@${getSyntheticEmailDomain()}`;
 }
 
 let cachedClient: SupabaseClient | null | undefined;

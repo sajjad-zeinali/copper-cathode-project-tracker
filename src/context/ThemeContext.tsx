@@ -74,18 +74,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [applyLocal, persistProfileTheme]);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next: Theme = prev === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Non-fatal.
-      }
-      void persistProfileTheme(next);
-      return next;
-    });
-  }, [persistProfileTheme]);
+    // Compute from current state (not inside the state updater) so the
+    // storage/profile side effects run exactly once per click, even under
+    // StrictMode's double-invocation of updaters in development.
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    applyLocal(next);
+    void persistProfileTheme(next);
+  }, [theme, applyLocal, persistProfileTheme]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

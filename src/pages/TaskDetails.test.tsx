@@ -1,8 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TaskRepository } from '../data/repository';
-import type { Member, Task } from '../types/task';
+import type { ActivityEntry, Member, Task } from '../types/task';
 import { TaskDetailsPage } from './TaskDetailsPage';
 
 const ALI = 'ali-id';
@@ -40,6 +40,7 @@ function stubRepository(overrides: Partial<TaskRepository> = {}) {
     getTaskActivity: async () => [],
     getTaskReviews: async () => [],
     startTask: record('startTask'),
+    undoStart: record('undoStart'),
     addContributor: record('addContributor'),
     blockTask: record('blockTask'),
     unblockTask: record('unblockTask'),
@@ -52,7 +53,7 @@ function stubRepository(overrides: Partial<TaskRepository> = {}) {
   return { repo, calls };
 }
 
-function renderDetails(task: Task, repo: TaskRepository, opts: { userId?: string | null; isOwner?: boolean; canMutate?: boolean; onDataChange?: () => void } = {}) {
+function renderDetails(task: Task, repo: TaskRepository, opts: { userId?: string | null; isOwner?: boolean; canMutate?: boolean; onDataChange?: () => void; allTasks?: Task[] } = {}) {
   return render(
     <MemoryRouter initialEntries={[`/tasks/${task.id}`]}>
       <Routes>
@@ -60,7 +61,7 @@ function renderDetails(task: Task, repo: TaskRepository, opts: { userId?: string
           path="/tasks/:taskId"
           element={(
             <TaskDetailsPage
-              tasks={[task]}
+              tasks={opts.allTasks ?? [task]}
               members={MEMBERS}
               repository={repo}
               currentUserId={opts.userId ?? ALI}
@@ -73,6 +74,46 @@ function renderDetails(task: Task, repo: TaskRepository, opts: { userId?: string
       </Routes>
     </MemoryRouter>,
   );
+}
+
+/** Two-task harness with navigation buttons, for cross-task state tests. */
+function renderHarness(tasks: Task[], repo: TaskRepository, opts: { userId?: string | null; isOwner?: boolean } = {}) {
+  function Harness() {
+    const navigate = useNavigate();
+    return (
+      <>
+        <button type="button" onClick={() => navigate(`/tasks/${tasks[0].id}`)}>Go first</button>
+        <button type="button" onClick={() => navigate(`/tasks/${tasks[1].id}`)}>Go second</button>
+        <TaskDetailsPage
+          tasks={tasks}
+          members={MEMBERS}
+          repository={repo}
+          currentUserId={opts.userId ?? ALI}
+          currentIsOwner={opts.isOwner ?? false}
+          canMutate
+        />
+      </>
+    );
+  }
+  return render(
+    <MemoryRouter initialEntries={[`/tasks/${tasks[0].id}`]}>
+      <Routes>
+        <Route path="/tasks/:taskId" element={<Harness />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+function startedEntry(taskId: string, actorId: string, id = 1): ActivityEntry {
+  return {
+    id,
+    taskId,
+    actorId,
+    eventType: 'started',
+    details: null,
+    payload: { actual_executor_id: actorId },
+    createdAt: '2026-01-01T00:00:00Z',
+  };
 }
 
 afterEach(() => cleanup());
@@ -159,5 +200,169 @@ describe('TaskDetails lifecycle (stub repository)', () => {
     renderDetails(makeTask({}), repo, { canMutate: false, userId: null });
     expect((screen.getByRole('button', { name: 'Start task' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/Read-only local preview/)).toBeTruthy();
+  });
+
+  it('does not show the previous task history after navigating away mid-load', async () => {
+    let resolveActivity!: (entries: ActivityEntry[]) => void;
+    const pending = new Promise<ActivityEntry[]>((res) => {
+      resolveActivity = res;
+    });
+    const { repo } = stubRepository({
+      getTaskActivity: async (taskId) => (taskId === '1.1.1.1' ? pending : []),
+      getTaskReviews: async () => [],
+    });
+    const taskA = makeTask({ id: '1.1.1.1', title: 'Task A' });
+    const taskB = makeTask({ id: '1.1.1.2', title: 'Task B' });
+    renderHarness([taskA, taskB], repo);
+
+    expect(await screen.findByRole('heading', { name: 'Task A' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Go second' }));
+    expect(await screen.findByRole('heading', { name: 'Task B' })).toBeTruthy();
+    expect(await screen.findByText(/No activity yet/)).toBeTruthy();
+
+    // Task A's slow history load resolves late; it must not overwrite B.
+    await act(async () => {
+      resolveActivity([
+        { ...startedEntry('1.1.1.1', ALI), details: 'A-history-marker' },
+      ]);
+    });
+    expect(screen.queryByText(/A-history-marker/)).toBeNull();
+  });
+
+  it('shows each task own Suggested Assignee after navigating between tasks', async () => {
+    const { repo } = stubRepository();
+    const taskA = makeTask({ id: '1.1.1.1', title: 'Task A', suggestedAssigneeId: SAJJAD });
+    const taskB = makeTask({ id: '1.1.1.2', title: 'Task B', suggestedAssigneeId: HELIA });
+    renderHarness([taskA, taskB], repo, { userId: SAJJAD, isOwner: true });
+
+    await screen.findByRole('heading', { name: 'Task A' });
+    const selectA = screen.getByLabelText('Suggested Assignee') as HTMLSelectElement;
+    expect(selectA.value).toBe(SAJJAD);
+    fireEvent.change(selectA, { target: { value: ALI } }); // unsaved edit on A
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go second' }));
+    await screen.findByRole('heading', { name: 'Task B' });
+    const selectB = screen.getByLabelText('Suggested Assignee') as HTMLSelectElement;
+    expect(selectB.value).toBe(HELIA);
+  });
+
+  it('renders the not-found state for a malformed task ID instead of crashing', async () => {
+    const { repo } = stubRepository();
+    render(
+      <MemoryRouter initialEntries={['/tasks/%25E0%25A4%25A']}>
+        <Routes>
+          <Route
+            path="/tasks/:taskId"
+            element={<TaskDetailsPage tasks={[makeTask({})]} members={MEMBERS} repository={repo} />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { name: 'Task not found' })).toBeTruthy();
+  });
+
+  it('disables review buttons for the executor and explains why', async () => {
+    const { repo } = stubRepository();
+    renderDetails(makeTask({ status: 'under_review', actualExecutorId: ALI }), repo, { userId: ALI });
+    expect((screen.getByRole('button', { name: 'Approve' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Reject' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/You cannot review this task: You are the Actual Executor/)).toBeTruthy();
+  });
+
+  it('blocks Approve (not Reject) while a hard dependency is incomplete', async () => {
+    const { repo } = stubRepository();
+    const dep = makeTask({ id: '9.9.9.9', title: 'Dependency task', status: 'not_started' });
+    const main = makeTask({ status: 'under_review', actualExecutorId: SAJJAD, hardDependencyIds: ['9.9.9.9'] });
+    renderDetails(main, repo, { userId: ALI, allTasks: [dep, main] });
+    expect((screen.getByRole('button', { name: 'Approve' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByPlaceholderText('Required when rejecting'), { target: { value: 'needs work' } });
+    expect((screen.getByRole('button', { name: 'Reject' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByText(/Approval is blocked until every direct hard dependency/)).toBeTruthy();
+  });
+
+  it('excludes existing contributors (and the executor) from the add-contributor options', async () => {
+    const { repo } = stubRepository();
+    renderDetails(
+      makeTask({ status: 'in_progress', actualExecutorId: ALI, contributors: [SAJJAD] }),
+      repo,
+    );
+    const select = screen.getByLabelText('Add contributor') as HTMLSelectElement;
+    const values = [...select.options].map((o) => o.value);
+    expect(values).not.toContain(SAJJAD);
+    expect(values).not.toContain(ALI);
+    expect(values).toContain(HELIA);
+  });
+
+  it('disables Suggested Assignee Save until the value changes', async () => {
+    const { repo } = stubRepository();
+    renderDetails(makeTask({}), repo, { userId: SAJJAD, isOwner: true });
+    const save = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Suggested Assignee'), { target: { value: ALI } });
+    expect(save.disabled).toBe(false);
+  });
+
+  it('undoes an accidental start through the undo RPC', async () => {
+    const { repo, calls } = stubRepository({
+      getTaskActivity: async () => [startedEntry('1.1.1.1', ALI)],
+    });
+    renderDetails(makeTask({ status: 'in_progress', actualExecutorId: ALI }), repo, { userId: ALI });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo Start' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm undo' }));
+
+    expect(await screen.findByText('Start undone. Task returned to Not Started.')).toBeTruthy();
+    expect(calls).toContainEqual(['undoStart', '1.1.1.1']);
+  });
+
+  it('does not offer Undo Start to a non-executor', async () => {
+    const { repo } = stubRepository({
+      getTaskActivity: async () => [startedEntry('1.1.1.1', SAJJAD)],
+    });
+    renderDetails(makeTask({ status: 'in_progress', actualExecutorId: SAJJAD }), repo, { userId: ALI });
+    expect(await screen.findByText('Started')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Undo Start' })).toBeNull();
+  });
+
+  it('does not offer Undo Start after the task has progressed', async () => {
+    const { repo } = stubRepository({
+      getTaskActivity: async () => [
+        startedEntry('1.1.1.1', ALI),
+        {
+          id: 2, taskId: '1.1.1.1', actorId: ALI, eventType: 'contributor_added',
+          details: null, payload: { contributor_id: HELIA }, createdAt: '2026-01-01T01:00:00Z',
+        },
+      ],
+    });
+    renderDetails(
+      makeTask({ status: 'in_progress', actualExecutorId: ALI, contributors: [HELIA] }),
+      repo,
+      { userId: ALI },
+    );
+    expect(await screen.findByText('Contributor added')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Undo Start' })).toBeNull();
+    expect(screen.getByText(/Undo Start is no longer available after other task activity/)).toBeTruthy();
+  });
+
+  it('surfaces the server refusal on a repeated undo request', async () => {
+    let undoCalls = 0;
+    const { repo } = stubRepository({
+      getTaskActivity: async () => [startedEntry('1.1.1.1', ALI)],
+      undoStart: async () => {
+        undoCalls += 1;
+        if (undoCalls > 1) {
+          throw new Error('only an In Progress task can have its start undone (status not_started)');
+        }
+      },
+    });
+    renderDetails(makeTask({ status: 'in_progress', actualExecutorId: ALI }), repo, { userId: ALI });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo Start' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm undo' }));
+    expect(await screen.findByText('Start undone. Task returned to Not Started.')).toBeTruthy();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo Start' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm undo' }));
+    expect(await screen.findByText(/only an In Progress task can have its start undone/)).toBeTruthy();
   });
 });

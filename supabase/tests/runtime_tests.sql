@@ -385,6 +385,89 @@ begin
   raise notice 'PASS I1: source-only import path leaves execution columns untouched';
 end $$;
 
+-- ===========================================================================
+-- K. Undo accidental start (tasks 1.3.1.1 / 1.3.1.2, untouched above)
+-- ===========================================================================
+do $$
+begin
+  -- EXECUTE grant: authenticated only, like the other lifecycle RPCs.
+  if not pg_catalog.has_function_privilege('authenticated', 'public.undo_start_task(text)', 'EXECUTE')
+     or pg_catalog.has_function_privilege('anon', 'public.undo_start_task(text)', 'EXECUTE')
+     or pg_catalog.has_function_privilege('public', 'public.undo_start_task(text)', 'EXECUTE') then
+    raise exception 'FAIL K0: undo_start_task execute privileges incorrect';
+  end if;
+  raise notice 'PASS K0: undo_start_task EXECUTE is authenticated-only';
+end $$;
+
+do $$
+begin
+  -- K1: executor undoes immediately after starting; history is preserved.
+  perform pg_catalog.set_config('request.jwt.claims', pg_catalog.jsonb_build_object('sub', '11111111-1111-1111-1111-111111111111')::text, true);
+  perform public.start_task('1.3.1.1');
+  perform public.undo_start_task('1.3.1.1');
+  if (select status from public.tasks where task_id = '1.3.1.1') <> 'not_started'
+     or (select actual_executor_id from public.tasks where task_id = '1.3.1.1') is not null
+     or (select started_at from public.tasks where task_id = '1.3.1.1') is not null then
+    raise exception 'FAIL K1: undo did not restore Not Started without executor';
+  end if;
+  if (select count(*) from public.task_activity
+       where task_id = '1.3.1.1' and event_type = 'started') <> 1
+     or not exists (select 1 from public.task_activity
+                     where task_id = '1.3.1.1' and event_type = 'released'
+                       and (payload ->> 'undo_start')::boolean) then
+    raise exception 'FAIL K1: original start not preserved / undo audit row missing';
+  end if;
+  raise notice 'PASS K1: immediate undo restores Not Started and preserves the start event';
+end $$;
+
+do $$
+begin
+  -- K2/K3: another member cannot undo; after progression nobody can undo,
+  -- but the broader Release reset still works (lifecycle not weakened).
+  perform pg_catalog.set_config('request.jwt.claims', pg_catalog.jsonb_build_object('sub', '11111111-1111-1111-1111-111111111111')::text, true);
+  perform public.start_task('1.3.1.2');
+  perform pg_catalog.set_config('request.jwt.claims', pg_catalog.jsonb_build_object('sub', '22222222-2222-2222-2222-222222222222')::text, true);
+  begin
+    perform public.undo_start_task('1.3.1.2');
+    raise exception 'FAIL K2: non-executor undo accepted';
+  exception when others then
+    if sqlerrm not like '%only the actual executor may undo%' then raise; end if;
+    raise notice 'PASS K2: non-executor undo refused';
+  end;
+  perform pg_catalog.set_config('request.jwt.claims', pg_catalog.jsonb_build_object('sub', '11111111-1111-1111-1111-111111111111')::text, true);
+  perform public.add_contributor('1.3.1.2', '22222222-2222-2222-2222-222222222222');
+  begin
+    perform public.undo_start_task('1.3.1.2');
+    raise exception 'FAIL K3: undo after progression accepted';
+  exception when others then
+    if sqlerrm not like '%immediately after starting%' then raise; end if;
+    raise notice 'PASS K3: undo after contributor activity refused';
+  end;
+  if (select status from public.tasks where task_id = '1.3.1.2') <> 'in_progress' then
+    raise exception 'FAIL K3: refused undo disturbed task state';
+  end if;
+  perform public.release_task('1.3.1.2');
+  if (select status from public.tasks where task_id = '1.3.1.2') <> 'not_started' then
+    raise exception 'FAIL K3: Release reset broken after refused undo';
+  end if;
+  raise notice 'PASS K3: Release still resets a progressed task';
+end $$;
+
+do $$
+begin
+  -- K4: repeated undo is refused (second start/undo cycle, then undo again).
+  perform pg_catalog.set_config('request.jwt.claims', pg_catalog.jsonb_build_object('sub', '11111111-1111-1111-1111-111111111111')::text, true);
+  perform public.start_task('1.3.1.1');
+  perform public.undo_start_task('1.3.1.1');
+  begin
+    perform public.undo_start_task('1.3.1.1');
+    raise exception 'FAIL K4: repeated undo accepted';
+  exception when others then
+    if sqlerrm not like '%only an In Progress task can have its start undone%' then raise; end if;
+    raise notice 'PASS K4: repeated undo refused';
+  end;
+end $$;
+
 rollback;
 
 -- ===========================================================================

@@ -82,28 +82,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!client) return;
 
     let cancelled = false;
+    // Sequence guard: profile loads are async, so a slow load for an older
+    // auth event (e.g. just before sign-out) must not overwrite the newer
+    // state when it finally resolves.
+    let sequence = 0;
     const applySession = async (userId: string | null) => {
+      const ticket = ++sequence;
+      const isCurrent = () => !cancelled && mountedRef.current && ticket === sequence;
       if (!userId) {
-        if (!cancelled && mountedRef.current) setSession({ mode: 'unauthenticated' });
+        if (isCurrent()) setSession({ mode: 'unauthenticated' });
         return;
       }
       const profile = await loadProfile(userId);
+      if (!isCurrent()) return;
       if (!profile) {
-        // Authenticated but no profile row: fail closed to the login surface
-        // with an explanatory state rather than rendering a half-session.
-        if (!cancelled && mountedRef.current) {
-          setSession({ mode: 'unauthenticated' });
-        }
+        // Authenticated but no profile row: fail closed — end the orphan
+        // Auth session (as signIn does) and show the login surface rather
+        // than rendering a half-session that loops on every reload.
+        await client.auth.signOut().catch(() => undefined);
+        if (isCurrent()) setSession({ mode: 'unauthenticated' });
         return;
       }
-      if (!cancelled && mountedRef.current) {
-        setSession({ mode: 'authenticated', userId, profile });
-      }
+      setSession({ mode: 'authenticated', userId, profile });
     };
 
     client.auth.getSession().then(({ data }) => {
       if (!cancelled) void applySession(data.session?.user?.id ?? null);
     }).catch(() => {
+      sequence += 1;
       if (!cancelled && mountedRef.current) setSession({ mode: 'unauthenticated' });
     });
 

@@ -93,6 +93,7 @@ describe('SupabaseTaskRepository mapping', () => {
     const repo = new SupabaseTaskRepository(fake.client);
 
     await repo.startTask('1.1.1.2');
+    await repo.undoStart('1.1.1.2');
     await repo.addContributor('1.1.1.2', SAJJAD);
     await repo.blockTask('1.1.1.2', 'waiting');
     await repo.unblockTask('1.1.1.2');
@@ -103,12 +104,13 @@ describe('SupabaseTaskRepository mapping', () => {
 
     const rpcs = fake.calls.filter((c) => c.rpc);
     expect(rpcs.map((c) => c.rpc)).toEqual([
-      'start_task', 'add_contributor', 'block_task', 'unblock_task',
+      'start_task', 'undo_start_task', 'add_contributor', 'block_task', 'unblock_task',
       'submit_for_review', 'release_task', 'set_suggested_assignee', 'review_task',
     ]);
     expect(rpcs[0].args).toEqual({ p_task_id: '1.1.1.2' });
-    expect(rpcs[1].args).toEqual({ p_task_id: '1.1.1.2', p_user_id: SAJJAD });
-    expect(rpcs[4].args).toEqual({ p_task_id: '1.1.1.2', p_telegram_ref: 'https://t.me/copper/1' });
-    expect(rpcs[6].args).toEqual({ p_task_id: '1.1.1.2', p_assignee_id: null });
+    expect(rpcs[1].args).toEqual({ p_task_id: '1.1.1.2' });
+    expect(rpcs[2].args).toEqual({ p_task_id: '1.1.1.2', p_user_id: SAJJAD });
+    expect(rpcs[5].args).toEqual({ p_task_id: '1.1.1.2', p_telegram_ref: 'https://t.me/copper/1' });
+    expect(rpcs[7].args).toEqual({ p_task_id: '1.1.1.2', p_assignee_id: null });
   });
 });

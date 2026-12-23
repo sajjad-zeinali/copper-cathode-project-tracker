@@ -20,6 +20,8 @@ export interface TaskRepository {
   getTaskReviews(taskId: string): Promise<ReviewEntry[]>;
   // --- Lifecycle mutations (RPC-backed; actor is auth.uid() server-side) ---
   startTask(taskId: string): Promise<void>;
+  /** Narrow undo of an accidental start (server enforces the strict window). */
+  undoStart(taskId: string): Promise<void>;
   addContributor(taskId: string, userId: string): Promise<void>;
   blockTask(taskId: string, reason: string): Promise<void>;
   unblockTask(taskId: string): Promise<void>;
@@ -252,6 +254,10 @@ export class SupabaseTaskRepository implements TaskRepository {
 
   async startTask(taskId: string): Promise<void> {
     await this.callRpc('start_task', { p_task_id: taskId });
+  }
+
+  async undoStart(taskId: string): Promise<void> {
+    await this.callRpc('undo_start_task', { p_task_id: taskId });
   }
 
   async addContributor(taskId: string, userId: string): Promise<void> {

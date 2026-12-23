@@ -98,8 +98,7 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
         </ul>
         {stats.completed === 0 && (
           <p className="muted">
-            Zero-state: no task has execution records yet, so every task is Not Started
-            and weighted progress is 0%. This is the truthful fixture state, not missing data.
+            No task has been Completed yet, so weighted progress is 0%.
           </p>
         )}
       </section>
@@ -116,7 +115,7 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
               {mine.length === 0 ? (
                 <EmptyState
                   title="No tasks assigned by execution yet"
-                  message="Starting a task records the Actual Executor; until the backend exists there are none. Suggested Assignee alone does not make a task “yours”."
+                  message="Starting a task records the Actual Executor; until then there are none for you. Suggested Assignee alone does not make a task “yours”."
                 />
               ) : myActive.length > 0 ? (
                 <ul className="task-card-list">
@@ -140,7 +139,7 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
           {waitingReviews.length === 0 ? (
             <EmptyState
               title="No tasks are Under Review"
-              message="The review queue fills when executors submit work in the backend phase. Approvals will additionally require all direct hard dependencies to be Completed."
+              message="The review queue fills when executors submit work. Approvals additionally require all direct hard dependencies to be Completed."
             />
           ) : (
             <ul className="task-card-list">

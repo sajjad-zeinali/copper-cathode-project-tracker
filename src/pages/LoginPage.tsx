@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '../components/AppShell';
 import { useSession } from '../context/SessionContext';
+import { bareUsername, getSyntheticEmailDomain } from '../lib/supabaseClient';
 import type { Member } from '../types/task';
 
 /**
@@ -19,6 +20,7 @@ import type { Member } from '../types/task';
 export function LoginPage({ members, membersReady }: { members: Member[]; membersReady: boolean }) {
   const navigate = useNavigate();
   const { backendConfigured, signIn, enterPreview } = useSession();
+  const syntheticDomain = getSyntheticEmailDomain();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
@@ -29,7 +31,13 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const next: string[] = [];
-    if (!username.trim()) next.push('Username is required.');
+    if (!username.trim()) {
+      next.push('Username is required.');
+    } else if (!/^[A-Za-z0-9_.-]+$/.test(bareUsername(username))) {
+      // A pasted full address ("ali@cop.com") is tolerated — bareUsername
+      // strips the domain — but spaces or other characters are not a username.
+      next.push('Enter your username only — no email address, no spaces.');
+    }
     if (!password) next.push('Password is required.');
     if (!backendConfigured && password && password.length < 10) {
       next.push('Password must be at least 10 characters.');
@@ -77,7 +85,8 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
           <h1 id="login-heading">Sign in</h1>
           <p className="muted">
             {backendConfigured
-              ? 'Sign in with your project username and password.'
+              ? <>Enter your <strong>username only</strong> — not your email address.
+                  {syntheticDomain && <> The <code>@{syntheticDomain}</code> part is added automatically.</>} Then enter your password.</>
               : 'Sign-in is not connected in this local foundation build. The form below shows the approved sign-in surface and its validation only — nothing you type is sent or stored.'}
           </p>
 
@@ -88,9 +97,18 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
                 id="username"
                 name="username"
                 autoComplete="username"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-describedby="username-hint"
+                placeholder="Username only, e.g. ali"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
+              <p className="field-hint" id="username-hint">
+                Username only — do not enter an email address.
+                {syntheticDomain && <> <code>@{syntheticDomain}</code> is added automatically.</>}
+              </p>
             </div>
             <div className="field">
               <label htmlFor="password">Password</label>
@@ -99,10 +117,11 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
                 name="password"
                 type="password"
                 autoComplete="current-password"
+                aria-describedby="password-hint"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <p className="field-hint">Minimum 10 characters (approved policy).</p>
+              <p className="field-hint" id="password-hint">Minimum 10 characters (approved policy).</p>
             </div>
 
             {errors.length > 0 && (

@@ -8,6 +8,8 @@ coverage/
 .env.*
 !.env.example
 *.local
+# Admin-only credentials for the one-off password-reset script — never commit.
+.env.admin.local
 
 # Logs and OS/editor noise
 *.log
