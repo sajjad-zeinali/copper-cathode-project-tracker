@@ -81,7 +81,7 @@ export function LifecyclePanel({
       <h2 id="lifecycle-heading">Lifecycle actions</h2>
       {!canMutate && (
         <p className="muted small">
-          Read-only local preview: sign in with the backend connected to use lifecycle actions.
+          Read-only local preview — sign in to make changes.
         </p>
       )}
 
@@ -95,7 +95,7 @@ export function LifecyclePanel({
           >
             {busy === 'start' ? 'Starting…' : 'Start task'}
           </button>
-          <span className="muted small">Any member may start; starting records you as Actual Executor.</span>
+          <span className="muted small">Anyone can start — you become the Actual Executor.</span>
         </div>
       )}
 
@@ -126,7 +126,7 @@ export function LifecyclePanel({
               {busy === 'contributor' ? 'Adding…' : 'Add'}
             </button>
           </div>
-          <p className="muted small">Only the executor, or the member themselves, may add a contributor.</p>
+          <p className="muted small">The executor — or the member themselves — can add a contributor.</p>
 
           {task.status === 'in_progress' && (
             <div className="action-row">
@@ -197,12 +197,12 @@ export function LifecyclePanel({
               {confirmUndo ? (
                 <>
                   <span>
-                    Undo your start? This returns the task to Not Started and clears you
-                    as Actual Executor. The original start stays in Activity history.
+                    Undo your start? The task returns to Not Started and you are cleared
+                    as Actual Executor. The start stays in Activity history.
                   </span>
                   <button
                     type="button"
-                    className="button button-primary"
+                    className="button button-danger"
                     disabled={!canMutate || busy !== null}
                     onClick={() => void run('undo', async () => {
                       await repository.undoStart(task.id);
@@ -231,7 +231,7 @@ export function LifecyclePanel({
                     Undo Start
                   </button>
                   <span className="muted small">
-                    Started by mistake? Undo is available only immediately after starting, before other activity.
+                    Started by mistake? Available only right after starting, before any other activity.
                   </span>
                 </>
               )}
@@ -239,17 +239,17 @@ export function LifecyclePanel({
           )}
           {task.status === 'in_progress' && canMutate && isExecutor && !canUndoStart && (
             <p className="muted small">
-              Undo Start is no longer available after other task activity. Use Release task below to reset this task instead.
+              Undo Start is no longer available after other activity — use Release task instead.
             </p>
           )}
 
           <div className="action-row">
             {confirmRelease ? (
               <>
-                <span>Release resets this cycle (history is preserved). Contributors: {task.contributors.length}.</span>
+                <span>Release this task? It returns to Not Started; history is preserved.</span>
                 <button
                   type="button"
-                  className="button button-primary"
+                  className="button button-danger"
                   disabled={!canMutate || !isExecutor || busy !== null}
                   onClick={() => void run('release', async () => {
                     await repository.releaseTask(task.id);
@@ -285,10 +285,7 @@ export function LifecyclePanel({
       {task.status === 'under_review' && (
         <div className="action-block">
           <p className="muted small">
-            Release is not available while Under Review. Approval requires every direct
-            hard dependency to be Completed (enforced server-side); conditional
-            dependencies never block. Reviewer independence (A4) is also enforced
-            server-side.
+            Release isn’t available while Under Review.
           </p>
           <label htmlFor="review-notes">Review notes</label>
           <input
@@ -301,8 +298,7 @@ export function LifecyclePanel({
           />
           {canMutate && !reviewCheck.eligible && (
             <p className="muted small">
-              You cannot review this task: {reviewCheck.reasons.join(' ')} Reviewer
-              independence is enforced by the server.
+              You cannot review this task: {reviewCheck.reasons.join(' ')}
             </p>
           )}
           {canMutate && reviewCheck.eligible && approvalBlocked && (
@@ -333,7 +329,7 @@ export function LifecyclePanel({
       )}
 
       {task.status === 'completed' && (
-        <p className="muted">This task is Completed. Its review and activity history are preserved below.</p>
+        <p className="muted">This task is Completed.</p>
       )}
 
       <div className="action-block suggested-editor">
@@ -367,8 +363,7 @@ export function LifecyclePanel({
           </div>
         ) : (
           <p className="muted small">
-            Only the project owner (Sajjad) may change or clear this. It never restricts
-            who may start the task.
+            Only the project owner can change this. Anyone can start the task.
           </p>
         )}
       </div>

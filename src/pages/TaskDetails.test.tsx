@@ -192,7 +192,7 @@ describe('TaskDetails lifecycle (stub repository)', () => {
     const member = stubRepository();
     renderDetails(makeTask({}), member.repo, { userId: ALI, isOwner: false });
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-    expect(screen.getByText(/Only the project owner \(Sajjad\) may change/)).toBeTruthy();
+    expect(screen.getByText(/Only the project owner can change/)).toBeTruthy();
   });
 
   it('preview mode disables mutations', async () => {
@@ -341,7 +341,7 @@ describe('TaskDetails lifecycle (stub repository)', () => {
     );
     expect(await screen.findByText('Contributor added')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Undo Start' })).toBeNull();
-    expect(screen.getByText(/Undo Start is no longer available after other task activity/)).toBeTruthy();
+    expect(screen.getByText(/Undo Start is no longer available after other activity/)).toBeTruthy();
   });
 
   it('surfaces the server refusal on a repeated undo request', async () => {

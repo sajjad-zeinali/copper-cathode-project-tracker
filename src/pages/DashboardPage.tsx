@@ -49,30 +49,22 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
   return (
     <div className="page">
       <header className="page-header">
-        <div>
-          <h1>Dashboard</h1>
-          <p className="page-subtitle">
-            Copper cathode feasibility project — {stats.total} executable tasks.
-          </p>
-        </div>
+        <h1>Dashboard</h1>
       </header>
 
       <section className="stat-grid" aria-label="Project totals">
         <StatCard label="Total Tasks" value={String(stats.total)} />
         <StatCard label="Completed" value={String(stats.completed)} detail={`${stats.completionPercent.toFixed(1)}% of tasks`} />
         <StatCard label="Not Started" value={String(stats.notStarted)} />
-        <StatCard label="In Progress" value={String(stats.inProgress)} />
-        <StatCard label="Under Review" value={String(stats.underReview)} detail="Reviews waiting" />
-        <StatCard label="Blocked" value={String(stats.blocked)} />
         <StatCard
           label="Weighted Progress"
           value={`${stats.weightedPercent.toFixed(1)}%`}
           detail={`${formatHours(stats.completedEffort)}h of 735.5h completed effort`}
         />
         <StatCard
-          label={currentMember ? `Pending your review (${currentMember.displayName})` : 'Pending Reviews'}
+          label="Pending your review"
           value={String(currentMember ? pendingMine.length : waitingReviews.length)}
-          detail={currentMember ? 'Eligible for you under reviewer independence (display rule)' : 'No preview member selected'}
+          detail={currentMember ? 'Eligible for you to review' : 'Waiting for review'}
         />
       </section>
 
@@ -96,50 +88,39 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
             </li>
           ))}
         </ul>
-        {stats.completed === 0 && (
-          <p className="muted">
-            No task has been Completed yet, so weighted progress is 0%.
-          </p>
-        )}
       </section>
 
       <div className="two-column">
         <section className="panel" aria-labelledby="my-tasks-heading">
-          <h2 id="my-tasks-heading">My Tasks summary</h2>
+          <h2 id="my-tasks-heading">My Tasks</h2>
           {currentMember ? (
-            <>
-              <p>
-                {mine.length} {mine.length === 1 ? 'task where' : 'tasks where'} {currentMember.displayName} is
-                Actual Executor or Contributor.
-              </p>
-              {mine.length === 0 ? (
-                <EmptyState
-                  title="No tasks assigned by execution yet"
-                  message="Starting a task records the Actual Executor; until then there are none for you. Suggested Assignee alone does not make a task “yours”."
-                />
-              ) : myActive.length > 0 ? (
-                <ul className="task-card-list">
-                  {myActive.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
-                </ul>
-              ) : (
-                <p className="muted">All of your executed tasks are Completed.</p>
-              )}
-            </>
+            mine.length === 0 ? (
+              <EmptyState
+                title="No tasks started by you yet"
+                message="Tasks appear here once you start one or are added as a contributor."
+              />
+            ) : myActive.length > 0 ? (
+              <ul className="task-card-list">
+                {myActive.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
+              </ul>
+            ) : (
+              <p className="muted">All your tasks are Completed.</p>
+            )
           ) : (
             <EmptyState
-              title="No preview member selected"
-              message="Choose a member in the local preview (login page) to scope this summary. Previewing is not signing in."
+              title="No member selected"
+              message="Choose a member on the login page to see their tasks here."
             />
           )}
           <p><Link to="/my-tasks">Open My Tasks →</Link></p>
         </section>
 
         <section className="panel" aria-labelledby="reviews-heading">
-          <h2 id="reviews-heading">Reviews waiting summary</h2>
+          <h2 id="reviews-heading">Waiting for review</h2>
           {waitingReviews.length === 0 ? (
             <EmptyState
               title="No tasks are Under Review"
-              message="The review queue fills when executors submit work. Approvals additionally require all direct hard dependencies to be Completed."
+              message="Submitted tasks will appear here."
             />
           ) : (
             <ul className="task-card-list">
@@ -150,7 +131,7 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
         </section>
       </div>
 
-      <p className="footnote">{PROVISIONAL_EFFORT_NOTE} Total expected effort: 735.5 hours.</p>
+      <p className="footnote">{PROVISIONAL_EFFORT_NOTE}</p>
     </div>
   );
 }

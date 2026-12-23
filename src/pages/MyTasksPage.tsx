@@ -28,7 +28,7 @@ export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member
         <div>
           <h1>My Tasks</h1>
           <p className="page-subtitle">
-            Tasks where you are the Actual Executor or a Contributor.
+            Tasks you started or contribute to.
             {currentMember
               ? isAuthenticated
                 ? ` Signed in as ${currentMember.displayName}.`
@@ -45,20 +45,22 @@ export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member
           title={isPreview ? 'No member selected for preview' : 'No member selected'}
           message={
             isPreview
-              ? 'My Tasks is scoped to Actual Executor / Contributor. Return to the login page and choose a preview member — or sign in with the backend connected. Suggested Assignee does not scope this list.'
-              : 'My Tasks is scoped to Actual Executor / Contributor. Suggested Assignee does not scope this list.'
+              ? 'Return to the login page and choose a preview member to see their tasks.'
+              : 'Sign in to see your tasks.'
           }
         />
       ) : mine.length === 0 ? (
         <>
           <EmptyState
-            title="You have no executed tasks yet"
-            message="No task records you as Actual Executor or Contributor. Starting a task is what records the executor. Any member may start any Not Started task."
+            title="You have no tasks yet"
+            message="Start any Not Started task from All Tasks — it then appears here. Being added as a contributor also adds it."
           />
-          <p className="muted">
-            For reference only: {suggestedForMe} tasks name {currentMember.displayName} as Suggested
-            Assignee. That suggestion is advisory and does not make them your tasks.
-          </p>
+          {suggestedForMe > 0 && (
+            <p className="muted">
+              Note: {suggestedForMe} {suggestedForMe === 1 ? 'task suggests' : 'tasks suggest'} {currentMember.displayName} as
+              Suggested Assignee. Suggestions alone don’t make a task yours.
+            </p>
+          )}
         </>
       ) : (
         <>

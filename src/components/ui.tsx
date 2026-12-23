@@ -30,9 +30,13 @@ export function EffortDisplay({ task }: { task: Task }) {
   );
 }
 
-/** Task ID with a one-click copy control (used for Telegram captions later). */
-export function TaskIdWithCopy({ taskId }: { taskId: string }) {
+/**
+ * Task ID. With `withCopy` (task-details header) it carries a one-click copy
+ * control for Telegram captions; in dense lists it renders as plain code.
+ */
+export function TaskIdWithCopy({ taskId, withCopy = true }: { taskId: string; withCopy?: boolean }) {
   const [copied, setCopied] = useState(false);
+  if (!withCopy) return <code className="task-id-plain">{taskId}</code>;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(taskId);

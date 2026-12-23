@@ -12,6 +12,9 @@
   --accent: #a85a28;
   --accent-hover: #8f4c20;
   --accent-text: #ffffff;
+  --danger-bg: #9b2c20;
+  --danger-hover: #84241a;
+  --danger-text: #ffffff;
   --focus: #2563eb;
 
   --status-not-started-bg: #ececea;
@@ -46,6 +49,9 @@
   --accent: #d98343;
   --accent-hover: #e89a5f;
   --accent-text: #1c1206;
+  --danger-bg: #a93224;
+  --danger-hover: #bf3a28;
+  --danger-text: #ffffff;
   --focus: #7aa5f8;
 
   --status-not-started-bg: #2b2f37;

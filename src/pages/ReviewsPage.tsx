@@ -28,11 +28,11 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
     const { eligible, reasons } = reviewEligibility(task, currentUserId, tasks);
     if (!currentMember) {
       return isPreview
-        ? 'Select a preview member to evaluate reviewer eligibility.'
-        : 'Your reviewer eligibility could not be evaluated.';
+        ? 'Select a preview member to check eligibility.'
+        : 'Eligibility could not be checked.';
     }
     return eligible
-      ? `${currentMember.displayName} is eligible to review this task (display check; the server re-checks).`
+      ? 'You are eligible to review this task.'
       : `Not eligible for ${currentMember.displayName}: ${reasons.join(' ')}`;
   };
 
@@ -42,9 +42,8 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
         <div>
           <h1>Reviews</h1>
           <p className="page-subtitle">
-            Tasks Under Review. Any eligible member may review — there is no reviewer
-            assignment. Approval additionally requires every direct hard dependency
-            to be Completed; conditional dependencies never block.
+            Any eligible member can review — tasks aren’t assigned to a reviewer.
+            Approval also requires hard dependencies to be completed.
           </p>
         </div>
       </header>
@@ -61,10 +60,8 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
             title="Nothing pending your review"
             message={
               waiting.length === 0
-                ? 'No tasks are Under Review yet. The queue fills when executors submit work.'
-                : isPreview
-                  ? 'Tasks are waiting, but none are eligible for the preview member under reviewer independence.'
-                  : 'Tasks are waiting, but none are eligible for you under reviewer independence.'
+                ? 'No tasks are awaiting review yet.'
+                : 'Tasks are waiting, but none are eligible for you to review.'
             }
           />
         ) : (
@@ -76,7 +73,6 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
                 members={membersById}
                 allTasks={tasks}
                 showDependencyStatus
-                footer={<p className="muted small">{eligibilityNote(t)}</p>}
               />
             ))}
           </ul>
@@ -110,9 +106,9 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
       </section>
 
       <p className="muted small">
-        Reviewer independence (A4): reviewer ≠ Actual Executor and ≠ Contributors;
-        on [COL] tasks, also ≠ Actual Executor/Contributors of direct hard dependencies.
-        Suggested Assignee never affects eligibility. Enforcement is server-side.
+        You can’t review a task you executed or contributed to — on collaborative
+        ([COL]) tasks, that also applies to hard dependencies’ executors and
+        contributors. Suggested Assignee doesn’t affect eligibility.
       </p>
     </div>
   );

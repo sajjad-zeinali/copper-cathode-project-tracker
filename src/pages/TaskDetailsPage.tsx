@@ -3,14 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { LifecyclePanel } from '../components/LifecyclePanel';
 import type { TaskRepository } from '../data/repository';
 import {
-  ActualExecutor,
   ContributorList,
   DependencyStatusText,
   EffortDisplay,
   EmptyState,
-  MemberLine,
   StatusBadge,
-  SuggestedAssignee,
   TaskIdWithCopy,
 } from '../components/ui';
 import { dependencyStatus, downstreamIds, formatHours } from '../lib/taskUtils';
@@ -52,7 +49,7 @@ function DependencyList({
             const dep = tasksById.get(id);
             return (
               <li key={id}>
-                <TaskIdWithCopy taskId={id} />
+                <TaskIdWithCopy taskId={id} withCopy={false} />
                 {dep ? (
                   <>
                     <Link to={`/tasks/${encodeURIComponent(id)}`}>{dep.title}</Link>{' '}
@@ -218,7 +215,10 @@ export function TaskDetailsPage({
     lastStartedIndex >= 0 &&
     !activity.slice(lastStartedIndex + 1).some((a) => PROGRESSING_EVENT_TYPES.has(a.eventType));
   const reviewer = task.reviewerId ? (membersById.get(task.reviewerId) ?? null) : null;
+  const suggestedMember = task.suggestedAssigneeId ? (membersById.get(task.suggestedAssigneeId) ?? null) : null;
+  const executorMember = task.actualExecutorId ? (membersById.get(task.actualExecutorId) ?? null) : null;
   const owner = members.find((m) => m.isOwner) ?? null;
+  const visibleTags = task.tags.filter((t) => t !== '[COL]');
 
   return (
     <div className="page">
@@ -234,68 +234,63 @@ export function TaskDetailsPage({
         <p className="muted">
           Category {task.categoryL1}.0 — {task.categoryLabel} · Parent {task.parentId} ·{' '}
           {task.complexity} complexity
-          {task.tags.length > 0 && <> · Tags: {task.tags.join(' ')}</>}
+          {visibleTags.length > 0 && <> · Tags: {visibleTags.join(' ')}</>}
         </p>
       </header>
 
       <div className="detail-grid">
         <div className="detail-main">
-          <Section title="Description"><Prose text={task.description} /></Section>
-          <Section title="Expected Output"><Prose text={task.expectedOutput} /></Section>
-          <Section title="Definition of Done"><Prose text={task.definitionOfDone} /></Section>
-
-          <Section title="Inputs">
+          <section className="panel detail-section" aria-labelledby="sec-description">
+            <h2 id="sec-description">Description</h2>
+            <Prose text={task.description} />
+            <h3 className="subsection-title">Expected Output</h3>
+            <Prose text={task.expectedOutput} />
+            <h3 className="subsection-title">Definition of Done</h3>
+            <Prose text={task.definitionOfDone} />
+            <h3 className="subsection-title">Inputs</h3>
             <Prose text={task.inputsText} />
-            <p className="muted small">
-              Inputs are shown verbatim from the WBS. Resource/access steps recorded in a
-              task’s Inputs (for example the 1.2.x access tasks) appear here unchanged.
-            </p>
-          </Section>
+            <h3 className="subsection-title">Collaboration and verification</h3>
+            <Prose text={task.collaborationText} />
+          </section>
 
           <Section title="Dependencies">
             <DependencyStatusText completed={deps.hardCompleted} total={deps.hardTotal} />
             {deps.approvalBlocked && (
               <p className="warning-note" role="note">
-                Approval is blocked until all direct hard dependencies are Completed.
-                Starting or submitting is not blocked, but approval waits for them.
+                Approval waits until all hard dependencies are completed.
+                Starting and submitting are not blocked.
               </p>
             )}
             <DependencyList
               label="Hard dependencies"
               ids={task.hardDependencyIds}
               tasksById={tasksById}
-              note="Warn at Start/Submit; block Approve until Completed."
+              note="Must be completed before approval."
             />
             <DependencyList
-              label="Conditional dependencies (never block)"
+              label="Conditional dependencies"
               ids={task.conditionalDependencyIds}
               tasksById={tasksById}
             />
             <DependencyList
-              label="Downstream (derived — tasks that hard-depend on this one)"
+              label="Downstream tasks"
               ids={downstream}
               tasksById={tasksById}
             />
-            <h3 className="subsection-title">Decision gates (display only)</h3>
+            <h3 className="subsection-title">Decision gates</h3>
             <Prose text={task.gateText} />
             {task.decRefs.length > 0 && (
               <p className="muted small">
-                DEC references ({task.decRefs.join(', ')}) are shown for context only in v1;
-                there is no DEC tracking state.
+                DEC references: {task.decRefs.join(', ')}
               </p>
             )}
-          </Section>
-
-          <Section title="Collaboration and verification">
-            <Prose text={task.collaborationText} />
           </Section>
 
           <Section title="Review notes">
             {historyError && <p className="form-errors" role="alert">Could not load history: {historyError}</p>}
             {reviews.length === 0 ? (
               <p className="muted">
-                No reviews yet. Decisions are recorded immutably; rejection returns the
-                task to In Progress with notes preserved.
+                No reviews yet. Rejection returns the task to In Progress, keeping the notes.
               </p>
             ) : (
               <ul className="history-list">
@@ -320,10 +315,7 @@ export function TaskDetailsPage({
 
           <Section title="Activity history">
             {activity.length === 0 ? (
-              <p className="muted">
-                No activity yet. Starts, contributor changes, blocks, releases, submissions
-                and reviews will appear here as an append-only timeline.
-              </p>
+              <p className="muted">No activity yet.</p>
             ) : (
               <ol className="history-list">
                 {activity.map((a) => (
@@ -344,22 +336,18 @@ export function TaskDetailsPage({
             <h2>People and effort</h2>
             <dl className="meta-list">
               <div>
-                <dt>Status</dt>
-                <dd><StatusBadge status={task.status} /></dd>
-              </div>
-              <div>
-                <dt>Suggested Assignee (advisory)</dt>
+                <dt>Suggested Assignee</dt>
                 <dd>
-                  <SuggestedAssignee task={task} members={membersById} />
+                  {suggestedMember ? <span>{suggestedMember.displayName}</span> : <span className="muted">None recorded</span>}
                   <span className="muted small block">
-                    {owner ? `Only ${owner.displayName} may change or clear this.` : 'Only the project owner may change this.'}{' '}
-                    It never restricts who may start the task.
+                    {owner ? `Only ${owner.displayName} (owner) can change this.` : 'Only the project owner can change this.'}{' '}
+                    Anyone can start the task.
                   </span>
                 </dd>
               </div>
               <div>
                 <dt>Actual Executor</dt>
-                <dd><ActualExecutor task={task} members={membersById} /></dd>
+                <dd>{executorMember ? <span>{executorMember.displayName}</span> : <span className="muted">Not started</span>}</dd>
               </div>
               <div>
                 <dt>Contributors</dt>
@@ -367,7 +355,7 @@ export function TaskDetailsPage({
               </div>
               <div>
                 <dt>Reviewer</dt>
-                <dd><MemberLine label="Reviewer" member={reviewer} emptyText="None yet" /></dd>
+                <dd>{reviewer ? <span>{reviewer.displayName}</span> : <span className="muted">None yet</span>}</dd>
               </div>
               <div>
                 <dt>Blocked reason</dt>
@@ -379,8 +367,8 @@ export function TaskDetailsPage({
                   <EffortDisplay task={task} />
                   <span className="muted small block">
                     Low {formatHours(task.effort.low)}h · Most likely {formatHours(task.effort.mostLikely)}h ·{' '}
-                    High {formatHours(task.effort.high)}h · Expected {formatHours(task.effort.expected)}h
-                    {task.effortProvisional && ' · provisional 1/1/1/1 estimate'}
+                    High {formatHours(task.effort.high)}h
+                    {task.effortProvisional && ' · provisional estimate'}
                   </span>
                 </dd>
               </div>
@@ -398,12 +386,14 @@ export function TaskDetailsPage({
           <div className="panel">
             <h2>Telegram reference</h2>
             {task.telegramRef ? (
-              <p><a href={task.telegramRef} target="_blank" rel="noreferrer">{task.telegramRef}</a></p>
+              <p className="telegram-link">
+                <a href={task.telegramRef} target="_blank" rel="noreferrer">
+                  {task.telegramRef.replace(/^https?:\/\//, '')}
+                </a>
+              </p>
             ) : (
               <p className="muted">
-                No Telegram reference submitted. In the backend phase the executor posts
-                output to Telegram with the task ID in the caption (use the copy button
-                above) and may attach the message link when submitting for review.
+                No Telegram link yet — add one when submitting for review.
               </p>
             )}
           </div>

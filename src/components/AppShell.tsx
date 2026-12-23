@@ -53,10 +53,7 @@ export function AppShell({
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">Cu</div>
-          <div>
-            <p className="brand-title">Copper Project</p>
-            <p className="brand-subtitle">Feasibility task tracker</p>
-          </div>
+          <p className="brand-title">Copper Project</p>
         </div>
 
         <nav className="side-nav" aria-label="Primary">
@@ -84,7 +81,7 @@ export function AppShell({
             </p>
           ) : isPreview ? (
             <p className="session-note">
-              <span className="preview-badge">Local preview — not signed in</span>
+              <span>Local preview — not signed in</span>
               {currentMember ? (
                 <span>Previewing as {currentMember.displayName}</span>
               ) : (
@@ -96,7 +93,7 @@ export function AppShell({
             </p>
           ) : (
             <p className="session-note">
-              <span className="preview-badge">Not signed in</span>
+              <span>Not signed in</span>
             </p>
           )}
           <ThemeToggle />
@@ -104,11 +101,11 @@ export function AppShell({
       </aside>
 
       <div className="main-column">
-        <p className="fixture-banner" role="note">
-          {isAuthenticated
-            ? 'Connected to the Supabase backend. Data is live — lifecycle actions call the approved RPCs.'
-            : 'Local fixture data generated from the approved WBS and Phase-06 assignment map. Execution state is a zero-state (all Not Started) — no backend is connected in this phase.'}
-        </p>
+        {!isAuthenticated && (
+          <p className="fixture-banner" role="note">
+            Local preview — sample data only, changes are disabled.
+          </p>
+        )}
         <main className="page-main">{children}</main>
       </div>
     </div>

@@ -25,12 +25,11 @@ export function TaskRow({
   return (
     <li className="task-row">
       <div className="task-row-main">
-        <TaskIdWithCopy taskId={task.id} />
+        <TaskIdWithCopy taskId={task.id} withCopy={false} />
         <Link className="task-row-title" to={`/tasks/${encodeURIComponent(task.id)}`}>
           {task.title}
         </Link>
         {task.tags.includes('[COL]') && <span className="tag-chip" title="Collaborative task — independent non-author review required">[COL]</span>}
-        {task.effortProvisional && <span className="tag-chip tag-chip-muted">provisional effort</span>}
       </div>
       <div className="task-row-meta">
         <StatusBadge status={task.status} />
@@ -57,7 +56,7 @@ export function TaskCard({
   return (
     <li className="task-card">
       <div className="task-card-top">
-        <TaskIdWithCopy taskId={task.id} />
+        <TaskIdWithCopy taskId={task.id} withCopy={false} />
         <StatusBadge status={task.status} />
       </div>
       <Link className="task-card-title" to={`/tasks/${encodeURIComponent(task.id)}`}>

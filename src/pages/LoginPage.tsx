@@ -72,23 +72,19 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
       <header className="login-header">
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">Cu</div>
-          <div>
-            <p className="brand-title">Copper Project</p>
-            <p className="brand-subtitle">Feasibility task tracker</p>
-          </div>
+          <p className="brand-title">Copper Project</p>
         </div>
         <ThemeToggle />
       </header>
 
-      <main className="login-main">
+      <main className={`login-main${backendConfigured ? '' : ' has-preview'}`}>
         <section className="login-card" aria-labelledby="login-heading">
           <h1 id="login-heading">Sign in</h1>
-          <p className="muted">
-            {backendConfigured
-              ? <>Enter your <strong>username only</strong> — not your email address.
-                  {syntheticDomain && <> The <code>@{syntheticDomain}</code> part is added automatically.</>} Then enter your password.</>
-              : 'Sign-in is not connected in this local foundation build. The form below shows the approved sign-in surface and its validation only — nothing you type is sent or stored.'}
-          </p>
+          {!backendConfigured && (
+            <p className="muted">
+              Sign-in is not connected in this local build — nothing you type is sent or stored.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit} noValidate>
             <div className="field">
@@ -106,7 +102,7 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
                 onChange={(e) => setUsername(e.target.value)}
               />
               <p className="field-hint" id="username-hint">
-                Username only — do not enter an email address.
+                Username only — not your email address.
                 {syntheticDomain && <> <code>@{syntheticDomain}</code> is added automatically.</>}
               </p>
             </div>
@@ -121,7 +117,7 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <p className="field-hint" id="password-hint">Minimum 10 characters (approved policy).</p>
+              <p className="field-hint" id="password-hint">At least 10 characters.</p>
             </div>
 
             {errors.length > 0 && (
@@ -142,8 +138,8 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
               {busy ? 'Signing in…' : 'Log in'}
             </button>
             <p className="muted small">
-              Four pre-created accounts only — there is no public signup. Forgotten
-              passwords are reset by Sajjad through the Supabase Dashboard.
+              Accounts are pre-created — there is no sign-up. Forgotten password?
+              Ask Sajjad to reset it.
             </p>
           </form>
         </section>
@@ -152,9 +148,8 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
           <section className="login-card preview-card" aria-labelledby="preview-heading">
             <h2 id="preview-heading">Local preview</h2>
             <p className="muted">
-              Previewing is <strong>not</strong> signing in. It opens the local shell
-              (fixture data, mutations disabled) so pages can be inspected. Optionally
-              choose a member to scope the My Tasks and Reviews summaries.
+              Previewing is <strong>not</strong> signing in — it only opens a local
+              copy with sample data so the pages can be inspected.
             </p>
             <div className="field">
               <label htmlFor="preview-member">Preview as (optional)</label>

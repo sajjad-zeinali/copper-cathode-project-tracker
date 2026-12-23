@@ -11,7 +11,7 @@ import type { Member, Task, TaskFilter, WbsNode } from '../types/task';
 function TreeLeaf({ task, members }: { task: Task; members: Map<string, Member> }) {
   return (
     <div className="tree-leaf">
-      <TaskIdWithCopy taskId={task.id} />
+      <TaskIdWithCopy taskId={task.id} withCopy={false} />
       <Link className="tree-leaf-title" to={`/tasks/${encodeURIComponent(task.id)}`}>{task.title}</Link>
       <span className="tree-leaf-meta">
         <StatusBadge status={task.status} />
@@ -105,8 +105,7 @@ export function AllTasksPage({
         <div>
           <h1>All Tasks</h1>
           <p className="page-subtitle">
-            Full WBS in source order ({nodes.length} nodes · {tasks.length} executable tasks).
-            Searching or filtering switches to a flat results list.
+            {tasks.length} tasks in the work breakdown. Filtering shows a flat list.
           </p>
         </div>
       </header>

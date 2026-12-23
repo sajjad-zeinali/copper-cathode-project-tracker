@@ -36,7 +36,7 @@ export const TOTAL_EXPECTED_EFFORT_HOURS = 735.5;
 
 /** Documented provisional-estimate footnote (Phase 05C §7). */
 export const PROVISIONAL_EFFORT_NOTE =
-  'Weighted progress includes 4 tasks (1.3.2.1, 1.6.2.1, 4.3.2.1, 5.4.1.2) whose effort estimates are provisional pending re-elicitation (E-1); they are included, not excluded.';
+  'Effort estimates for 4 tasks (1.3.2.1, 1.6.2.1, 4.3.2.1, 5.4.1.2) are provisional.';
 
 export interface Member {
   /** Fixture: slug id. Supabase: auth user uuid (profile id). */
