@@ -29,7 +29,7 @@
  },
  {
   "id": "1.1.1.2",
-  "title": "Define role *functions* (not persons)",
+  "title": "Define role functions (not persons)",
   "level": "L4",
   "parentId": "1.1.1",
   "sortOrder": 4
@@ -463,7 +463,7 @@
  },
  {
   "id": "2.3.1.2",
-  "title": "Summarize product environmental profile",
+  "title": "Summarise product environmental profile",
   "level": "L4",
   "parentId": "2.3.1",
   "sortOrder": 66
@@ -967,7 +967,7 @@
  },
  {
   "id": "3.2.1.1",
-  "title": "Define the ore-characterization data set",
+  "title": "Define the ore-characterisation data set",
   "level": "L4",
   "parentId": "3.2.1",
   "sortOrder": 138
@@ -1128,7 +1128,7 @@
  },
  {
   "id": "3.4.1.1",
-  "title": "Identify technically relevant routes for oxidized ore",
+  "title": "Identify technically relevant routes for oxidised ore",
   "level": "L4",
   "parentId": "3.4.1",
   "sortOrder": 161

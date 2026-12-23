@@ -80,7 +80,7 @@ describe('generated fixture integrity', () => {
     }
     expect(fixtureMeta.counts.decDepTaskPairs).toBe(28);
     expect(fixtureMeta.generatedFrom.wbsSha256).toBe(
-      'ad6290fe016a1ea6d8e0e7270540179d8510564687817b71fc4d6f2a8e31beb0',
+      'b423a03760bfd9ef69162a6722367399b9d6cfdd730cba35d514278bcbcf6cca',
     );
   });
 

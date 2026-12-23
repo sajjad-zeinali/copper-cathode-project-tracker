@@ -41,7 +41,7 @@
  },
  {
   "id": "1.1.1.2",
-  "title": "Define role *functions* (not persons)",
+  "title": "Define role functions (not persons)",
   "description": "write one-paragraph definitions for coordinator/timekeeper, data & sources lead, calculation/model lead, report integrator/reviewer (functions arise from Workshop Session 1 p.3 rotation pattern).",
   "expectedOutput": "role-function sheet.",
   "definitionOfDone": "functions cover market, technical, economic, integration and QA duties with no gaps.",
@@ -82,7 +82,7 @@
   "title": "Agree decision and approval procedure",
   "description": "define how group decisions (DEC register) are proposed, discussed and approved, and who signs off each gate in the Dependency Map. Integration cadence (former task 1.1.2.2): the same note must define recurring integration points (chapter drafts assembled, model versions frozen for review) without calendar dates.",
   "expectedOutput": "decision & integration procedure note (incl. cadence tied to chapter/gate completion)",
-  "definitionOfDone": "every DEC item has a named *decision forum* (not a person) and a recording rule.",
+  "definitionOfDone": "every DEC item has a named decision forum (not a person) and a recording rule.",
   "inputsText": "Decision Register; prerequisite outputs: 1.1.1.2.",
   "hardDependencyIds": [
    "1.1.1.2"
@@ -438,7 +438,7 @@
   "title": "Check IME portal access and fallback",
   "description": "verify ime.co.ir access for base/discovered cathode prices; fallback: published IME bulletins",
   "expectedOutput": "access note",
-  "definitionOfDone": "route+fallback recorded",
+  "definitionOfDone": "access route + fallback recorded",
   "inputsText": "ime.co.ir.",
   "hardDependencyIds": [],
   "conditionalDependencyIds": [],
@@ -668,7 +668,7 @@
  {
   "id": "1.4.1.1",
   "title": "Create the assumptions register template",
-  "description": "fields only (parameter, value, unit, basis/source, DEC link, status TENTATIVE/FROZEN) — **no values entered in Phase 03**.",
+  "description": "fields only (parameter, value, unit, basis/source, DEC link, status TENTATIVE/FROZEN) — no values entered in Phase 03.",
   "expectedOutput": "register template.",
   "definitionOfDone": "Template fields fixed (parameter/value/unit/basis-source/DEC link/TENTATIVE-FROZEN status) and incapable of recording a value without basis+DEC fields — verifiable by inspecting the template form itself.",
   "inputsText": "Phase 02 §8–§9; prerequisite outputs: 1.3.1.2.",
@@ -708,7 +708,7 @@
   "title": "Define unit/symbol/currency conventions",
   "description": "fix tonne/day-hour bases, Cu grade %, currency + FX source/date fields, price-basis fields (FOB/CFR/VAT). The same conventions sheet must fix significant-figure/rounding rules per quantity type (tonnes, $/t, %, years) with worked examples (former task 1.4.2.2); rounding rules are immediate, currency/FX values remain DEC-05-gated.",
   "expectedOutput": "unit/symbol/currency conventions sheet incl. rounding rules",
-  "definitionOfDone": "DEC-05-dependent *values* remain blank; *fields* complete.",
+  "definitionOfDone": "DEC-05-dependent values remain blank; fields complete.",
   "inputsText": "Session 1 p.25, Session 2 p.24.",
   "hardDependencyIds": [],
   "conditionalDependencyIds": [],
@@ -823,7 +823,7 @@
  {
   "id": "1.5.1.2",
   "title": "Specify the calculation workbook structure",
-  "description": "specify sheets/blocks: inputs & assumptions, market balance, technical balance, equipment & prices, investment, operating cost, break-even, financials, sensitivity (conditional), checks dashboard. **Specification only in Phase 03.**",
+  "description": "specify sheets/blocks: inputs & assumptions, market balance, technical balance, equipment & prices, investment, operating cost, break-even, financials, sensitivity (conditional), checks dashboard. Specification only in Phase 03.",
   "expectedOutput": "workbook spec.",
   "definitionOfDone": "every C1–C26 calculation (Phase 02 §8) has a specified home cell-block with inputs/equations/units. Model-audit specification must require per-block formula+unit documentation, input/source traceability references, strict separation of assumption inputs from calculated outputs, nominal-vs-real flags per line, and timing conventions (construction years, WC build/release, tax timing, cash-flow year indexing).",
   "inputsText": "Phase 02 §8; prerequisite outputs: 1.4.1.1, 1.4.2.1.",
@@ -1016,7 +1016,7 @@
  {
   "id": "1.6.2.1",
   "title": "Set up Decision Register maintenance",
-  "description": "assign the *procedure* (not a person) for logging proposals, evidence and outcomes per DEC item.",
+  "description": "assign the procedure (not a person) for logging proposals, evidence and outcomes per DEC item.",
   "expectedOutput": "register-workflow note.",
   "definitionOfDone": "register fields match Decision Register file.",
   "inputsText": "PHASE-03-DECISION-REGISTER.md; prerequisite outputs: 1.1.2.1.",
@@ -1452,7 +1452,7 @@
  },
  {
   "id": "2.3.1.2",
-  "title": "Summarize product environmental profile",
+  "title": "Summarise product environmental profile",
   "description": "write the product-level environmental paragraph (metallic copper fate/hazards distinguished from compound copper and from process emissions handled in Ch. 2).",
   "expectedOutput": "findings note.",
   "definitionOfDone": "product vs process impacts explicitly separated.",
@@ -1491,7 +1491,7 @@
  {
   "id": "2.3.2.1",
   "title": "Draft safety/environment subsections",
-  "description": "compose MKT-04 text and the ~1-page summarized SDS table (MKT-05) per guide format.",
+  "description": "compose MKT-04 text and the ~1-page summarised SDS table (MKT-05) per guide format.",
   "expectedOutput": "draft subsections.",
   "definitionOfDone": "table fits guide's one-page summary intent; sources cited.",
   "inputsText": "2.3.1.1, 2.3.1.2.",
@@ -1977,7 +1977,7 @@
   "title": "Calculate historical apparent consumption",
   "description": "consumption = production + imports − exports (± stock change if data exist) per year.",
   "expectedOutput": "consumption series (documented calculation).",
-  "definitionOfDone": "production input is *actual* (C2), not nameplate; formula version stated.",
+  "definitionOfDone": "production input is actual (C2), not nameplate; formula version stated.",
   "inputsText": "2.4.1.2.1, 2.4.1.2.2/2.4.2.1, 2.6.1.3.",
   "hardDependencyIds": [
    "2.4.1.2.1",
@@ -2077,7 +2077,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "forecasting",
   "complexity": "Medium",
-  "mapRef": "MKT-07 (C6). .",
+  "mapRef": "MKT-07 (C6).",
   "tags": [
    "[COND]",
    "[GRP]"
@@ -2120,7 +2120,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "forecasting/modelling",
   "complexity": "High",
-  "mapRef": "MKT-07 (C6). .",
+  "mapRef": "MKT-07 (C6).",
   "tags": [
    "[COND]",
    "[SEQ]"
@@ -2469,7 +2469,7 @@
   "title": "Define attainable export shares",
   "description": "assign a defensible share of each target region's import demand with written rationale and a sensitivity range (rectifying the previous project's unsupported shares).",
   "expectedOutput": "shares table + rationale.",
-  "definitionOfDone": "shares imply attainable tonnes (C7) smaller than balances; assumptions DEC-logged.",
+  "definitionOfDone": "shares imply attainable tonnes (C7) smaller than the target-region balances; assumptions DEC-logged.",
   "inputsText": "2.8.2.1.1, 2.8.2.1.2, 2.8.2.1.3, 2.8.2.1.4, 2.8.2.2.",
   "hardDependencyIds": [
    "2.8.2.1.1",
@@ -2485,7 +2485,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "market strategy",
   "complexity": "High",
-  "mapRef": "MKT-08 (C7). .",
+  "mapRef": "MKT-08 (C7).",
   "tags": [
    "[GRP]",
    "[SEQ]"
@@ -2609,7 +2609,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "commodities/FX",
   "complexity": "Medium",
-  "mapRef": "MKT-09. .",
+  "mapRef": "MKT-09.",
   "tags": [
    "[COND]",
    "[GRP]"
@@ -2797,7 +2797,7 @@
   "title": "Calculate domestic shortage and attainable market",
   "description": "shortage = forecast demand − forecast supply; market capacity = shortage + attainable exports (C8).",
   "expectedOutput": "calculation note.",
-  "definitionOfDone": "constrained to ≥0 logic stated; export share sensitivity shown.",
+  "definitionOfDone": "shortage constrained to ≥0, with the logic stated; export share sensitivity shown.",
   "inputsText": "2.10.1.1.",
   "hardDependencyIds": [
    "2.10.1.1"
@@ -2833,7 +2833,7 @@
  {
   "id": "2.10.2.1",
   "title": "Propose the market-based capacity range",
-  "description": "propose a capacity *range* from market alone, listing other binding constraints (feed, min. economic capacity, capital, infrastructure) still to be applied.",
+  "description": "propose a capacity range from market alone, listing other binding constraints (feed, min. economic capacity, capital, infrastructure) still to be applied.",
   "expectedOutput": "capacity-range proposal.",
   "definitionOfDone": "range labelled preliminary pending G-gates (feed/INV-09); no single-point commitment.",
   "inputsText": "2.10.1.2, 2.7.2.2.",
@@ -2848,7 +2848,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "feasibility judgement",
   "complexity": "Medium",
-  "mapRef": "MKT-10, TEC-03. .",
+  "mapRef": "MKT-10, TEC-03.",
   "tags": [
    "[GRP]",
    "[SEQ]"
@@ -2929,7 +2929,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "process operations",
   "complexity": "Low",
-  "mapRef": "TEC-03 (C9). .",
+  "mapRef": "TEC-03 (C9).",
   "tags": [
    "[COND]",
    "[GRP]"
@@ -3032,7 +3032,7 @@
  },
  {
   "id": "3.2.1.1",
-  "title": "Define the ore-characterization data set",
+  "title": "Define the ore-characterisation data set",
   "description": "specify required feed data: Cu grade, oxide mineralogy, gangue & acid consumption, moisture, size distribution, impurities (Fe/Al/Mn…), variability range.",
   "expectedOutput": "data-requirements list.",
   "definitionOfDone": "list covers leach/SX/EW decision needs (TEC-04).",
@@ -3152,7 +3152,7 @@
  {
   "id": "3.2.1.2.3",
   "title": "Compile ore-quality profiles per shortlisted region",
-  "description": "grade/mineralogy/gangue/acid consumption/moisture/size/impurities per dossier region",
+  "description": "compile grade/mineralogy/gangue/acid consumption/moisture/size/impurities per dossier region.",
   "expectedOutput": "quality profiles",
   "definitionOfDone": "parameters complete per 3.2.1.1 list or flagged missing",
   "inputsText": "3.2.1.2.2; published/project sources by region; prerequisite outputs: 3.2.1.2.1; + geological-survey / published regional ore-quality sources per region (cf. 1.2.3.5).",
@@ -3237,7 +3237,7 @@
   "title": "Assess feed availability against capacity range",
   "description": "match reserve/grade/life (3.2.1.2.1, 3.2.1.2.2, 3.2.1.2.3, 3.2.1.2.4) to 2.10.2.1 capacity range; flag regions whose life cannot support the range. Formal assessment consolidating the 3.2.1.2.4 screening: cite the screening dataset and assess shortlisted regions only; do not re-screen the national inventory here.",
   "expectedOutput": "feed-vs-capacity assessment.",
-  "definitionOfDone": "life = reserves×grade-recovery arithmetic shown; exclusions reasoned.",
+  "definitionOfDone": "life = reserves × grade × recovery arithmetic shown; exclusions reasoned.",
   "inputsText": "3.2.1.2.1, 3.2.1.2.2, 3.2.1.2.3, 3.2.1.2.4, 2.10.2.1, 3.1.2.1.",
   "hardDependencyIds": [
    "2.10.2.1",
@@ -3605,7 +3605,7 @@
  },
  {
   "id": "3.4.1.1",
-  "title": "Identify technically relevant routes for oxidized ore",
+  "title": "Identify technically relevant routes for oxidised ore",
   "description": "enumerate credible oxide-ore routes (leaching variants + SX + EW train(s); any precipitation/cementation variant if sources support it).",
   "expectedOutput": "route long-list with one-line flowsheets.",
   "definitionOfDone": "each route's feed requirement matches 3.2.1.1 data set.",
@@ -3890,7 +3890,7 @@
  {
   "id": "3.4.3.1",
   "title": "Draft process-review subsection",
-  "description": "write TEC-04 narrative + comparison table (receipts of 3.4.2.1.1, 3.4.2.1.2, 3.4.2.1.3, 3.4.2.1.4/3.4.2.2).",
+  "description": "write TEC-04 narrative + comparison table (from 3.4.2.1.1, 3.4.2.1.2, 3.4.2.1.3, 3.4.2.1.4, 3.4.2.2).",
   "expectedOutput": "draft subsection.",
   "definitionOfDone": "every comparative claim traced to a 3.4.2.1.1, 3.4.2.1.2, 3.4.2.1.3, 3.4.2.1.4 record.",
   "inputsText": "3.4.2.1.1, 3.4.2.1.2, 3.4.2.1.3, 3.4.2.1.4, 3.4.2.2.",
@@ -3934,7 +3934,7 @@
   "title": "Define selection criteria and weights",
   "description": "fix criteria (feed fit, maturity/references, CAPEX, OPEX, licence/access, HSE/water) and weights summing to 1 (DEC-03).",
   "expectedOutput": "criteria/weights table.",
-  "definitionOfDone": "weights set *before* scoring (Session 2 p.7 discipline).",
+  "definitionOfDone": "weights set before scoring (Session 2 p.7 discipline).",
   "inputsText": "3.4.2.1.1, 3.4.2.1.2, 3.4.2.1.3, 3.4.2.1.4, 3.4.2.2, 3.4.3.1.",
   "hardDependencyIds": [
    "3.4.2.1.1",
@@ -3953,7 +3953,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "decision analysis",
   "complexity": "Medium",
-  "mapRef": "TEC-05. .",
+  "mapRef": "TEC-05.",
   "tags": [
    "[COND]",
    "[GRP]"
@@ -3980,7 +3980,7 @@
  {
   "id": "3.5.1.2",
   "title": "Score routes and compute weighted totals",
-  "description": "rate each route 1–5 per criterion with evidence notes; compute Score=Σw·s.",
+  "description": "rate each route 1–5 per criterion with evidence notes; compute Score = Σ w·s.",
   "expectedOutput": "scoring matrix (documented).",
   "definitionOfDone": "every score cites a 3.4.2.1.1, 3.4.2.1.2, 3.4.2.1.3, 3.4.2.1.4 record.",
   "inputsText": "3.5.1.1.",
@@ -4071,7 +4071,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "process engineering judgement",
   "complexity": "Medium",
-  "mapRef": "TEC-05. .",
+  "mapRef": "TEC-05.",
   "tags": [
    "[GRP]",
    "[SEQ]"
@@ -4157,7 +4157,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "hydrometallurgical balancing",
   "complexity": "Very High",
-  "mapRef": "TEC-07 (C10). .",
+  "mapRef": "TEC-07 (C10).",
   "tags": [
    "[EXP]",
    "[SEQ]"
@@ -4186,7 +4186,7 @@
   "title": "Determine recoveries per stage and overall",
   "description": "assign sourced leach/SX/EW (or route-equivalent) recoveries with ranges; sanity-check vs reference plants.",
   "expectedOutput": "recovery table.",
-  "definitionOfDone": "overall = product/grade arithmetic reconciles with the 3.6.2.1 balance.",
+  "definitionOfDone": "overall recovery arithmetic reconciles with the 3.6.2.1 balance.",
   "inputsText": "3.4.2.1.1, 3.4.2.1.2, 3.4.2.1.3, 3.4.2.1.4; prerequisite outputs: 3.6.2.1.",
   "hardDependencyIds": [
    "3.4.2.1.1",
@@ -4228,7 +4228,7 @@
   "title": "Derive specific consumption coefficients",
   "description": "per t ore and per t cathode for acid, extractant, diluent, electrodes, water, power; cross-check balance table vs costing inputs (Session 2 p.11 discipline).",
   "expectedOutput": "coefficients table.",
-  "definitionOfDone": "annualised coefficients reproduce 3.3/4.4 quantities.",
+  "definitionOfDone": "annualised coefficients reproduce the 3.3.1.1, 3.3.2.1 and 3.3.3.1 quantities and the 4.4.1.1 annual quantities.",
   "inputsText": "3.6.2.1, 3.6.2.2, 3.3.1.1, 3.3.1.2, 3.3.2.1, 3.3.2.2, 3.3.3.1.",
   "hardDependencyIds": [
    "3.3.1.1",
@@ -4676,9 +4676,9 @@
  {
   "id": "3.8.2.1",
   "title": "Run pump-selection checks for liquid services",
-  "description": "for each liquid transfer: flow/head duty, type selection (corrosion/solids), system-curve operating point, NPSHA>NPSHR check (Pumps deck methods).",
+  "description": "for each liquid transfer: flow/head duty, type selection (corrosion/solids), system-curve operating point, NPSHA > NPSHR check (Pumps deck methods).",
   "expectedOutput": "pump-check sheets.",
-  "definitionOfDone": "duty point near BEP or deviation justified.",
+  "definitionOfDone": "duty point near the best-efficiency point (BEP), or the deviation justified.",
   "inputsText": "3.8.1.2.1, 3.8.1.2.2, 3.8.1.2.3, 3.8.1.2.4, 3.8.1.3.",
   "hardDependencyIds": [
    "3.8.1.2.1",
@@ -4761,7 +4761,7 @@
  {
   "id": "3.8.3.1.1",
   "title": "Collect leaching-group equipment price references",
-  "description": "Baseline purchased-cost references (curves/catalogues/published data, reference dates stated) for crushing/agglomeration/leaching items; Jan-2002 Peters curves flagged for updating in 4.1.x",
+  "description": "Baseline purchased-cost references (curves/catalogues/published data, reference dates stated) for crushing/agglomeration/leaching items; Jan-2002 Peters curves flagged for updating in tasks 4.1.1.1–4.1.2.2.",
   "expectedOutput": "price-basis dataset (leaching group)",
   "definitionOfDone": "each item has a dated, sourced baseline or a flagged gap",
   "inputsText": "prerequisite outputs: 3.8.1.2.1, 3.8.1.3",
@@ -4802,7 +4802,7 @@
  {
   "id": "3.8.3.1.2",
   "title": "Collect SX-group equipment price references",
-  "description": "Baseline purchased-cost references for mixer-settlers, SX contactors and associated SX items: curves/catalogues/published data with reference dates stated per item; Jan-2002 Peters curves flagged for updating in 4.1.x.",
+  "description": "Baseline purchased-cost references for mixer-settlers, SX contactors and associated SX items: curves/catalogues/published data with reference dates stated per item; Jan-2002 Peters curves flagged for updating in tasks 4.1.1.1–4.1.2.2.",
   "expectedOutput": "price-basis dataset (SX group)",
   "definitionOfDone": "each item has a dated, sourced baseline or a flagged gap",
   "inputsText": "prerequisite outputs: 3.8.1.2.2, 3.8.1.3",
@@ -4843,7 +4843,7 @@
  {
   "id": "3.8.3.1.3",
   "title": "Collect EW-group equipment price references",
-  "description": "Baseline purchased-cost references for EW cells/electrodes/rectification and associated EW items: curves/catalogues/published data with reference dates stated per item; Jan-2002 Peters curves flagged for updating in 4.1.x.",
+  "description": "Baseline purchased-cost references for EW cells/electrodes/rectification and associated EW items: curves/catalogues/published data with reference dates stated per item; Jan-2002 Peters curves flagged for updating in tasks 4.1.1.1–4.1.2.2.",
   "expectedOutput": "price-basis dataset (EW group)",
   "definitionOfDone": "each item has a dated, sourced baseline or a flagged gap",
   "inputsText": "prerequisite outputs: 3.8.1.2.3, 3.8.1.3",
@@ -4884,7 +4884,7 @@
  {
   "id": "3.8.3.1.4",
   "title": "Collect utilities/storage equipment price references",
-  "description": "Baseline purchased-cost references for utilities, storage and offsite items (tanks, pump packages, air/water systems): curves/catalogues/published data with reference dates stated per item; Jan-2002 Peters curves flagged for updating in 4.1.x.",
+  "description": "Baseline purchased-cost references for utilities, storage and offsite items (tanks, pump packages, air/water systems): curves/catalogues/published data with reference dates stated per item; Jan-2002 Peters curves flagged for updating in tasks 4.1.1.1–4.1.2.2.",
   "expectedOutput": "price-basis dataset (utilities/storage group)",
   "definitionOfDone": "each item has a dated, sourced baseline or a flagged gap",
   "inputsText": "prerequisite outputs: 3.8.1.2.4, 3.8.1.3",
@@ -5303,7 +5303,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "process engineering judgement",
   "complexity": "Medium",
-  "mapRef": "TEC-10. .",
+  "mapRef": "TEC-10.",
   "tags": [
    "[GRP]",
    "[SEQ]"
@@ -5745,7 +5745,7 @@
  {
   "id": "4.1.1.2",
   "title": "Apply capacity-exponent adjustments",
-  "description": "scale each baseline to the 3.8.1.2.1, 3.8.1.2.2, 3.8.1.2.3, 3.8.1.2.4 size via `C₂=C₁(Q₂/Q₁)ⁿ` with equipment-specific n documented.",
+  "description": "scale each baseline to the 3.8.1.2.1, 3.8.1.2.2, 3.8.1.2.3, 3.8.1.2.4 size via C₂=C₁(Q₂/Q₁)ⁿ with equipment-specific n documented.",
   "expectedOutput": "adjusted-cost table.",
   "definitionOfDone": "n and source per item stated; linear-scaling (n=1) only if justified.",
   "inputsText": "4.1.1.1, 3.8.1.2.1, 3.8.1.2.2, 3.8.1.2.3, 3.8.1.2.4.",
@@ -5943,7 +5943,7 @@
   "description": "installation, piping, electrical, I&C, buildings, yard improvements, service facilities from factored ratios/tables with sources.",
   "expectedOutput": "direct-cost table.",
   "definitionOfDone": "each ratio sourced (Peters tables in obtained edition, §11 Phase 02).",
-  "inputsText": "4.1.2.2, 3.9.1.1, 3.10.3.1; prerequisite outputs: 4.1.2.1; prerequisite outputs: 3.12.1.6.",
+  "inputsText": "4.1.2.2, 3.9.1.1, 3.10.3.1; prerequisite outputs: 4.1.2.1, 3.12.1.6.",
   "hardDependencyIds": [
    "3.9.1.1",
    "3.10.3.1",
@@ -6023,7 +6023,7 @@
   "description": "land cost (if priced/sourced), pre-production (studies, training, start-up), IDC on the construction schedule basis (DEC-07).",
   "expectedOutput": "treatment note + amounts or explicit exclusions.",
   "definitionOfDone": "treatment consistent with FIN assumptions (5.1).",
-  "inputsText": "3.9.1.1, DEC-07 construction-period basis (draft schedule only until final schedule task) .",
+  "inputsText": "3.9.1.1, DEC-07 construction-period basis (draft schedule only until final schedule task).",
   "hardDependencyIds": [
    "3.9.1.1"
   ],
@@ -6462,7 +6462,7 @@
   "title": "Draft raw-material-cost subsection",
   "description": "write INV-05 with quantities/prices table.",
   "expectedOutput": "draft subsection.",
-  "definitionOfDone": "= 4.4.2.1 output.",
+  "definitionOfDone": "values match the 4.4.2.1 output.",
   "inputsText": "4.4.2.1.",
   "hardDependencyIds": [
    "4.4.2.1"
@@ -6658,7 +6658,7 @@
   "title": "Draft other-direct-cost subsection",
   "description": "write INV-06.",
   "expectedOutput": "draft subsection.",
-  "definitionOfDone": "= 4.5.1.1–4.5.2.2 outputs.",
+  "definitionOfDone": "values match the 4.5.1.1, 4.5.1.2, 4.5.2.1 and 4.5.2.2 outputs.",
   "inputsText": "4.5.1.1, 4.5.1.2, 4.5.2.1, 4.5.2.2.",
   "hardDependencyIds": [
    "4.5.2.2",
@@ -6774,7 +6774,7 @@
  {
   "id": "4.6.2.1",
   "title": "Build the total production-cost table with fixed/variable split",
-  "description": "assemble 4.4.2.1+4.5.2.3+ 4.6.1.1 + 4.6.1.2 into TPC per Session 2 p.22 structure; classify every line fixed vs variable.",
+  "description": "assemble 4.4.2.1 + 4.5.2.3 + 4.6.1.1 + 4.6.1.2 into TPC per Session 2 p.22 structure; classify every line fixed vs variable.",
   "expectedOutput": "TPC table (base year, full-capacity).",
   "definitionOfDone": "split sums to TPC; each line traces to its task.",
   "inputsText": "4.4.2.1, 4.5.2.3, 4.6.1.1, 4.6.1.2.",
@@ -6989,7 +6989,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "feasibility judgement",
   "complexity": "Medium",
-  "mapRef": "INV-09, MKT-10, TEC-03. .",
+  "mapRef": "INV-09, MKT-10, TEC-03.",
   "tags": [
    "[GRP]",
    "[SEQ]"
@@ -7018,7 +7018,7 @@
   "title": "Draft break-even and cost-price subsections",
   "description": "write INV-09 and INV-10 (including chart).",
   "expectedOutput": "draft subsections.",
-  "definitionOfDone": "= 4.7.1.1–4.7.2.2 outputs.",
+  "definitionOfDone": "values match the 4.7.1.1, 4.7.1.2, 4.7.2.1 and 4.7.2.2 outputs.",
   "inputsText": "4.7.1.1, 4.7.1.2, 4.7.2.1, 4.7.2.2.",
   "hardDependencyIds": [
    "4.7.2.2",
@@ -7057,7 +7057,7 @@
  {
   "id": "4.8.1.1",
   "title": "Define sales split and ramp-up",
-  "description": "domestic/export tonnes by year and utilization ramp (DEC-06/07-linked), consistent with 2.8.3.1 shares.",
+  "description": "domestic/export tonnes by year and utilisation ramp (DEC-06/07-linked), consistent with 2.8.3.1 shares.",
   "expectedOutput": "sales-split table.",
   "definitionOfDone": "sold ≤ produced each year; shares = market-chapter values.",
   "inputsText": "2.8.3.1, 4.7.2.2.",
@@ -7437,7 +7437,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "project finance",
   "complexity": "Medium",
-  "mapRef": "FIN-01…04. .",
+  "mapRef": "FIN-01…04.",
   "tags": [
    "[COND]",
    "[GRP]"
@@ -7715,7 +7715,7 @@
   "title": "Build the annual revenue stream",
   "description": "apply ramp to 4.8.1.2 full-capacity revenue by year.",
   "expectedOutput": "revenue-by-year table.",
-  "definitionOfDone": "Year-1..n values tie to 4.8.1.1 split.",
+  "definitionOfDone": "Year 1 to Year n values tie to the 4.8.1.1 split.",
   "inputsText": "5.1.2.2, 4.8.1.2.",
   "hardDependencyIds": [
    "4.8.1.2",
@@ -7752,9 +7752,9 @@
  {
   "id": "5.2.1.2",
   "title": "Build the annual operating-expense stream",
-  "description": "variable costs scaled by utilization, fixed costs held per 5.1.2.2 rule; depreciation separated (non-cash).",
+  "description": "variable costs scaled by utilisation, fixed costs held per 5.1.2.2 rule; depreciation separated (non-cash).",
   "expectedOutput": "opex-by-year table.",
-  "definitionOfDone": "variable scaling = utilization factors; ties to 4.6.2.1 split.",
+  "definitionOfDone": "variable scaling = utilisation factors; ties to 4.6.2.1 split.",
   "inputsText": "4.6.2.1, 5.1.2.2.",
   "hardDependencyIds": [
    "4.6.2.1",
@@ -7793,7 +7793,7 @@
   "title": "Assemble the after-tax cash-flow table",
   "description": "revenue − cash opex − tax (on taxable profit after depreciation) ± WC changes/salvage; investment years per 5.1.2.1 investment schedule.",
   "expectedOutput": "cash-flow table (documented equations/units).",
-  "definitionOfDone": "tax formula stated (cf. previous project form, independently derived); Year-0..life complete. Timing-consistency check required: construction spend, IDC, WC build/release, tax and depreciation timing aligned to 5.1.2.1 investment schedule and 5.1.3.1–5.1.3.4 specifications; escalation applied only per 5.1.3.4.",
+  "definitionOfDone": "tax formula stated (cf. previous project form, independently derived); Year 0 through project life complete. Timing-consistency check required: construction spend, IDC, WC build/release, tax and depreciation timing aligned to 5.1.2.1 investment schedule and 5.1.3.1–5.1.3.4 specifications; escalation applied only per 5.1.3.4.",
   "inputsText": "5.2.1.1, 5.2.1.2, 5.1.1.1, 5.1.2.1; prerequisite outputs: 5.1.3.4.",
   "hardDependencyIds": [
    "5.1.1.1",
@@ -7809,7 +7809,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "project finance",
   "complexity": "High",
-  "mapRef": "FIN-01 (C22). .",
+  "mapRef": "FIN-01 (C22).",
   "tags": [
    "[EXP]",
    "[SEQ]"
@@ -7955,7 +7955,7 @@
   "title": "Independently verify IRR",
   "description": "recompute via NPV sign-change check at IRR±small delta.",
   "expectedOutput": "verification sign-off.",
-  "definitionOfDone": "sign change confirmed.",
+  "definitionOfDone": "NPV sign change confirmed around the recomputed IRR.",
   "inputsText": "5.4.1.1.",
   "hardDependencyIds": [
    "5.4.1.1"
@@ -8126,7 +8126,7 @@
   "collaborationText": "Single-executor task; subject to non-author review at chapter QA (6.4–6.7)",
   "skills": "risk analysis",
   "complexity": "Medium",
-  "mapRef": "FIN-05 (suppl.). .",
+  "mapRef": "FIN-05 (suppl.).",
   "tags": [
    "[COND]",
    "[GRP]"
@@ -8234,7 +8234,7 @@
  {
   "id": "5.8.1.1",
   "title": "Define financing scenarios",
-  "description": "equity/debt mixes and loan terms as *scenario definitions only* (no commitments assumed).",
+  "description": "equity/debt mixes and loan terms as scenario definitions only (no commitments assumed).",
   "expectedOutput": "scenario note.",
   "definitionOfDone": "terms sourced or DEC-logged as illustrative.",
   "inputsText": "DEC-08, 5.1.1.1.",
@@ -8476,7 +8476,7 @@
  {
   "id": "6.2.1.1",
   "title": "Integrate Chapter 1 and finalise its introduction",
-  "description": "assemble the Chapter 1 draft/table tasks listed in In in template order; finalise INTRO-01 paragraph.",
+  "description": "assemble the Chapter 1 draft/table tasks listed under Inputs, in template order; finalise INTRO-01 paragraph.",
   "expectedOutput": "Ch. 1 integrated draft.",
   "definitionOfDone": "checklist 1.6.1.1 passed for Ch. 1.",
   "inputsText": "prerequisite outputs: 2.1.2.1, 2.2.2.1, 2.3.2.1, 2.5.2.2, 2.6.2.2, 2.7.2.1, 2.8.2.1.4, 2.8.3.1, 2.9.3.1, 2.10.1.1, 2.10.2.1, 2.10.2.2, 2.4.2.2.",
@@ -8526,7 +8526,7 @@
  {
   "id": "6.2.1.2",
   "title": "Integrate Chapter 2 and finalise its introduction",
-  "description": "assemble the Chapter 2 draft tasks listed in In; freeze ranged values per 3.11.1.2; finalise INTRO-02.",
+  "description": "assemble the Chapter 2 draft tasks listed under Inputs; freeze ranged values per 3.11.1.2; finalise INTRO-02.",
   "expectedOutput": "Ch. 2 integrated draft.",
   "definitionOfDone": "checklist passed; PFD/BFD/layout figures placed.",
   "inputsText": "prerequisite outputs: 3.1.2.2, 3.2.3.1, 3.3.3.2, 3.4.3.1, 3.7.1.1, 3.7.2.1, 3.7.2.2, 3.8.3.2, 3.9.2.1, 3.10.3.1, 3.12.1.7, 3.11.1.1, 3.11.1.2",
@@ -8576,7 +8576,7 @@
  {
   "id": "6.2.2.1",
   "title": "Integrate Chapter 3 and finalise its introduction",
-  "description": "assemble the Chapter 3 draft tasks listed in In; finalise INTRO-03 incl. bottlenecks.",
+  "description": "assemble the Chapter 3 draft tasks listed under Inputs; finalise INTRO-03 incl. bottlenecks.",
   "expectedOutput": "Ch. 3 integrated draft.",
   "definitionOfDone": "checklist passed; TCI verified figure used.",
   "inputsText": "prerequisite outputs: 4.1.2.2, 4.2.3.2, 4.3.2.3, 4.4.2.2, 4.5.2.3, 4.6.2.2, 4.7.2.3, 4.8.2.1, 4.9.1.1, 4.9.1.2",
@@ -8623,7 +8623,7 @@
  {
   "id": "6.2.2.2",
   "title": "Integrate Chapter 4",
-  "description": "assemble the Chapter 4 tasks listed in In (DEC-08 supplements 5.7.2.1/5.8.1.2 are conditional inputs only, never hard prerequisites).",
+  "description": "assemble the Chapter 4 tasks listed under Inputs (DEC-08 supplements 5.7.2.1/5.8.1.2 are conditional inputs only, never hard prerequisites).",
   "expectedOutput": "Ch. 4 integrated draft.",
   "definitionOfDone": "checklist passed; indicator values = verified tasks.",
   "inputsText": "prerequisite outputs: 5.2.2.1, 5.3.1.1, 5.4.1.1, 5.5.1.1, 5.5.1.2, 5.6.1.1",
@@ -8750,7 +8750,7 @@
  {
   "id": "6.3.2.1",
   "title": "Remove template placeholders and guidance block",
-  "description": "delete ((راهنما)) block, sample table/figure and placeholder texts *after* DEC-01 confirmation; keep a pre-cleanup copy per 1.5.2.1.",
+  "description": "delete ((راهنما)) block, sample table/figure and placeholder texts after DEC-01 confirmation; keep a pre-cleanup copy per 1.5.2.1.",
   "expectedOutput": "cleaned draft.",
   "definitionOfDone": "no sample/placeholder strings remain (search-verified).",
   "inputsText": "DEC-01; prerequisite outputs: 6.3.1.1.",

@@ -5,8 +5,8 @@ No database connection was made; no DELETE/TRUNCATE is emitted anywhere.
 
 | Gate | Expected | Generated |
 |---|---|---|
-| WBS SHA-256 | `ad6290fe016a1ea6d8e0e7270540179d8510564687817b71fc4d6f2a8e31beb0` | matched |
-| Assignment map SHA-256 | `87e8ed66db1a533b64d418fc2a6e1a865d8052eb48dee34cebf177230a20407c` | matched |
+| WBS SHA-256 | `b423a03760bfd9ef69162a6722367399b9d6cfdd730cba35d514278bcbcf6cca` | matched |
+| Assignment map SHA-256 | `37b8d3fe74c8dc3970c6f1762dc9d0e66e6905e3922976a88d72b22b9fd20e9b` | matched |
 | WBS nodes | 410 (6/53/108/10/233) | 410 |
 | Executable tasks | 233 | 233 |
 | Hard dependencies | 552 | 552 |

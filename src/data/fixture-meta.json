@@ -3,9 +3,9 @@
  "note": "Generated from approved sources by scripts/generate-fixture.mjs. Execution state is a zero-state (all not_started); Suggested Assignee is from the Phase-06 map and is advisory only.",
  "generatedFrom": {
   "wbs": "PHASE-04-UPDATED-WBS.md",
-  "wbsSha256": "ad6290fe016a1ea6d8e0e7270540179d8510564687817b71fc4d6f2a8e31beb0",
+  "wbsSha256": "b423a03760bfd9ef69162a6722367399b9d6cfdd730cba35d514278bcbcf6cca",
   "assignmentMap": "Phase-06-Task-Allocation/02-TASK-ASSIGNMENT-MAP.csv",
-  "assignmentMapSha256": "87e8ed66db1a533b64d418fc2a6e1a865d8052eb48dee34cebf177230a20407c",
+  "assignmentMapSha256": "37b8d3fe74c8dc3970c6f1762dc9d0e66e6905e3922976a88d72b22b9fd20e9b",
   "workloadSummary": "Phase-06-Task-Allocation/03-MEMBER-WORKLOAD-SUMMARY.csv"
  },
  "counts": {
