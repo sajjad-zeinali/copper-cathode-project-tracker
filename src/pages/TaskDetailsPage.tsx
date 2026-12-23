@@ -14,9 +14,9 @@ import {
 import { dependencyStatus, downstreamIds, formatHours } from '../lib/taskUtils';
 import type { ActivityEntry, Member, ReviewEntry, Task } from '../types/task';
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className="panel detail-section" aria-labelledby={`sec-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`}>
+    <section className={`panel detail-section${className ? ` ${className}` : ''}`} aria-labelledby={`sec-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`}>
       <h2 id={`sec-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`}>{title}</h2>
       {children}
     </section>
@@ -38,13 +38,15 @@ function DependencyList({
   tasksById: Map<string, Task>;
   note?: string;
 }) {
+  const empty = ids.length === 0;
   return (
     <div>
-      <h3 className="subsection-title">{label}</h3>
-      {note && <p className="muted small">{note}</p>}
-      {ids.length === 0 ? (
-        <p className="muted">None.</p>
-      ) : (
+      <div className="dep-row">
+        <h3 className="subsection-title">{label}</h3>
+        {empty && <span className="muted small">None</span>}
+      </div>
+      {note && !empty && <p className="muted small">{note}</p>}
+      {!empty && (
         <ul className="dependency-list">
           {ids.map((id) => {
             const dep = tasksById.get(id);
@@ -218,9 +220,7 @@ export function TaskDetailsPage({
   const reviewer = task.reviewerId ? (membersById.get(task.reviewerId) ?? null) : null;
   const suggestedMember = task.suggestedAssigneeId ? (membersById.get(task.suggestedAssigneeId) ?? null) : null;
   const executorMember = task.actualExecutorId ? (membersById.get(task.actualExecutorId) ?? null) : null;
-  const owner = members.find((m) => m.isOwner) ?? null;
   const currentUser = currentUserId ? (membersById.get(currentUserId) ?? null) : null;
-  const visibleTags = task.tags.filter((t) => t !== '[COL]');
 
   return (
     <div className="page">
@@ -235,15 +235,12 @@ export function TaskDetailsPage({
         </div>
         <h1>{task.title}</h1>
         <p className="muted">
-          Category {task.categoryL1}.0 — {task.categoryLabel} · Parent {task.parentId} ·{' '}
-          {task.complexity} complexity
-          {visibleTags.length > 0 && <> · Tags: {visibleTags.join(' ')}</>}
+          {task.categoryLabel} · {task.complexity} complexity
         </p>
       </header>
 
       <div className="detail-grid">
-        <div className="detail-main">
-          <section className="panel detail-section" aria-labelledby="sec-description">
+          <section className="panel detail-section detail-desc" aria-labelledby="sec-description">
             <h2 id="sec-description">Description</h2>
             <Prose text={task.description} />
             <h3 className="subsection-title">Expected Output</h3>
@@ -256,8 +253,86 @@ export function TaskDetailsPage({
             <Prose text={task.collaborationText} />
           </section>
 
-          <Section title="Dependencies">
-            <DependencyStatusText completed={deps.hardCompleted} total={deps.hardTotal} />
+          <div className="detail-side">
+          <LifecyclePanel
+            key={task.id}
+            task={task}
+            members={members}
+            allTasks={tasks}
+            canUndoStart={canUndoStart}
+            currentUserId={currentUserId}
+            currentIsOwner={currentIsOwner}
+            canMutate={canMutate}
+            repository={repository}
+            onDone={handleMutated}
+          />
+
+          <div className="panel detail-people">
+            <h2>People and effort</h2>
+            <dl className="meta-list">
+              <div>
+                <dt>Suggested Assignee</dt>
+                <dd>
+                  {suggestedMember ? <span>{suggestedMember.displayName}</span> : <span className="muted">None recorded</span>}
+                </dd>
+              </div>
+              <div>
+                <dt>Actual Executor</dt>
+                <dd>{executorMember ? <span>{executorMember.displayName}</span> : <span className="muted">Not started</span>}</dd>
+              </div>
+              <div>
+                <dt>Contributors</dt>
+                <dd><ContributorList task={task} members={membersById} /></dd>
+              </div>
+              <div>
+                <dt>Reviewer</dt>
+                <dd>{reviewer ? <span>{reviewer.displayName}</span> : <span className="muted">None yet</span>}</dd>
+              </div>
+              {task.blockedReason && (
+                <div>
+                  <dt>Blocked reason</dt>
+                  <dd>{task.blockedReason}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Expected Effort</dt>
+                <dd>
+                  <EffortDisplay task={task} />
+                  <span className="muted small block">
+                    Low {formatHours(task.effort.low)}h · Most likely {formatHours(task.effort.mostLikely)}h ·{' '}
+                    High {formatHours(task.effort.high)}h
+                    {task.effortProvisional && ' · provisional estimate'}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Telegram reference</dt>
+                <dd>
+                  {task.telegramRef ? (
+                    <a className="telegram-link" href={task.telegramRef} target="_blank" rel="noreferrer">
+                      {task.telegramRef.replace(/^https?:\/\//, '')}
+                    </a>
+                  ) : (
+                    <span className="muted">Add one when submitting for review</span>
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Skills</dt>
+                <dd>{task.skills !== '—' ? task.skills : <span className="muted">None recorded</span>}</dd>
+              </div>
+              <div>
+                <dt>Report map</dt>
+                <dd>{task.mapRef !== '—' ? task.mapRef : <span className="muted">None recorded</span>}</dd>
+              </div>
+            </dl>
+          </div>
+          </div>
+
+          <Section title="Dependencies" className="detail-deps">
+            {deps.hardTotal > 0 && (
+              <DependencyStatusText completed={deps.hardCompleted} total={deps.hardTotal} />
+            )}
             {deps.approvalBlocked && (
               <p className="warning-note" role="note">
                 Approval waits until all hard dependencies are completed.
@@ -289,12 +364,10 @@ export function TaskDetailsPage({
             )}
           </Section>
 
-          <Section title="Review notes">
+          <Section title="Review notes" className="detail-reviews">
             {historyError && <p className="form-errors" role="alert">Could not load history: {historyError}</p>}
             {reviews.length === 0 ? (
-              <p className="muted">
-                No reviews yet. Rejection returns the task to In Progress, keeping the notes.
-              </p>
+              <p className="muted">No reviews yet.</p>
             ) : (
               <ul className="history-list">
                 {reviews.map((r) => (
@@ -316,7 +389,7 @@ export function TaskDetailsPage({
             )}
           </Section>
 
-          <Section title="Activity history">
+          <Section title="Activity history" className="detail-activity">
             {activity.length === 0 ? (
               <p className="muted">No activity yet.</p>
             ) : (
@@ -332,88 +405,6 @@ export function TaskDetailsPage({
               </ol>
             )}
           </Section>
-        </div>
-
-        <aside className="detail-side">
-          <div className="panel">
-            <h2>People and effort</h2>
-            <dl className="meta-list">
-              <div>
-                <dt>Suggested Assignee</dt>
-                <dd>
-                  {suggestedMember ? <span>{suggestedMember.displayName}</span> : <span className="muted">None recorded</span>}
-                  <span className="muted small block">
-                    {owner ? `Only ${owner.displayName} (owner) can change this.` : 'Only the project owner can change this.'}{' '}
-                    Anyone can start the task.
-                  </span>
-                </dd>
-              </div>
-              <div>
-                <dt>Actual Executor</dt>
-                <dd>{executorMember ? <span>{executorMember.displayName}</span> : <span className="muted">Not started</span>}</dd>
-              </div>
-              <div>
-                <dt>Contributors</dt>
-                <dd><ContributorList task={task} members={membersById} /></dd>
-              </div>
-              <div>
-                <dt>Reviewer</dt>
-                <dd>{reviewer ? <span>{reviewer.displayName}</span> : <span className="muted">None yet</span>}</dd>
-              </div>
-              <div>
-                <dt>Blocked reason</dt>
-                <dd>{task.blockedReason ? <span>{task.blockedReason}</span> : <span className="muted">—</span>}</dd>
-              </div>
-              <div>
-                <dt>Expected Effort</dt>
-                <dd>
-                  <EffortDisplay task={task} />
-                  <span className="muted small block">
-                    Low {formatHours(task.effort.low)}h · Most likely {formatHours(task.effort.mostLikely)}h ·{' '}
-                    High {formatHours(task.effort.high)}h
-                    {task.effortProvisional && ' · provisional estimate'}
-                  </span>
-                </dd>
-              </div>
-              <div>
-                <dt>Skills</dt>
-                <dd>{task.skills !== '—' ? task.skills : <span className="muted">None recorded</span>}</dd>
-              </div>
-              <div>
-                <dt>Report map</dt>
-                <dd>{task.mapRef !== '—' ? task.mapRef : <span className="muted">None recorded</span>}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="panel">
-            <h2>Telegram reference</h2>
-            {task.telegramRef ? (
-              <p className="telegram-link">
-                <a href={task.telegramRef} target="_blank" rel="noreferrer">
-                  {task.telegramRef.replace(/^https?:\/\//, '')}
-                </a>
-              </p>
-            ) : (
-              <p className="muted">
-                No Telegram link yet — add one when submitting for review.
-              </p>
-            )}
-          </div>
-
-          <LifecyclePanel
-            key={task.id}
-            task={task}
-            members={members}
-            allTasks={tasks}
-            canUndoStart={canUndoStart}
-            currentUserId={currentUserId}
-            currentIsOwner={currentIsOwner}
-            canMutate={canMutate}
-            repository={repository}
-            onDone={handleMutated}
-          />
-        </aside>
       </div>
     </div>
   );

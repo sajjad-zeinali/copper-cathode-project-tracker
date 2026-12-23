@@ -68,7 +68,7 @@ export function FilterBar({
           value={filter.suggestedAssigneeId ?? ''}
           onChange={(e) => set({ suggestedAssigneeId: e.target.value || null })}
         >
-          <option value="">Anyone (suggested)</option>
+          <option value="">Anyone</option>
           {members.map((m) => (
             <option key={m.id} value={m.id}>{m.displayName}</option>
           ))}
@@ -81,8 +81,8 @@ export function FilterBar({
           value={filter.actualExecutorId ?? ''}
           onChange={(e) => set({ actualExecutorId: e.target.value || null })}
         >
-          <option value="">Anyone (actual)</option>
-          <option value={NO_ACTUAL_EXECUTOR}>Not started (no executor)</option>
+          <option value="">Anyone</option>
+          <option value={NO_ACTUAL_EXECUTOR}>Not started</option>
           {members.map((m) => (
             <option key={m.id} value={m.id}>{m.displayName}</option>
           ))}

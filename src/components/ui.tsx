@@ -100,7 +100,7 @@ export function ContributorList({ task, members }: { task: Task; members: Map<st
 
 /** Dependency completion in words (never colour-only). */
 export function DependencyStatusText({ completed, total }: { completed: number; total: number }) {
-  if (total === 0) return <span className="muted">No hard dependencies</span>;
+  if (total === 0) return null;
   return (
     <span>
       {completed} of {total} hard {total === 1 ? 'dependency' : 'dependencies'} completed

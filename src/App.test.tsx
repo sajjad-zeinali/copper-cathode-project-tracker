@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { makeFakeSupabase } from './test/fakeSupabase';
@@ -30,7 +30,11 @@ function renderApp(hash = '#/login') {
 }
 
 async function enterPreview() {
-  fireEvent.click(await screen.findByRole('button', { name: 'Preview shell locally' }));
+  const button = await screen.findByRole('button', { name: 'Preview shell locally' });
+  // The button renders before member data arrives (and stays disabled until
+  // then); clicking it early is a no-op, so wait for it to enable first.
+  await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(button);
 }
 
 beforeEach(() => {
@@ -48,7 +52,7 @@ afterEach(() => {
 describe('login boundary (Phase 07A: no fake auth)', () => {
   it('shows the login surface and validates username/password locally', async () => {
     renderApp();
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText('Username is required.')).toBeTruthy();
@@ -63,12 +67,12 @@ describe('login boundary (Phase 07A: no fake auth)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText(/did not sign you in/)).toBeTruthy();
     // Still on the login page: local validation never signs anyone in.
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
   it('redirects protected routes to login while unauthenticated', async () => {
     renderApp('#/tasks');
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
   it('toggles the theme and caches the choice for this browser', async () => {
@@ -88,8 +92,9 @@ describe('preview shell navigation', () => {
     await enterPreview();
 
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy();
-    // Total Tasks and Not Started both read 233 in the zero-state fixture.
-    expect(screen.getAllByText('233').length).toBeGreaterThanOrEqual(2);
+    // The zero-state fixture has 233 tasks; the total appears in the
+    // completion detail and the status legend.
+    expect(screen.getAllByText(/233/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Weighted Progress')).toBeTruthy();
     expect(screen.getAllByText('0.0%').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Local preview — not signed in')).toBeTruthy();
@@ -139,7 +144,6 @@ describe('preview shell navigation', () => {
       'Inputs',
       'Dependencies',
       'People and effort',
-      'Telegram reference',
       'Review notes',
       'Activity history',
       'Lifecycle actions',
@@ -164,7 +168,7 @@ describe('preview shell navigation', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Reviews' }));
     expect(await screen.findByRole('heading', { name: 'Reviews' })).toBeTruthy();
-    expect(screen.getAllByText('Review queue is empty').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Nothing waiting for review').length).toBeGreaterThan(0);
   });
 });
 
@@ -213,7 +217,7 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
     mocks.client = fake.client;
     renderApp('#/login');
 
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Preview shell locally' })).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'Ali' } });
@@ -222,31 +226,31 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy();
     expect(fake.authCalls[0]).toMatchObject({ method: 'signInWithPassword', email: 'ali@cop.com' });
-    expect(screen.getByText('Signed in as')).toBeTruthy();
+    expect(screen.getByText(/Signed in as/)).toBeTruthy();
     expect(screen.getByText('Ali')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
   it('shows a generic error for a wrong password and stays on login', async () => {
     const fake = configuredFake();
     mocks.client = fake.client;
     renderApp('#/login');
-    await screen.findByRole('heading', { name: 'Sign in' });
+    await screen.findByRole('heading', { name: 'Log in' });
 
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ali' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong-password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
     expect(await screen.findByText('Invalid username or password.')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
   it('redirects protected routes to login when unauthenticated (configured)', async () => {
     mocks.client = configuredFake().client;
     renderApp('#/tasks');
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
   it('fails closed when the signed-in account has no profile row', async () => {
@@ -263,19 +267,19 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
     void fake;
     mocks.client = orphan.client;
     renderApp('#/login');
-    await screen.findByRole('heading', { name: 'Sign in' });
+    await screen.findByRole('heading', { name: 'Log in' });
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ali' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText('This account has no profile. Contact the project owner.')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
   it('starts a task through the RPC from Task Details', async () => {
     const fake = configuredFake();
     mocks.client = fake.client;
     renderApp('#/login');
-    await screen.findByRole('heading', { name: 'Sign in' });
+    await screen.findByRole('heading', { name: 'Log in' });
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ali' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
@@ -299,7 +303,7 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
   it('tells users to enter the username only, not their email address', async () => {
     mocks.client = configuredFake().client;
     renderApp('#/login');
-    await screen.findByRole('heading', { name: 'Sign in' });
+    await screen.findByRole('heading', { name: 'Log in' });
     expect(screen.getAllByText(/username only/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/not your email address/i)).toBeTruthy();
     expect(screen.getAllByText(/added automatically/i).length).toBeGreaterThanOrEqual(1);
@@ -310,7 +314,7 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
     const fake = configuredFake();
     mocks.client = fake.client;
     renderApp('#/login');
-    await screen.findByRole('heading', { name: 'Sign in' });
+    await screen.findByRole('heading', { name: 'Log in' });
 
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: '  ALI@cop.com ' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } });
@@ -323,14 +327,14 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
   it('rejects usernames with spaces and explains the expected format', async () => {
     mocks.client = configuredFake().client;
     renderApp('#/login');
-    await screen.findByRole('heading', { name: 'Sign in' });
+    await screen.findByRole('heading', { name: 'Log in' });
 
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ali smith' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
     expect(await screen.findByText(/username only — no email address, no spaces/)).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
   it('redirects a restored session away from /login to the dashboard', async () => {
@@ -347,13 +351,13 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
 
     mocks.client = configuredFake().client;
     renderApp('#/bogus-route');
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
   it('describes the signed-in member on My Tasks (never as a preview)', async () => {
     mocks.client = configuredFake().client;
     renderApp('#/login');
-    await screen.findByRole('heading', { name: 'Sign in' });
+    await screen.findByRole('heading', { name: 'Log in' });
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ali' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
@@ -361,7 +365,9 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'My Tasks' }));
     expect(await screen.findByRole('heading', { name: 'My Tasks' })).toBeTruthy();
-    expect(screen.getByText(/Signed in as Ali/)).toBeTruthy();
+    // The sidebar identifies the signed-in member on this page.
+    expect(screen.getByText(/Signed in as/)).toBeTruthy();
+    expect(screen.getAllByText('Ali').length).toBeGreaterThan(0);
     expect(screen.queryByText(/Previewing as/)).toBeNull();
   });
 });

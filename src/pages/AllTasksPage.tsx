@@ -58,7 +58,6 @@ function TreeNodeView({
         <code className="tree-node-id">{node.id}</code>
         <span className="tree-node-title">{node.title}</span>
         <span className="tree-rollup">{entry.taskCount} tasks · {formatHours(entry.expectedHours)}h</span>
-        <span className="level-chip">{node.level}</span>
       </div>
       {isOpen && children.length > 0 && (
         <ul className="tree-children">
@@ -104,9 +103,7 @@ export function AllTasksPage({
       <header className="page-header">
         <div>
           <h1>All Tasks</h1>
-          <p className="page-subtitle">
-            {tasks.length} tasks in the work breakdown. Filtering shows a flat list.
-          </p>
+          <p className="page-subtitle">{tasks.length} tasks</p>
         </div>
       </header>
 
@@ -116,14 +113,14 @@ export function AllTasksPage({
         <section aria-labelledby="results-heading">
           <div className="results-header">
             <h2 id="results-heading">{filtered.length} matching {filtered.length === 1 ? 'task' : 'tasks'}</h2>
-            <button type="button" className="button button-secondary" onClick={() => setFilter(EMPTY_TASK_FILTER)}>
+            <button type="button" className="button button-secondary button-small" onClick={() => setFilter(EMPTY_TASK_FILTER)}>
               Clear filters
             </button>
           </div>
           {filtered.length === 0 ? (
             <EmptyState
               title="No tasks match these filters"
-              message="Try a different task ID or title search, or clear a filter. Filters combine with AND."
+              message="Try a different search, or clear a filter."
             />
           ) : (
             <ul className="task-list">
@@ -138,8 +135,8 @@ export function AllTasksPage({
           <div className="results-header">
             <h2 id="tree-heading">WBS tree</h2>
             <span className="tree-actions">
-              <button type="button" className="button button-secondary" onClick={expandAll}>Expand all</button>
-              <button type="button" className="button button-secondary" onClick={collapseAll}>Collapse all</button>
+              <button type="button" className="button button-secondary button-small" onClick={expandAll}>Expand all</button>
+              <button type="button" className="button button-secondary button-small" onClick={collapseAll}>Collapse all</button>
             </span>
           </div>
           <ul className="tree-root">

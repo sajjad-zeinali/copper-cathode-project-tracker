@@ -22,7 +22,7 @@ export function ThemeToggle() {
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
     >
       {theme === 'dark' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
-      <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+      <span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span>
     </button>
   );
 }
@@ -74,22 +74,22 @@ export function AppShell({
           {isAuthenticated && profile ? (
             <p className="session-note">
               <span>Signed in as <strong>{profile.displayName}</strong></span>
-              <span>{profile.isOwner ? 'Owner' : 'Member'}</span>
-              <button type="button" className="text-button" onClick={handleSignOut}>
-                Sign out
-              </button>
+              <span className="session-line">
+                <span>{profile.isOwner ? 'Owner' : 'Member'}</span>
+                <button type="button" className="text-button" onClick={handleSignOut}>
+                  Sign out
+                </button>
+              </span>
             </p>
           ) : isPreview ? (
             <p className="session-note">
               <span>Local preview — not signed in</span>
-              {currentMember ? (
-                <span>Previewing as {currentMember.displayName}</span>
-              ) : (
-                <span>No member selected</span>
-              )}
-              <button type="button" className="text-button" onClick={handleExit}>
-                Back to login
-              </button>
+              <span className="session-line">
+                {currentMember && <span>Previewing as {currentMember.displayName}</span>}
+                <button type="button" className="text-button" onClick={handleExit}>
+                  Back to login
+                </button>
+              </span>
             </p>
           ) : (
             <p className="session-note">
@@ -103,7 +103,7 @@ export function AppShell({
       <div className="main-column">
         {!isAuthenticated && (
           <p className="fixture-banner" role="note">
-            Local preview — sample data only, changes are disabled.
+            Local preview — sample data, changes disabled.
           </p>
         )}
         <main className="page-main">{children}</main>

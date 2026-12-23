@@ -77,7 +77,7 @@ export function LifecyclePanel({
   );
 
   return (
-    <section className="panel" aria-labelledby="lifecycle-heading">
+    <section className="panel lifecycle-panel" aria-labelledby="lifecycle-heading">
       <h2 id="lifecycle-heading">Lifecycle actions</h2>
       {!canMutate && (
         <p className="muted small">
@@ -197,8 +197,8 @@ export function LifecyclePanel({
               {confirmUndo ? (
                 <>
                   <span>
-                    Undo your start? The task returns to Not Started and you are cleared
-                    as Actual Executor. The start stays in Activity history.
+                    Undo your start? You’ll be removed as executor and the task returns
+                    to Not Started. A record stays in Activity history.
                   </span>
                   <button
                     type="button"
@@ -231,7 +231,7 @@ export function LifecyclePanel({
                     Undo Start
                   </button>
                   <span className="muted small">
-                    Started by mistake? Available only right after starting, before any other activity.
+                    Only right after starting, before any other activity.
                   </span>
                 </>
               )}
@@ -307,6 +307,7 @@ export function LifecyclePanel({
               You can still reject with notes.
             </p>
           )}
+          <p className="muted small">Rejecting returns the task to In Progress.</p>
           <div className="action-row">
             <button
               type="button"

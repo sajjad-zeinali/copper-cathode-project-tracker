@@ -79,7 +79,7 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
 
       <main className={`login-main${backendConfigured ? '' : ' has-preview'}`}>
         <section className="login-card" aria-labelledby="login-heading">
-          <h1 id="login-heading">Sign in</h1>
+          <h1 id="login-heading">Log in</h1>
           {!backendConfigured && (
             <p className="muted">
               Sign-in is not connected in this local build — nothing you type is sent or stored.
@@ -138,8 +138,7 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
               {busy ? 'Signing in…' : 'Log in'}
             </button>
             <p className="muted small">
-              Accounts are pre-created — there is no sign-up. Forgotten password?
-              Ask Sajjad to reset it.
+              No sign-up — accounts are pre-created. Forgot your password? Ask Sajjad.
             </p>
           </form>
         </section>
@@ -148,8 +147,7 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
           <section className="login-card preview-card" aria-labelledby="preview-heading">
             <h2 id="preview-heading">Local preview</h2>
             <p className="muted">
-              Previewing is <strong>not</strong> signing in — it only opens a local
-              copy with sample data so the pages can be inspected.
+              Local preview only opens sample data — it doesn’t sign you in.
             </p>
             <div className="field">
               <label htmlFor="preview-member">Preview as (optional)</label>

@@ -12,7 +12,7 @@ import { useState } from 'react';
  * Suggested Assignee never qualifies a task as “mine” (advisory only).
  */
 export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member[] }) {
-  const { currentUserId, isAuthenticated, isPreview } = useSession();
+  const { currentUserId, isPreview } = useSession();
   const [filter, setFilter] = useState<TaskFilter>(EMPTY_TASK_FILTER);
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const currentMember = members.find((m) => m.id === currentUserId) ?? null;
@@ -27,16 +27,7 @@ export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member
       <header className="page-header">
         <div>
           <h1>My Tasks</h1>
-          <p className="page-subtitle">
-            Tasks you started or contribute to.
-            {currentMember
-              ? isAuthenticated
-                ? ` Signed in as ${currentMember.displayName}.`
-                : ` Previewing as ${currentMember.displayName} (not signed in).`
-              : isPreview
-                ? ' No preview member selected.'
-                : ' Signed-in member not found.'}
-          </p>
+          <p className="page-subtitle">Tasks you started or contribute to.</p>
         </div>
       </header>
 
@@ -65,6 +56,9 @@ export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member
       ) : (
         <>
           <FilterBar filter={filter} onChange={setFilter} tasks={tasks} members={members} />
+          <div className="results-header">
+            <h2>{visible.length} {visible.length === 1 ? 'task' : 'tasks'}</h2>
+          </div>
           {visible.length === 0 ? (
             <EmptyState title="No tasks match these filters" message="Try different search or filter values." />
           ) : (

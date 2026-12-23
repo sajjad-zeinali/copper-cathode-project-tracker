@@ -11,7 +11,7 @@ import type { Member, Task, TaskFilter } from '../types/task';
  * review. Eligibility mirrors approved rule A4 for display — the task's
  * Actual Executor/Contributors can never review it, and on [COL] tasks
  * neither can the Actual Executor/Contributors of a direct hard dependency.
- * Real enforcement is server-side in the review RPC (later phase).
+ * Real enforcement is server-side in the review RPC.
  */
 export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member[] }) {
   const { currentUserId, isPreview } = useSession();
@@ -22,18 +22,16 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
   const waiting = useMemo(() => tasks.filter((t) => t.status === 'under_review'), [tasks]);
   const pendingMine = useMemo(() => pendingReviewsFor(tasks, currentUserId), [tasks, currentUserId]);
   const visibleWaiting = useMemo(() => filterTasks(waiting, filter), [waiting, filter]);
-  const visibleMine = useMemo(() => filterTasks(pendingMine, filter), [pendingMine, filter]);
 
-  const eligibilityNote = (task: Task) => {
+  const eligibilityNote = (task: Task): string | null => {
     const { eligible, reasons } = reviewEligibility(task, currentUserId, tasks);
+    if (eligible) return null;
     if (!currentMember) {
       return isPreview
         ? 'Select a preview member to check eligibility.'
         : 'Eligibility could not be checked.';
     }
-    return eligible
-      ? 'You are eligible to review this task.'
-      : `Not eligible for ${currentMember.displayName}: ${reasons.join(' ')}`;
+    return `You can’t review this task: ${reasons.join(' ')}`;
   };
 
   return (
@@ -42,7 +40,8 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
         <div>
           <h1>Reviews</h1>
           <p className="page-subtitle">
-            Any eligible member can review — tasks aren’t assigned to a reviewer.
+            {waiting.length} submitted
+            {currentMember ? ` · ${pendingMine.length} eligible for you to review` : ''}.
             Approval also requires hard dependencies to be completed.
           </p>
         </div>
@@ -50,57 +49,35 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
 
       <FilterBar filter={filter} onChange={setFilter} tasks={tasks} members={members} />
 
-      <section aria-labelledby="pending-heading">
-        <h2 id="pending-heading">
-          Pending your review{currentMember ? ` (${currentMember.displayName})` : ''}
-          <span className="count-pill">{visibleMine.length}</span>
-        </h2>
-        {visibleMine.length === 0 ? (
-          <EmptyState
-            title="Nothing pending your review"
-            message={
-              waiting.length === 0
-                ? 'No tasks are awaiting review yet.'
-                : 'Tasks are waiting, but none are eligible for you to review.'
-            }
-          />
-        ) : (
-          <ul className="task-list">
-            {visibleMine.map((t) => (
-              <TaskRow
-                key={t.id}
-                task={t}
-                members={membersById}
-                allTasks={tasks}
-                showDependencyStatus
-              />
-            ))}
-          </ul>
-        )}
-      </section>
-
       <section aria-labelledby="waiting-heading">
-        <h2 id="waiting-heading">
-          All tasks waiting for review
-          <span className="count-pill">{visibleWaiting.length}</span>
-        </h2>
-        {visibleWaiting.length === 0 ? (
+        <div className="results-header">
+          <h2 id="waiting-heading">
+            Waiting for review
+            <span className="count-pill">{visibleWaiting.length}</span>
+          </h2>
+        </div>
+        {waiting.length === 0 ? (
           <EmptyState
-            title="Review queue is empty"
-            message="Nothing is waiting for review yet."
+            title="Nothing waiting for review"
+            message="Submitted tasks will appear here."
           />
+        ) : visibleWaiting.length === 0 ? (
+          <EmptyState title="No tasks match these filters" message="Try different search or filter values." />
         ) : (
           <ul className="task-list">
-            {visibleWaiting.map((t) => (
-              <TaskRow
-                key={t.id}
-                task={t}
-                members={membersById}
-                allTasks={tasks}
-                showDependencyStatus
-                footer={<p className="muted small">{eligibilityNote(t)}</p>}
-              />
-            ))}
+            {visibleWaiting.map((t) => {
+              const note = eligibilityNote(t);
+              return (
+                <TaskRow
+                  key={t.id}
+                  task={t}
+                  members={membersById}
+                  allTasks={tasks}
+                  showDependencyStatus
+                  footer={note ? <p className="muted small">{note}</p> : undefined}
+                />
+              );
+            })}
           </ul>
         )}
       </section>
@@ -108,7 +85,7 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
       <p className="muted small">
         You can’t review a task you executed or contributed to — on collaborative
         ([COL]) tasks, that also applies to hard dependencies’ executors and
-        contributors. Suggested Assignee doesn’t affect eligibility.
+        contributors.
       </p>
     </div>
   );
