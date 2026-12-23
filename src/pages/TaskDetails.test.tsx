@@ -202,6 +202,20 @@ describe('TaskDetails lifecycle (stub repository)', () => {
     expect(screen.getByText(/Read-only local preview/)).toBeTruthy();
   });
 
+  it('offers Copy AI Prompt using the current user (not Suggested Assignee) without affecting lifecycle actions', async () => {
+    const writeText = vi.fn(async (_text: string) => undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const { repo } = stubRepository();
+    renderDetails(makeTask({ suggestedAssigneeId: SAJJAD }), repo, { userId: ALI });
+    fireEvent.click(screen.getByRole('button', { name: 'Copy AI prompt for this task' }));
+    expect(await screen.findByText('AI prompt copied')).toBeTruthy();
+    const copied = String(writeText.mock.calls[0][0]);
+    expect(copied).toContain('Team member asking for help: Ali');
+    expect(copied).not.toContain('Team member asking for help: Sajjad');
+    expect(copied).toContain('Task ID: 1.1.1.1');
+    expect(screen.getByRole('button', { name: 'Start task' })).toBeTruthy();
+  });
+
   it('does not show the previous task history after navigating away mid-load', async () => {
     let resolveActivity!: (entries: ActivityEntry[]) => void;
     const pending = new Promise<ActivityEntry[]>((res) => {

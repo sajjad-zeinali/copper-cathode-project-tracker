@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { CopyAiPromptButton } from '../components/CopyAiPromptButton';
 import { LifecyclePanel } from '../components/LifecyclePanel';
 import type { TaskRepository } from '../data/repository';
 import {
@@ -218,6 +219,7 @@ export function TaskDetailsPage({
   const suggestedMember = task.suggestedAssigneeId ? (membersById.get(task.suggestedAssigneeId) ?? null) : null;
   const executorMember = task.actualExecutorId ? (membersById.get(task.actualExecutorId) ?? null) : null;
   const owner = members.find((m) => m.isOwner) ?? null;
+  const currentUser = currentUserId ? (membersById.get(currentUserId) ?? null) : null;
   const visibleTags = task.tags.filter((t) => t !== '[COL]');
 
   return (
@@ -229,6 +231,7 @@ export function TaskDetailsPage({
           <TaskIdWithCopy taskId={task.id} />
           <StatusBadge status={task.status} />
           {task.tags.includes('[COL]') && <span className="tag-chip">[COL]</span>}
+          <CopyAiPromptButton task={task} currentUser={currentUser} allTasks={tasks} />
         </div>
         <h1>{task.title}</h1>
         <p className="muted">
