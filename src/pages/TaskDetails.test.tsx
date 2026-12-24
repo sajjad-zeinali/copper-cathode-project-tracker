@@ -379,4 +379,74 @@ describe('TaskDetails lifecycle (stub repository)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm undo' }));
     expect(await screen.findByText(/only an In Progress task can have its start undone/)).toBeTruthy();
   });
+
+  it('offers only self-add to a non-executor (mirroring add_contributor)', async () => {
+    const { repo, calls } = stubRepository();
+    renderDetails(
+      makeTask({ status: 'in_progress', actualExecutorId: SAJJAD }),
+      repo,
+      { userId: ALI },
+    );
+    const select = screen.getByLabelText('Add contributor') as HTMLSelectElement;
+    const options = [...select.options].map((o) => o.value).filter(Boolean);
+    expect(options).toEqual([ALI]);
+    expect(screen.getByText(/You can add yourself as a contributor/)).toBeTruthy();
+
+    fireEvent.change(select, { target: { value: ALI } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(await screen.findByText('Contributor added.')).toBeTruthy();
+    expect(calls).toContainEqual(['addContributor', '1.1.1.1', ALI]);
+  });
+
+  it('validates the Telegram reference against the server rule before submitting', async () => {
+    const { repo, calls } = stubRepository();
+    renderDetails(
+      makeTask({ status: 'in_progress', actualExecutorId: ALI }),
+      repo,
+      { userId: ALI },
+    );
+    const input = screen.getByLabelText(/Telegram reference/);
+    const submit = screen.getByRole('button', { name: 'Submit for review' }) as HTMLButtonElement;
+
+    fireEvent.change(input, { target: { value: 'https://example.com/not-telegram' } });
+    expect(submit.disabled).toBe(true);
+    expect(screen.getByText(/Use a https:\/\/t\.me\/… link/)).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: 'https://t.me/copper/9' } });
+    expect(submit.disabled).toBe(false);
+    fireEvent.click(submit);
+    expect(await screen.findByText('Submitted for review.')).toBeTruthy();
+    expect(calls).toContainEqual(['submitForReview', '1.1.1.1', 'https://t.me/copper/9']);
+  });
+
+  it('clears lifecycle form fields after a successful action', async () => {
+    const { repo } = stubRepository();
+    renderDetails(
+      makeTask({ status: 'in_progress', actualExecutorId: ALI }),
+      repo,
+      { userId: ALI },
+    );
+    const reason = screen.getByLabelText('Block reason') as HTMLInputElement;
+    fireEvent.change(reason, { target: { value: 'waiting on input' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Block' }));
+    expect(await screen.findByText('Task blocked.')).toBeTruthy();
+    // Status stays In Progress in this stub; the input must still be cleared.
+    expect(reason.value).toBe('');
+  });
+
+  it('only renders links for approved Telegram URLs', async () => {
+    const { repo } = stubRepository({
+      getTaskReviews: async () => [
+        {
+          id: 7, taskId: '1.1.1.1', reviewerId: SAJJAD, decision: 'rejected',
+          notes: 'needs work', telegramRefAtReview: 'javascript:alert(1)',
+          cycleNo: 1, createdAt: '2026-01-01T00:00:00Z',
+        },
+      ],
+    });
+    renderDetails(makeTask({ telegramRef: 'javascript:alert(1)' }), repo);
+    expect(await screen.findByText(/needs work/)).toBeTruthy();
+    expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
+    expect(screen.getAllByText('javascript:alert(1)').length).toBe(2);
+  });
 });

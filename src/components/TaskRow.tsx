@@ -21,7 +21,7 @@ export function TaskRow({
   showDependencyStatus?: boolean;
   footer?: ReactNode;
 }) {
-  const deps = dependencyStatus(task, allTasks);
+  const deps = showDependencyStatus ? dependencyStatus(task, allTasks) : null;
   return (
     <li className="task-row">
       <div className="task-row-main">
@@ -36,9 +36,7 @@ export function TaskRow({
         <EffortDisplay task={task} />
         <SuggestedAssignee task={task} members={members} />
         <ActualExecutor task={task} members={members} />
-        {showDependencyStatus && (
-          <DependencyStatusText completed={deps.hardCompleted} total={deps.hardTotal} />
-        )}
+        {deps && <DependencyStatusText completed={deps.hardCompleted} total={deps.hardTotal} />}
       </div>
       {footer}
     </li>

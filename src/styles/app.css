@@ -45,16 +45,18 @@ code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9
 
 .icon-button {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 3px; border: 1px solid transparent; border-radius: var(--radius-small);
+  padding: 4px; border: 1px solid transparent; border-radius: var(--radius-small);
   background: none; color: var(--text-muted); cursor: pointer;
 }
 .icon-button:hover { background: var(--surface-subtle); color: var(--text); }
 
 .text-button {
-  background: none; border: none; padding: 0; margin: 0;
+  background: none; border: none; padding: 4px 2px; margin: 0; min-height: 32px;
   font: inherit; font-size: 0.9em; color: var(--accent); cursor: pointer; text-align: left;
 }
 .text-button:hover { text-decoration: underline; }
+/* Standalone navigation links in paragraphs get a comfortable tap target. */
+.page-main p > a { display: inline-block; padding: 5px 0; }
 
 /* ---------- App shell ---------- */
 .app-shell { display: flex; min-height: 100vh; }
@@ -115,7 +117,7 @@ code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9
 .summary-row { display: flex; flex-wrap: wrap; gap: 8px 36px; margin-bottom: 14px; }
 .summary-label { margin: 0; font-size: 0.82em; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
 .summary-value { margin: 2px 0 0; font-size: 1.35em; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.summary-value a { color: var(--text); }
+.summary-value a { color: var(--text); display: inline-block; min-width: 32px; text-align: center; }
 .summary-value a:hover { color: var(--accent); text-decoration: none; }
 .summary-detail { margin: 1px 0 0; font-size: 0.85em; color: var(--text-muted); }
 
@@ -325,6 +327,8 @@ code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9
   grid-column: 2; grid-row: 1 / span 4;
   display: flex; flex-direction: column; gap: 14px;
   align-self: start; position: sticky; top: 16px; min-width: 0;
+  /* Keep all actions reachable when the side column is taller than the viewport. */
+  max-height: calc(100vh - 32px); overflow-y: auto;
 }
 .detail-side .panel { margin-bottom: 0; }
 .detail-people { order: 1; }
@@ -369,7 +373,7 @@ code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9
   .detail-grid { grid-template-columns: minmax(0, 1fr); }
   .detail-desc, .detail-deps, .detail-reviews, .detail-activity,
   .detail-side { grid-column: 1; grid-row: auto; }
-  .detail-side { position: static; }
+  .detail-side { position: static; max-height: none; overflow-y: visible; }
   /* Actions before people details when stacked. */
   .lifecycle-panel { order: 1; }
   .detail-people { order: 2; }

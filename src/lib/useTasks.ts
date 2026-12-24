@@ -21,8 +21,11 @@ export interface ProjectData {
 export function useProjectData(
   enabled = true,
   repository?: TaskRepository,
-): LoadState<ProjectData> & { retry: () => void } {
-  const [attempt, setAttempt] = useState(0);
+): LoadState<ProjectData> & { retry: () => void; refresh: () => void } {
+  const [request, setRequest] = useState<{ attempt: number; preserveData: boolean }>({
+    attempt: 0,
+    preserveData: false,
+  });
   const [state, setState] = useState<LoadState<ProjectData>>({
     status: 'loading',
     data: null,
@@ -35,7 +38,14 @@ export function useProjectData(
       return;
     }
     let cancelled = false;
-    setState({ status: 'loading', data: null, error: null });
+    // A refresh after a lifecycle mutation keeps the current data on screen
+    // so the page does not unmount, flash a full-page loader, or lose the
+    // success notice. Initial loads and error retries still show the loader.
+    setState((prev) =>
+      request.preserveData && prev.status === 'ready'
+        ? prev
+        : { status: 'loading', data: null, error: null },
+    );
     (async () => {
       const repo = repository ?? getTaskRepository() ?? (await getFixtureRepository());
       const [tasks, nodes, members] = await Promise.all([
@@ -60,10 +70,17 @@ export function useProjectData(
     return () => {
       cancelled = true;
     };
-  }, [attempt, enabled, repository]);
+  }, [request.attempt, request.preserveData, enabled, repository]);
 
-  const retry = useCallback(() => setAttempt((a) => a + 1), []);
-  return { ...state, retry };
+  const retry = useCallback(
+    () => setRequest((r) => ({ attempt: r.attempt + 1, preserveData: false })),
+    [],
+  );
+  const refresh = useCallback(
+    () => setRequest((r) => ({ attempt: r.attempt + 1, preserveData: true })),
+    [],
+  );
+  return { ...state, retry, refresh };
 }
 
 export function memberById(members: Member[]): Map<string, Member> {

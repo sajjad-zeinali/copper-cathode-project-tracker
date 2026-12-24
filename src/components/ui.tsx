@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { copyTextToClipboard } from '../lib/clipboard';
 import { formatHours } from '../lib/taskUtils';
 import { TASK_STATUS_LABELS, type Member, type Task, type TaskStatus } from '../types/task';
 import { AlertIcon, CheckCircleIcon, CopyIcon } from './icons';
@@ -38,15 +39,9 @@ export function TaskIdWithCopy({ taskId, withCopy = true }: { taskId: string; wi
   const [copied, setCopied] = useState(false);
   if (!withCopy) return <code className="task-id-plain">{taskId}</code>;
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(taskId);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Clipboard unavailable (permissions/insecure context): the ID stays
-      // visible/selectable for manual copy.
-      setCopied(false);
-    }
+    const ok = await copyTextToClipboard(taskId);
+    setCopied(ok);
+    if (ok) window.setTimeout(() => setCopied(false), 1600);
   };
   return (
     <span className="task-id-copy">

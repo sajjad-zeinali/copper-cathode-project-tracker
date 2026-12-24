@@ -290,6 +290,19 @@ describe('dependencyStatus and downstream', () => {
     expect(dependencyStatus(onlyConditional, all).approvalBlocked).toBe(false);
   });
 
+  it('handles tasks with no hard dependencies without needing the full task list', () => {
+    const standalone = makeTask({ id: 'standalone', conditionalDependencyIds: ['open'] });
+    expect(dependencyStatus(standalone, [])).toEqual({
+      hardTotal: 0,
+      hardCompleted: 0,
+      approvalBlocked: false,
+      incompleteHardIds: [],
+      conditionalIds: ['open'],
+    });
+    const colStandalone = makeTask({ id: 'col', tags: ['[COL]'], actualExecutorId: 'ali' });
+    expect(reviewEligibility(colStandalone, 'helia', []).eligible).toBe(true);
+  });
+
   it('derives downstream from reverse hard edges', () => {
     expect(downstreamIds('done', all)).toEqual(['main']);
     expect(downstreamIds('main', all)).toEqual([]);

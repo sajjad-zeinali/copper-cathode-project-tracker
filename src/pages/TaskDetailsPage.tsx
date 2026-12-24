@@ -80,6 +80,12 @@ const PROGRESSING_EVENT_TYPES = new Set([
   'review_rejected',
 ]);
 
+/** Defence in depth: only render clickable links to the approved Telegram domain. */
+const TELEGRAM_URL_RE = /^https:\/\/t\.me\/\S+$/;
+function isTelegramUrl(value: string | null): value is string {
+  return value !== null && value.length <= 513 && TELEGRAM_URL_RE.test(value);
+}
+
 const EVENT_LABELS: Record<string, string> = {
   started: 'Started',
   contributor_added: 'Contributor added',
@@ -308,10 +314,12 @@ export function TaskDetailsPage({
               <div>
                 <dt>Telegram reference</dt>
                 <dd>
-                  {task.telegramRef ? (
+                  {task.telegramRef && isTelegramUrl(task.telegramRef) ? (
                     <a className="telegram-link" href={task.telegramRef} target="_blank" rel="noreferrer">
                       {task.telegramRef.replace(/^https?:\/\//, '')}
                     </a>
+                  ) : task.telegramRef ? (
+                    <span className="telegram-link">{task.telegramRef}</span>
                   ) : (
                     <span className="muted">Add one when submitting for review</span>
                   )}
@@ -380,7 +388,11 @@ export function TaskDetailsPage({
                     {r.telegramRefAtReview && (
                       <span className="block small">
                         Telegram at review:{' '}
-                        <a href={r.telegramRefAtReview} target="_blank" rel="noreferrer">{r.telegramRefAtReview}</a>
+                        {isTelegramUrl(r.telegramRefAtReview) ? (
+                          <a href={r.telegramRefAtReview} target="_blank" rel="noreferrer">{r.telegramRefAtReview}</a>
+                        ) : (
+                          <span>{r.telegramRefAtReview}</span>
+                        )}
                       </span>
                     )}
                   </li>

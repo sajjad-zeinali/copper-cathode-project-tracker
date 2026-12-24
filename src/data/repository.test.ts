@@ -77,12 +77,13 @@ describe('SupabaseTaskRepository mapping', () => {
     expect(tasks[1].hardDependencyIds).toEqual(['1.1.1.1']);
   });
 
-  it('maps activity history', async () => {
+  it('maps activity history in append/id order (matching the undo_start RPC)', async () => {
     const fake = makeFakeSupabase({ tables: seedTables() });
     const repo = new SupabaseTaskRepository(fake.client);
     const activity = await repo.getTaskActivity('1.1.1.1');
     expect(activity).toHaveLength(1);
     expect(activity[0]).toMatchObject({ eventType: 'started', actorId: ALI });
+    expect(fake.calls).toContainEqual({ table: 'task_activity', orderBy: 'id' });
   });
 
   it('calls RPCs with the approved argument names and propagates server errors', async () => {

@@ -63,6 +63,12 @@ export function LifecyclePanel({
     setNotice(null);
     try {
       await action();
+      setContributorId('');
+      setBlockReason('');
+      setTelegramRef('');
+      setReviewNotes('');
+      setConfirmRelease(false);
+      setConfirmUndo(false);
       setNotice(success);
       await onDone();
     } catch (err) {
@@ -72,9 +78,16 @@ export function LifecyclePanel({
     }
   }
 
+  // Server rule (add_contributor): the executor may add anyone, while a
+  // non-executor may only add themselves. Mirror it to avoid offering options
+  // the RPC is guaranteed to reject.
   const memberOptions = members.filter(
-    (m) => m.id !== task.actualExecutorId && !task.contributors.includes(m.id),
+    (m) => m.id !== task.actualExecutorId && !task.contributors.includes(m.id) &&
+      (isExecutor || m.id === currentUserId),
   );
+  const telegramRefValue = telegramRef.trim();
+  const telegramRefInvalid = telegramRefValue.length > 0 &&
+    (!/^https:\/\/t\.me\/\S+$/.test(telegramRefValue) || telegramRefValue.length > 513);
 
   return (
     <section className="panel lifecycle-panel" aria-labelledby="lifecycle-heading">
@@ -126,7 +139,11 @@ export function LifecyclePanel({
               {busy === 'contributor' ? 'Adding…' : 'Add'}
             </button>
           </div>
-          <p className="muted small">The executor — or the member themselves — can add a contributor.</p>
+          <p className="muted small">
+            {isExecutor
+              ? 'The executor can add a contributor; other members can add only themselves.'
+              : 'You can add yourself as a contributor; the executor can add others.'}
+          </p>
 
           {task.status === 'in_progress' && (
             <div className="action-row">
@@ -179,16 +196,19 @@ export function LifecyclePanel({
               <button
                 type="button"
                 className="button button-primary"
-                disabled={!canMutate || !isExecutor || busy !== null}
+                disabled={!canMutate || !isExecutor || busy !== null || telegramRefInvalid}
                 onClick={() => void run(
                   'submit',
-                  () => repository.submitForReview(task.id, telegramRef.trim() || null),
+                  () => repository.submitForReview(task.id, telegramRefValue || null),
                   'Submitted for review.',
                 )}
               >
                 {busy === 'submit' ? 'Submitting…' : 'Submit for review'}
               </button>
               {!isExecutor && <span className="muted small">Executor only.</span>}
+              {telegramRefInvalid && (
+                <span className="muted small">Use a https://t.me/… link (max 513 characters).</span>
+              )}
             </div>
           )}
 

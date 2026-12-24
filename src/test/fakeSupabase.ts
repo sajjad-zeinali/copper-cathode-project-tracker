@@ -29,7 +29,10 @@ export function makeFakeSupabase(options: FakeSupabaseOptions) {
 
     select() { return this; }
     eq(column: string, value: any) { this.filters.push([column, value]); return this; }
-    order() { return this; }
+    order(column: string) {
+      calls.push({ table: this.table, orderBy: column });
+      return this;
+    }
     update(obj: any) { this.op = 'update'; this.updateObj = obj; return this; }
     single() { this.singleMode = true; return this; }
 

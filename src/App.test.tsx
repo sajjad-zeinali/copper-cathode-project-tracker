@@ -294,11 +294,22 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'Confirm identities' }));
     await screen.findByRole('heading', { name: 'Confirm identities' });
 
+    const loadingFlashes: string[] = [];
+    const observer = new MutationObserver(() => {
+      if (document.body.textContent?.includes('Loading project data…')) loadingFlashes.push('loading');
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
     fireEvent.click(screen.getByRole('button', { name: 'Start task' }));
     expect(await screen.findByText('Task started. You are the Actual Executor.')).toBeTruthy();
     expect(fake.calls.filter((c) => c.rpc === 'start_task')).toEqual([
       { rpc: 'start_task', args: { p_task_id: '1.1.1.1' } },
     ]);
+    // The post-mutation refresh reloads data without unmounting the page.
+    await waitFor(() => expect(fake.calls.filter((c) => c.table === 'tasks').length).toBeGreaterThanOrEqual(2));
+    expect(loadingFlashes).toEqual([]);
+    expect(screen.getByText('Task started. You are the Actual Executor.')).toBeTruthy();
+    observer.disconnect();
   });
 
   it('tells users to enter the username only, not their email address', async () => {

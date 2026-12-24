@@ -41,7 +41,7 @@ function LoginRoute({ members, membersReady }: { members: ProjectData['members']
 function RoutedApp() {
   const session = useSession();
   const dataEnabled = !session.backendConfigured || session.isAuthenticated || session.isPreview;
-  const { data, status, error, retry } = useProjectData(dataEnabled);
+  const { data, status, error, retry, refresh } = useProjectData(dataEnabled);
   const members = data?.members ?? [];
   const repository = getTaskRepository() ?? undefined;
 
@@ -70,7 +70,7 @@ function RoutedApp() {
             currentUserId={session.currentUserId}
             currentIsOwner={session.profile?.isOwner ?? false}
             canMutate={session.isAuthenticated}
-            onDataChange={retry}
+            onDataChange={refresh}
           />
         ))}
       />

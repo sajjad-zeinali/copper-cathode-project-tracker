@@ -215,7 +215,9 @@ export class SupabaseTaskRepository implements TaskRepository {
       id: number; task_id: string; actor_id: string; event_type: string;
       details: string | null; payload: Record<string, unknown>; created_at: string;
     }>>(
-      this.client.from('task_activity').select('*').eq('task_id', taskId).order('created_at', { ascending: true }),
+      // Identity order matches insertion/append order and the undo_start_task
+      // RPC's `a.id > v_started_id` check, even when timestamps tie.
+      this.client.from('task_activity').select('*').eq('task_id', taskId).order('id', { ascending: true }),
     );
     return rows.map((r) => ({
       id: r.id,

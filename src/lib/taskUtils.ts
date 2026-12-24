@@ -136,7 +136,7 @@ export function reviewEligibility(task: Task, userId: string | null, all: Task[]
   if (task.contributors.includes(userId)) {
     reasons.push('You are a Contributor to this task.');
   }
-  if (isColTask(task)) {
+  if (isColTask(task) && task.hardDependencyIds.length > 0) {
     const byId = tasksById(all);
     for (const depId of task.hardDependencyIds) {
       const dep = byId.get(depId);
@@ -168,6 +168,15 @@ export interface DependencyStatus {
 
 /** Hard deps warn at Start/Submit but hard-block Approve until Completed. Conditional deps never block. */
 export function dependencyStatus(task: Task, all: Task[]): DependencyStatus {
+  if (task.hardDependencyIds.length === 0) {
+    return {
+      hardTotal: 0,
+      hardCompleted: 0,
+      approvalBlocked: false,
+      incompleteHardIds: [],
+      conditionalIds: task.conditionalDependencyIds,
+    };
+  }
   const byId = tasksById(all);
   const incompleteHardIds = task.hardDependencyIds.filter((id) => byId.get(id)?.status !== 'completed');
   return {
