@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TaskCard } from '../components/TaskRow';
 import { useSession } from '../context/SessionContext';
@@ -20,25 +21,37 @@ function teamOrder(displayName: string): number {
 
 export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Member[] }) {
   const { currentUserId } = useSession();
-  const stats = dashboardStats(tasks);
-  const membersById = new Map(members.map((m) => [m.id, m]));
-  const mine = myTasks(tasks, currentUserId);
-  const myActive = mine.filter((t) => t.status !== 'completed').slice(0, 5);
-  const waitingReviews = tasks.filter((t) => t.status === 'under_review');
-  const pendingMine = pendingReviewsFor(tasks, currentUserId);
-  const currentMember = members.find((m) => m.id === currentUserId) ?? null;
+  const stats = useMemo(() => dashboardStats(tasks), [tasks]);
+  const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
+  const mine = useMemo(() => myTasks(tasks, currentUserId), [tasks, currentUserId]);
+  const myActive = useMemo(
+    () => mine.filter((t) => t.status !== 'completed').slice(0, 5),
+    [mine],
+  );
+  const waitingReviews = useMemo(
+    () => tasks.filter((t) => t.status === 'under_review'),
+    [tasks],
+  );
+  const currentMember = useMemo(
+    () => members.find((m) => m.id === currentUserId) ?? null,
+    [members, currentUserId],
+  );
+  const pendingMine = useMemo(() => pendingReviewsFor(tasks, currentUserId), [tasks, currentUserId]);
   const pendingCount = currentMember ? pendingMine.length : waitingReviews.length;
-  const teamProgress = [...individualTeamProgress(tasks, members)].sort(
-    (a, b) => teamOrder(a.displayName) - teamOrder(b.displayName),
+  const teamProgress = useMemo(
+    () => [...individualTeamProgress(tasks, members)].sort(
+      (a, b) => teamOrder(a.displayName) - teamOrder(b.displayName),
+    ),
+    [tasks, members],
   );
 
-  const statusSegments = [
+  const statusSegments = useMemo(() => [
     { status: 'completed' as const, count: stats.completed },
     { status: 'in_progress' as const, count: stats.inProgress },
     { status: 'under_review' as const, count: stats.underReview },
     { status: 'blocked' as const, count: stats.blocked },
     { status: 'not_started' as const, count: stats.notStarted },
-  ];
+  ], [stats]);
 
   return (
     <div className="page">

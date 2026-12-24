@@ -45,17 +45,3 @@ export function buildWbsTree(nodes: WbsNode[], tasks: Task[]): WbsTreeNode[] {
   for (const root of roots) rollup(root);
   return roots;
 }
-
-/** Node IDs that must stay visible/expanded so every given task is reachable. */
-export function ancestorIdsOf(taskIds: Iterable<string>, nodes: WbsNode[]): Set<string> {
-  const parentById = new Map(nodes.map((n) => [n.id, n.parentId]));
-  const result = new Set<string>();
-  for (const taskId of taskIds) {
-    let current = parentById.get(taskId) ?? null;
-    while (current) {
-      result.add(current);
-      current = parentById.get(current) ?? null;
-    }
-  }
-  return result;
-}

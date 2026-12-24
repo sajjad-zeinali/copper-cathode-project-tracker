@@ -3,7 +3,7 @@ import { FilterBar, EMPTY_TASK_FILTER } from '../components/FilterBar';
 import { TaskRow } from '../components/TaskRow';
 import { EmptyState } from '../components/ui';
 import { useSession } from '../context/SessionContext';
-import { filterTasks, pendingReviewsFor, reviewEligibility } from '../lib/taskUtils';
+import { filterTasks, pendingReviewsFor, reviewEligibility, tasksById } from '../lib/taskUtils';
 import type { Member, Task, TaskFilter } from '../types/task';
 
 /**
@@ -17,21 +17,25 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
   const { currentUserId, isPreview } = useSession();
   const [filter, setFilter] = useState<TaskFilter>(EMPTY_TASK_FILTER);
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
+  const tasksByIdMap = useMemo(() => tasksById(tasks), [tasks]);
   const currentMember = members.find((m) => m.id === currentUserId) ?? null;
 
   const waiting = useMemo(() => tasks.filter((t) => t.status === 'under_review'), [tasks]);
-  const pendingMine = useMemo(() => pendingReviewsFor(tasks, currentUserId), [tasks, currentUserId]);
+  const pendingMine = useMemo(
+    () => pendingReviewsFor(tasks, currentUserId, tasksByIdMap),
+    [tasks, currentUserId, tasksByIdMap],
+  );
   const visibleWaiting = useMemo(() => filterTasks(waiting, filter), [waiting, filter]);
 
-  const eligibilityNote = (task: Task): string | null => {
-    const { eligible, reasons } = reviewEligibility(task, currentUserId, tasks);
-    if (eligible) return null;
-    if (!currentMember) {
-      return isPreview
+  const reviewInfo = (task: Task): { eligible: boolean; note: string | null } => {
+    const { eligible, reasons } = reviewEligibility(task, currentUserId, tasks, tasksByIdMap);
+    if (eligible) return { eligible: true, note: null };
+    const note = !currentMember
+      ? isPreview
         ? 'Select a preview member to check eligibility.'
-        : 'Eligibility could not be checked.';
-    }
-    return `You can’t review this task: ${reasons.join(' ')}`;
+        : 'Eligibility could not be checked.'
+      : `You can’t review this task: ${reasons.join(' ')}`;
+    return { eligible: false, note };
   };
 
   return (
@@ -66,15 +70,25 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
         ) : (
           <ul className="task-list">
             {visibleWaiting.map((t) => {
-              const note = eligibilityNote(t);
+              const { eligible, note } = reviewInfo(t);
               return (
                 <TaskRow
                   key={t.id}
                   task={t}
                   members={membersById}
                   allTasks={tasks}
+                  tasksById={tasksByIdMap}
                   showDependencyStatus
-                  footer={note ? <p className="muted small">{note}</p> : undefined}
+                  footer={(
+                    <div className="review-footer">
+                      {currentMember && (
+                        <span className={`review-chip ${eligible ? 'review-chip-eligible' : 'review-chip-ineligible'}`}>
+                          {eligible ? 'Eligible to review' : 'Not eligible'}
+                        </span>
+                      )}
+                      {note && <p className="muted small">{note}</p>}
+                    </div>
+                  )}
                 />
               );
             })}

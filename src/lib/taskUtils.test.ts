@@ -9,6 +9,7 @@ import {
   myTasks,
   pendingReviewsFor,
   reviewEligibility,
+  tasksById,
 } from './taskUtils';
 import type { Member, Task, TaskFilter } from '../types/task';
 
@@ -318,5 +319,56 @@ describe('pendingReviewsFor', () => {
     ];
     expect(pendingReviewsFor(tasks, 'sajjad').map((t) => t.id)).toEqual(['r1', 'r2']);
     expect(pendingReviewsFor(tasks, 'ali').map((t) => t.id)).toEqual(['r2']);
+  });
+});
+
+describe('prebuilt task index parity', () => {
+  const members: Member[] = [
+    { id: 'ali', displayName: 'Ali', isOwner: false },
+    { id: 'helia', displayName: 'Helia', isOwner: false },
+  ];
+  const tasks = [
+    makeTask({ id: 't1', status: 'completed', suggestedAssigneeId: 'ali', actualExecutorId: 'ali', effort: { low: 2, mostLikely: 2, high: 2, expected: 2 } }),
+    makeTask({ id: 't2', status: 'completed', suggestedAssigneeId: 'helia', actualExecutorId: 'ali', effort: { low: 3, mostLikely: 3, high: 3, expected: 3 }, tags: ['[COL]'], hardDependencyIds: ['t1'] }),
+    makeTask({ id: 't3', status: 'under_review', suggestedAssigneeId: 'ali', actualExecutorId: 'helia', contributors: ['ali'], tags: ['[COL]'], hardDependencyIds: ['t1'] }),
+    makeTask({ id: 't4', status: 'under_review', suggestedAssigneeId: 'helia', actualExecutorId: 'ali', hardDependencyIds: ['t3'] }),
+  ];
+  const index = tasksById(tasks);
+
+  it('reviewEligibility produces identical results with and without a prebuilt index', () => {
+    for (const userId of [null, 'ali', 'helia']) {
+      for (const task of tasks) {
+        expect(reviewEligibility(task, userId, tasks, index)).toEqual(reviewEligibility(task, userId, tasks));
+      }
+    }
+  });
+
+  it('dependencyStatus and pendingReviewsFor match the unindexed results', () => {
+    for (const task of tasks) {
+      expect(dependencyStatus(task, tasks, index)).toEqual(dependencyStatus(task, tasks));
+    }
+    for (const userId of [null, 'ali', 'helia']) {
+      expect(pendingReviewsFor(tasks, userId, index)).toEqual(pendingReviewsFor(tasks, userId));
+    }
+  });
+
+  it('single-pass dashboardStats and individualTeamProgress agree with per-status/per-member totals', () => {
+    const stats = dashboardStats(tasks);
+    expect(stats.total).toBe(4);
+    expect(stats.completed).toBe(2);
+    expect(stats.completedEffort).toBe(5);
+    expect(stats.underReview).toBe(2);
+    expect(stats.weightedPercent).toBeCloseTo((5 / 735.5) * 100, 6);
+
+    const progress = new Map(individualTeamProgress(tasks, members).map((p) => [p.memberId, p]));
+    // Ali: 2h completed of 3h suggested (t1 + under_review t3); t2 suggested
+    // to Helia but completed by Ali leaves Helia's denominator and credits nobody.
+    // Helia retains only t4 (1h, under review) in her denominator.
+    expect(progress.get('ali')!.completedEffort).toBe(2);
+    expect(progress.get('ali')!.eligibleEffort).toBe(3);
+    expect(progress.get('ali')!.percent).toBeCloseTo((2 / 3) * 100, 6);
+    expect(progress.get('helia')!.eligibleEffort).toBe(1);
+    expect(progress.get('helia')!.completedEffort).toBe(0);
+    expect(progress.get('helia')!.percent).toBe(0);
   });
 });

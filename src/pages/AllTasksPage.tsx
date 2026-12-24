@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FilterBar, EMPTY_TASK_FILTER, isFilterActive } from '../components/FilterBar';
 import { TaskRow } from '../components/TaskRow';
@@ -62,7 +62,13 @@ function TreeNodeView({
       {isOpen && children.length > 0 && (
         <ul className="tree-children">
           {children.map((child) => (
-            <TreeNodeView key={child.node.id} entry={child} members={members} expanded={expanded} onToggle={onToggle} />
+            <TreeNodeView
+              key={child.node.id}
+              entry={child}
+              members={members}
+              expanded={expanded}
+              onToggle={onToggle}
+            />
           ))}
         </ul>
       )}
@@ -81,22 +87,28 @@ export function AllTasksPage({
 }) {
   const [filter, setFilter] = useState<TaskFilter>(EMPTY_TASK_FILTER);
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
-  const tree = useMemo(() => buildWbsTree(nodes, tasks), [nodes, tasks]);
   const filtered = useMemo(() => filterTasks(tasks, filter), [tasks, filter]);
   const active = isFilterActive(filter);
+  // The tree is only rendered when no filter is active — avoid building it on
+  // every keystroke while searching or filtering.
+  const tree = useMemo(() => (active ? [] : buildWbsTree(nodes, tasks)), [active, nodes, tasks]);
 
   const [expanded, setExpanded] = useState<Set<string>>(
     () => new Set(tree.filter((r) => r.node.level === 'L1').map((r) => r.node.id)),
   );
-  const toggle = (id: string) =>
+  const toggle = useCallback((id: string) => {
     setExpanded((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  const expandAll = () => setExpanded(new Set(nodes.filter((n) => n.level !== 'L4').map((n) => n.id)));
-  const collapseAll = () => setExpanded(new Set());
+  }, []);
+  const expandAll = useCallback(
+    () => setExpanded(new Set(nodes.filter((n) => n.level !== 'L4').map((n) => n.id))),
+    [nodes],
+  );
+  const collapseAll = useCallback(() => setExpanded(new Set()), []);
 
   return (
     <div className="page">
@@ -141,7 +153,13 @@ export function AllTasksPage({
           </div>
           <ul className="tree-root">
             {tree.map((entry) => (
-              <TreeNodeView key={entry.node.id} entry={entry} members={membersById} expanded={expanded} onToggle={toggle} />
+              <TreeNodeView
+                key={entry.node.id}
+                entry={entry}
+                members={membersById}
+                expanded={expanded}
+                onToggle={toggle}
+              />
             ))}
           </ul>
         </section>

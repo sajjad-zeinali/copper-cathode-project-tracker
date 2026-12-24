@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { FilterBar, EMPTY_TASK_FILTER } from '../components/FilterBar';
 import { TaskRow } from '../components/TaskRow';
 import { EmptyState } from '../components/ui';
 import { useSession } from '../context/SessionContext';
-import { filterTasks, myTasks } from '../lib/taskUtils';
+import { filterTasks, myTasks, tasksById } from '../lib/taskUtils';
 import type { Member, Task, TaskFilter } from '../types/task';
-import { useState } from 'react';
 
 /**
  * My Tasks = tasks where the current user is Actual Executor or a Contributor.
@@ -15,12 +14,17 @@ export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member
   const { currentUserId, isPreview } = useSession();
   const [filter, setFilter] = useState<TaskFilter>(EMPTY_TASK_FILTER);
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
-  const currentMember = members.find((m) => m.id === currentUserId) ?? null;
+  const tasksByIdMap = useMemo(() => tasksById(tasks), [tasks]);
+  const currentMember = useMemo(
+    () => members.find((m) => m.id === currentUserId) ?? null,
+    [members, currentUserId],
+  );
   const mine = useMemo(() => myTasks(tasks, currentUserId), [tasks, currentUserId]);
   const visible = useMemo(() => filterTasks(mine, filter), [mine, filter]);
-  const suggestedForMe = currentUserId
-    ? tasks.filter((t) => t.suggestedAssigneeId === currentUserId).length
-    : 0;
+  const suggestedForMe = useMemo(
+    () => (currentUserId ? tasks.filter((t) => t.suggestedAssigneeId === currentUserId).length : 0),
+    [tasks, currentUserId],
+  );
 
   return (
     <div className="page">
@@ -64,7 +68,7 @@ export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member
           ) : (
             <ul className="task-list">
               {visible.map((t) => (
-                <TaskRow key={t.id} task={t} members={membersById} allTasks={tasks} showDependencyStatus />
+                <TaskRow key={t.id} task={t} members={membersById} allTasks={tasks} tasksById={tasksByIdMap} showDependencyStatus />
               ))}
             </ul>
           )}

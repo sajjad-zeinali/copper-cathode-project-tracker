@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { TaskRepository } from '../data/repository';
 import { dependencyStatus, reviewEligibility } from '../lib/taskUtils';
 import type { Member, Task } from '../types/task';
@@ -13,6 +13,7 @@ export function LifecyclePanel({
   task,
   members,
   allTasks,
+  tasksById,
   canUndoStart = false,
   currentUserId,
   currentIsOwner,
@@ -24,6 +25,8 @@ export function LifecyclePanel({
   members: Member[];
   /** Full task list for display-side review/dependency checks (server still enforces). */
   allTasks?: Task[];
+  /** Optional prebuilt index for allTasks, shared with the parent view. */
+  tasksById?: Map<string, Task>;
   /**
    * Display-side mirror of the undo_start window (executor, In Progress, no
    * progression after the latest start). The server RPC re-enforces every
@@ -54,8 +57,15 @@ export function LifecyclePanel({
   }, [task.id, task.suggestedAssigneeId]);
 
   const isExecutor = currentUserId !== null && task.actualExecutorId === currentUserId;
-  const reviewCheck = reviewEligibility(task, currentUserId, allTasks ?? [task]);
-  const approvalBlocked = dependencyStatus(task, allTasks ?? [task]).approvalBlocked;
+  // Memoized so typing in form inputs does not rebuild the full task index.
+  const reviewCheck = useMemo(
+    () => reviewEligibility(task, currentUserId, allTasks ?? [task], tasksById),
+    [task, currentUserId, allTasks, tasksById],
+  );
+  const approvalBlocked = useMemo(
+    () => dependencyStatus(task, allTasks ?? [task], tasksById).approvalBlocked,
+    [task, allTasks, tasksById],
+  );
 
   async function run(label: string, action: () => Promise<void>, success: string) {
     setBusy(label);
@@ -81,9 +91,12 @@ export function LifecyclePanel({
   // Server rule (add_contributor): the executor may add anyone, while a
   // non-executor may only add themselves. Mirror it to avoid offering options
   // the RPC is guaranteed to reject.
-  const memberOptions = members.filter(
-    (m) => m.id !== task.actualExecutorId && !task.contributors.includes(m.id) &&
-      (isExecutor || m.id === currentUserId),
+  const memberOptions = useMemo(
+    () => members.filter(
+      (m) => m.id !== task.actualExecutorId && !task.contributors.includes(m.id) &&
+        (isExecutor || m.id === currentUserId),
+    ),
+    [members, task.actualExecutorId, task.contributors, isExecutor, currentUserId],
   );
   const telegramRefValue = telegramRef.trim();
   const telegramRefInvalid = telegramRefValue.length > 0 &&
@@ -131,10 +144,11 @@ export function LifecyclePanel({
               type="button"
               className="button button-secondary"
               disabled={!canMutate || busy !== null || !contributorId}
-              onClick={() => void run('contributor', async () => {
-                await repository.addContributor(task.id, contributorId);
-                setContributorId('');
-              }, 'Contributor added.')}
+              onClick={() => void run(
+                'contributor',
+                () => repository.addContributor(task.id, contributorId),
+                'Contributor added.',
+              )}
             >
               {busy === 'contributor' ? 'Adding…' : 'Add'}
             </button>

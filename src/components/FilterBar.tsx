@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from 'react';
 import { NO_ACTUAL_EXECUTOR } from '../lib/taskUtils';
 import { TASK_STATUSES, TASK_STATUS_LABELS, type Member, type Task, type TaskFilter } from '../types/task';
 import { SearchIcon } from './icons';
@@ -18,10 +19,16 @@ export function FilterBar({
   tasks: Task[];
   members: Member[];
 }) {
-  const categories = [...new Map(tasks.map((t) => [t.categoryL1, t.categoryLabel])).entries()]
-    .sort(([a], [b]) => Number(a) - Number(b));
+  const categories = useMemo(
+    () => [...new Map(tasks.map((t) => [t.categoryL1, t.categoryLabel])).entries()]
+      .sort(([a], [b]) => Number(a) - Number(b)),
+    [tasks],
+  );
 
-  const set = (patch: Partial<TaskFilter>) => onChange({ ...filter, ...patch });
+  const set = useCallback(
+    (patch: Partial<TaskFilter>) => onChange({ ...filter, ...patch }),
+    [filter, onChange],
+  );
 
   return (
     <section className="filter-bar" aria-label="Search and filter tasks">

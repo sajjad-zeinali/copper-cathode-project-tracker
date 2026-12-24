@@ -49,7 +49,7 @@ export function AppShell({
   };
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${!isAuthenticated ? ' is-preview' : ''}`}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">Cu</div>

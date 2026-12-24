@@ -17,7 +17,6 @@ import {
   type MemberProgress,
   type Task,
   type TaskFilter,
-  type TaskStatus,
 } from '../types/task';
 
 export const NO_ACTUAL_EXECUTOR = '__none__';
@@ -48,18 +47,42 @@ export function filterTasks(tasks: Task[], filter: TaskFilter): Task[] {
   });
 }
 
+/** Single pass over tasks instead of one filter per status. */
 export function dashboardStats(tasks: Task[]): DashboardStats {
-  const byStatus = (status: TaskStatus) => tasks.filter((t) => t.status === status);
-  const completed = byStatus('completed');
-  const completedEffort = completed.reduce((sum, t) => sum + t.effort.expected, 0);
+  let completed = 0;
+  let notStarted = 0;
+  let inProgress = 0;
+  let underReview = 0;
+  let blocked = 0;
+  let completedEffort = 0;
+  for (const task of tasks) {
+    switch (task.status) {
+      case 'completed':
+        completed += 1;
+        completedEffort += task.effort.expected;
+        break;
+      case 'not_started':
+        notStarted += 1;
+        break;
+      case 'in_progress':
+        inProgress += 1;
+        break;
+      case 'under_review':
+        underReview += 1;
+        break;
+      case 'blocked':
+        blocked += 1;
+        break;
+    }
+  }
   return {
     total: tasks.length,
-    completed: completed.length,
-    notStarted: byStatus('not_started').length,
-    inProgress: byStatus('in_progress').length,
-    underReview: byStatus('under_review').length,
-    blocked: byStatus('blocked').length,
-    completionPercent: tasks.length === 0 ? 0 : (completed.length / tasks.length) * 100,
+    completed,
+    notStarted,
+    inProgress,
+    underReview,
+    blocked,
+    completionPercent: tasks.length === 0 ? 0 : (completed / tasks.length) * 100,
     weightedPercent: (completedEffort / TOTAL_EXPECTED_EFFORT_HOURS) * 100,
     completedEffort,
   };
@@ -79,17 +102,24 @@ export function dashboardStats(tasks: Task[]): DashboardStats {
  * denominator is 0 — never NaN/Infinity.
  */
 export function individualTeamProgress(tasks: Task[], members: Member[]): MemberProgress[] {
-  return members.map((member) => {
-    let completedEffort = 0;
-    let eligibleEffort = 0;
-    for (const task of tasks) {
-      if (task.suggestedAssigneeId !== member.id) continue;
-      const completedByOther = task.status === 'completed' && task.actualExecutorId !== member.id;
-      if (!completedByOther) eligibleEffort += task.effort.expected;
-      if (task.status === 'completed' && task.actualExecutorId === member.id) {
-        completedEffort += task.effort.expected;
-      }
+  // Accumulate in one pass over tasks rather than scanning all tasks per member.
+  const totals = new Map<string, { completedEffort: number; eligibleEffort: number }>();
+  for (const member of members) {
+    if (!totals.has(member.id)) totals.set(member.id, { completedEffort: 0, eligibleEffort: 0 });
+  }
+  for (const task of tasks) {
+    if (!task.suggestedAssigneeId) continue;
+    const acc = totals.get(task.suggestedAssigneeId);
+    if (!acc) continue;
+    const isCompleted = task.status === 'completed';
+    const completedByOther = isCompleted && task.actualExecutorId !== task.suggestedAssigneeId;
+    if (!completedByOther) acc.eligibleEffort += task.effort.expected;
+    if (isCompleted && task.actualExecutorId === task.suggestedAssigneeId) {
+      acc.completedEffort += task.effort.expected;
     }
+  }
+  return members.map((member) => {
+    const { completedEffort, eligibleEffort } = totals.get(member.id)!;
     const percent =
       eligibleEffort > 0
         ? Math.min(100, Math.max(0, (completedEffort / eligibleEffort) * 100))
@@ -125,7 +155,12 @@ export interface ReviewEligibility {
  * backend review RPC in a later phase; frontend checks are not a security
  * boundary.
  */
-export function reviewEligibility(task: Task, userId: string | null, all: Task[]): ReviewEligibility {
+export function reviewEligibility(
+  task: Task,
+  userId: string | null,
+  all: Task[],
+  byId?: Map<string, Task>,
+): ReviewEligibility {
   const reasons: string[] = [];
   if (!userId) {
     return { eligible: false, reasons: ['Sign-in is not connected in this local preview.'] };
@@ -137,9 +172,9 @@ export function reviewEligibility(task: Task, userId: string | null, all: Task[]
     reasons.push('You are a Contributor to this task.');
   }
   if (isColTask(task) && task.hardDependencyIds.length > 0) {
-    const byId = tasksById(all);
+    const index = byId ?? tasksById(all);
     for (const depId of task.hardDependencyIds) {
-      const dep = byId.get(depId);
+      const dep = index.get(depId);
       if (!dep) continue;
       if (dep.actualExecutorId === userId || dep.contributors.includes(userId)) {
         reasons.push(`For this [COL] task, you executed or contributed to direct hard dependency ${depId}.`);
@@ -151,9 +186,14 @@ export function reviewEligibility(task: Task, userId: string | null, all: Task[]
 }
 
 /** Tasks Under Review that the current user may review (A4-mirrored display rule). */
-export function pendingReviewsFor(tasks: Task[], userId: string | null): Task[] {
+export function pendingReviewsFor(
+  tasks: Task[],
+  userId: string | null,
+  byId?: Map<string, Task>,
+): Task[] {
+  const index = byId ?? tasksById(tasks);
   return tasks.filter(
-    (t) => t.status === 'under_review' && reviewEligibility(t, userId, tasks).eligible,
+    (t) => t.status === 'under_review' && reviewEligibility(t, userId, tasks, index).eligible,
   );
 }
 
@@ -167,7 +207,11 @@ export interface DependencyStatus {
 }
 
 /** Hard deps warn at Start/Submit but hard-block Approve until Completed. Conditional deps never block. */
-export function dependencyStatus(task: Task, all: Task[]): DependencyStatus {
+export function dependencyStatus(
+  task: Task,
+  all: Task[],
+  byId?: Map<string, Task>,
+): DependencyStatus {
   if (task.hardDependencyIds.length === 0) {
     return {
       hardTotal: 0,
@@ -177,8 +221,8 @@ export function dependencyStatus(task: Task, all: Task[]): DependencyStatus {
       conditionalIds: task.conditionalDependencyIds,
     };
   }
-  const byId = tasksById(all);
-  const incompleteHardIds = task.hardDependencyIds.filter((id) => byId.get(id)?.status !== 'completed');
+  const index = byId ?? tasksById(all);
+  const incompleteHardIds = task.hardDependencyIds.filter((id) => index.get(id)?.status !== 'completed');
   return {
     hardTotal: task.hardDependencyIds.length,
     hardCompleted: task.hardDependencyIds.length - incompleteHardIds.length,

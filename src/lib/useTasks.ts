@@ -82,7 +82,3 @@ export function useProjectData(
   );
   return { ...state, retry, refresh };
 }
-
-export function memberById(members: Member[]): Map<string, Member> {
-  return new Map(members.map((m) => [m.id, m]));
-}

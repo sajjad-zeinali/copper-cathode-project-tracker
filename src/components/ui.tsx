@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { copyTextToClipboard } from '../lib/clipboard';
 import { formatHours } from '../lib/taskUtils';
 import { TASK_STATUS_LABELS, type Member, type Task, type TaskStatus } from '../types/task';
-import { AlertIcon, CheckCircleIcon, CopyIcon } from './icons';
+import { AlertIcon, CopyIcon } from './icons';
 
 /** Status pill. Colour is always paired with the text label (never colour-only). */
 export function StatusBadge({ status }: { status: TaskStatus }) {
@@ -37,11 +37,16 @@ export function EffortDisplay({ task }: { task: Task }) {
  */
 export function TaskIdWithCopy({ taskId, withCopy = true }: { taskId: string; withCopy?: boolean }) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
   if (!withCopy) return <code className="task-id-plain">{taskId}</code>;
   const copy = async () => {
     const ok = await copyTextToClipboard(taskId);
     setCopied(ok);
-    if (ok) window.setTimeout(() => setCopied(false), 1600);
+    if (ok) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1600);
+    }
   };
   return (
     <span className="task-id-copy">
@@ -144,13 +149,5 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
         )}
       </div>
     </div>
-  );
-}
-
-export function SuccessNote({ children }: { children: ReactNode }) {
-  return (
-    <p className="success-note">
-      <CheckCircleIcon size={16} /> {children}
-    </p>
   );
 }

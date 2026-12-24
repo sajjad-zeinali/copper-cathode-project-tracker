@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CopyAiPromptButton } from '../components/CopyAiPromptButton';
 import { LifecyclePanel } from '../components/LifecyclePanel';
@@ -15,9 +15,10 @@ import { dependencyStatus, downstreamIds, formatHours } from '../lib/taskUtils';
 import type { ActivityEntry, Member, ReviewEntry, Task } from '../types/task';
 
 function Section({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
+  const id = `sec-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
   return (
-    <section className={`panel detail-section${className ? ` ${className}` : ''}`} aria-labelledby={`sec-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`}>
-      <h2 id={`sec-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`}>{title}</h2>
+    <section className={`panel detail-section${className ? ` ${className}` : ''}`} aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
       {children}
     </section>
   );
@@ -146,8 +147,8 @@ export function TaskDetailsPage({
       taskId = rawId;
     }
   }
-  const membersById = new Map(members.map((m) => [m.id, m]));
-  const tasksById = new Map(tasks.map((t) => [t.id, t]));
+  const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
+  const tasksById = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
   const task = tasksById.get(taskId);
 
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
@@ -156,11 +157,11 @@ export function TaskDetailsPage({
   // Sequence guard: history loads are async, so a slow load for the previous
   // task must not overwrite the current task's history when it resolves late.
   const historySeqRef = useRef(0);
+  const currentTaskId = task?.id ?? null;
 
   const loadHistory = useCallback(async () => {
-    if (!task) return;
+    if (!currentTaskId) return;
     const seq = ++historySeqRef.current;
-    const currentTaskId = task.id;
     try {
       const [a, r] = await Promise.all([
         repository.getTaskActivity(currentTaskId),
@@ -177,9 +178,8 @@ export function TaskDetailsPage({
       setReviews([]);
       setHistoryError(err instanceof Error ? err.message : 'Failed to load history.');
     }
-  }, [repository, task]);
+  }, [repository, currentTaskId]);
 
-  const currentTaskId = task?.id;
   useEffect(() => {
     // Clear the previous task's history immediately on navigation so stale
     // entries are never shown under the new task while its load is pending.
@@ -187,17 +187,39 @@ export function TaskDetailsPage({
     setReviews([]);
     setHistoryError(null);
     void loadHistory();
-    // Reload only when the displayed task changes; same-task refreshes after
-    // a lifecycle action go through handleMutated -> loadHistory directly.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentTaskId]);
+    return () => {
+      historySeqRef.current += 1;
+    };
+  }, [loadHistory]);
 
   const handleMutated = useCallback(async () => {
     await onDataChange?.();
     await loadHistory();
   }, [onDataChange, loadHistory]);
 
-  if (!task) {
+  const deps = useMemo(
+    () => (task ? dependencyStatus(task, tasks, tasksById) : null),
+    [task, tasks, tasksById],
+  );
+  const downstream = useMemo(
+    () => (task ? downstreamIds(task.id, tasks) : []),
+    [task, tasks],
+  );
+  // Display mirror of the undo_start_task window (server re-enforces it):
+  // In Progress, caller is the executor, and nothing has progressed the
+  // task since the latest 'started' event.
+  const canUndoStart = useMemo(() => {
+    if (!task) return false;
+    const lastStartedIndex = activity.reduce((acc, a, i) => (a.eventType === 'started' ? i : acc), -1);
+    return task.status === 'in_progress' &&
+      currentUserId !== null &&
+      task.actualExecutorId === currentUserId &&
+      task.contributors.length === 0 &&
+      lastStartedIndex >= 0 &&
+      !activity.slice(lastStartedIndex + 1).some((a) => PROGRESSING_EVENT_TYPES.has(a.eventType));
+  }, [activity, task, currentUserId]);
+
+  if (!task || !deps) {
     return (
       <div className="page">
         <EmptyState
@@ -209,20 +231,6 @@ export function TaskDetailsPage({
       </div>
     );
   }
-
-  const deps = dependencyStatus(task, tasks);
-  const downstream = downstreamIds(task.id, tasks);
-  // Display mirror of the undo_start_task window (server re-enforces it):
-  // In Progress, caller is the executor, and nothing has progressed the
-  // task since the latest 'started' event.
-  const lastStartedIndex = activity.reduce((acc, a, i) => (a.eventType === 'started' ? i : acc), -1);
-  const canUndoStart =
-    task.status === 'in_progress' &&
-    currentUserId !== null &&
-    task.actualExecutorId === currentUserId &&
-    task.contributors.length === 0 &&
-    lastStartedIndex >= 0 &&
-    !activity.slice(lastStartedIndex + 1).some((a) => PROGRESSING_EVENT_TYPES.has(a.eventType));
   const reviewer = task.reviewerId ? (membersById.get(task.reviewerId) ?? null) : null;
   const suggestedMember = task.suggestedAssigneeId ? (membersById.get(task.suggestedAssigneeId) ?? null) : null;
   const executorMember = task.actualExecutorId ? (membersById.get(task.actualExecutorId) ?? null) : null;
@@ -265,6 +273,7 @@ export function TaskDetailsPage({
             task={task}
             members={members}
             allTasks={tasks}
+            tasksById={tasksById}
             canUndoStart={canUndoStart}
             currentUserId={currentUserId}
             currentIsOwner={currentIsOwner}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { dependencyStatus } from '../lib/taskUtils';
 import type { Member, Task } from '../types/task';
@@ -8,20 +8,23 @@ import { ActualExecutor, DependencyStatusText, EffortDisplay, StatusBadge, Sugge
  * Shared task row used by All Tasks (flat/filtered), My Tasks and Reviews.
  * Shows ID, title, status, effort, Suggested Assignee and Actual Executor.
  */
-export function TaskRow({
+export const TaskRow = memo(function TaskRow({
   task,
   members,
   allTasks,
+  tasksById,
   showDependencyStatus = false,
   footer,
 }: {
   task: Task;
   members: Map<string, Member>;
   allTasks: Task[];
+  /** Prebuilt index shared across rows to avoid O(n²) lookups on large lists. */
+  tasksById?: Map<string, Task>;
   showDependencyStatus?: boolean;
   footer?: ReactNode;
 }) {
-  const deps = showDependencyStatus ? dependencyStatus(task, allTasks) : null;
+  const deps = showDependencyStatus ? dependencyStatus(task, allTasks, tasksById) : null;
   return (
     <li className="task-row">
       <div className="task-row-main">
@@ -41,7 +44,7 @@ export function TaskRow({
       {footer}
     </li>
   );
-}
+});
 
 /** Compact card variant for dashboard shortlists. */
 export function TaskCard({
