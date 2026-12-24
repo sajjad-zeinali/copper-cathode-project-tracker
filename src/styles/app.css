@@ -134,6 +134,23 @@ code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9
 .legend-dot.status-under_review { background: var(--bar-under-review); }
 .legend-dot.status-completed { background: var(--bar-completed); }
 
+/* ---------- Individual team progress ---------- */
+.team-progress-note { margin: 0 0 12px; font-size: 0.88em; color: var(--text-muted); }
+.team-progress-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px;
+}
+.team-progress-row { min-width: 0; }
+.team-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.team-progress-name { font-weight: 650; overflow-wrap: anywhere; }
+.team-progress-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.team-progress-bar {
+  height: 8px; margin-top: 5px; border-radius: 4px; overflow: hidden;
+  border: 1px solid var(--border); background: var(--surface-subtle);
+}
+.team-progress-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.team-progress-detail { margin: 3px 0 0; font-size: 0.85em; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
 .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
 .footnote { color: var(--text-muted); font-size: 0.88em; }
 .count-pill {
@@ -393,4 +410,5 @@ code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9
   .task-row, .task-card { padding: 10px 12px; }
   .detail-header h1 { font-size: 1.24em; }
   .panel { padding: 12px 14px; }
+  .team-progress-list { grid-template-columns: 1fr; gap: 12px; }
 }

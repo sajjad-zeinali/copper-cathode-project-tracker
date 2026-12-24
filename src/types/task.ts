@@ -148,3 +148,16 @@ export interface DashboardStats {
   weightedPercent: number;
   completedEffort: number;
 }
+
+/** Per-member weighted progress over their originally Suggested tasks. */
+export interface MemberProgress {
+  memberId: string;
+  displayName: string;
+  /** Expected hours of tasks suggested to and completed by this member. */
+  completedEffort: number;
+  /** Expected hours of tasks suggested to this member, excluding any
+   *  Completed by a different Actual Executor. */
+  eligibleEffort: number;
+  /** completedEffort / eligibleEffort * 100, or null when eligibleEffort is 0. */
+  percent: number | null;
+}

@@ -4,10 +4,19 @@ import { useSession } from '../context/SessionContext';
 import {
   dashboardStats,
   formatHours,
+  individualTeamProgress,
   myTasks,
   pendingReviewsFor,
 } from '../lib/taskUtils';
 import { PROVISIONAL_EFFORT_NOTE, TASK_STATUS_LABELS, type Member, type Task } from '../types/task';
+
+/** Consistent display order for the four team members (others keep backend order after them). */
+const TEAM_DISPLAY_ORDER = ['Tahura', 'Helia', 'Sajjad', 'Ali'];
+
+function teamOrder(displayName: string): number {
+  const index = TEAM_DISPLAY_ORDER.indexOf(displayName);
+  return index === -1 ? TEAM_DISPLAY_ORDER.length : index;
+}
 
 export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Member[] }) {
   const { currentUserId } = useSession();
@@ -19,6 +28,9 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
   const pendingMine = pendingReviewsFor(tasks, currentUserId);
   const currentMember = members.find((m) => m.id === currentUserId) ?? null;
   const pendingCount = currentMember ? pendingMine.length : waitingReviews.length;
+  const teamProgress = [...individualTeamProgress(tasks, members)].sort(
+    (a, b) => teamOrder(a.displayName) - teamOrder(b.displayName),
+  );
 
   const statusSegments = [
     { status: 'completed' as const, count: stats.completed },
@@ -78,6 +90,53 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="panel" aria-labelledby="individual-progress-heading">
+        <h2 id="individual-progress-heading">Individual Team Progress</h2>
+        <p className="team-progress-note">
+          Based on each member&apos;s suggested tasks. A task completed by someone else no
+          longer counts against the member it was suggested to.
+        </p>
+        {teamProgress.length === 0 ? (
+          <p className="muted">No team members to show.</p>
+        ) : (
+          <ul className="team-progress-list">
+            {teamProgress.map((p) => (
+              <li key={p.memberId} className="team-progress-row">
+                <div className="team-progress-head">
+                  <span className="team-progress-name">{p.displayName}</span>
+                  <span className="team-progress-value">
+                    {p.percent === null ? '—' : `${p.percent.toFixed(1)}%`}
+                  </span>
+                </div>
+                <div
+                  className="team-progress-bar"
+                  role="progressbar"
+                  aria-label={`${p.displayName} progress`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={p.percent ?? undefined}
+                  aria-valuetext={
+                    p.percent === null
+                      ? 'No eligible workload'
+                      : `${p.percent.toFixed(1)} percent`
+                  }
+                >
+                  <div
+                    className="team-progress-fill"
+                    style={{ width: `${p.percent ?? 0}%` }}
+                  />
+                </div>
+                <p className="team-progress-detail">
+                  {p.percent === null
+                    ? 'No eligible workload'
+                    : `${formatHours(p.completedEffort)}h of ${formatHours(p.eligibleEffort)}h`}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <div className="two-column">

@@ -13,6 +13,8 @@
 import {
   TOTAL_EXPECTED_EFFORT_HOURS,
   type DashboardStats,
+  type Member,
+  type MemberProgress,
   type Task,
   type TaskFilter,
   type TaskStatus,
@@ -61,6 +63,45 @@ export function dashboardStats(tasks: Task[]): DashboardStats {
     weightedPercent: (completedEffort / TOTAL_EXPECTED_EFFORT_HOURS) * 100,
     completedEffort,
   };
+}
+
+/**
+ * Weighted individual progress per member, from Suggested tasks.
+ *
+ * Numerator: Expected hours where Suggested Assignee === member,
+ * Actual Executor === member and status === 'completed'.
+ * Denominator: Expected hours where Suggested Assignee === member, EXCEPT
+ * tasks Completed by a different Actual Executor (those leave the original
+ * member's denominator and never enter their numerator; they enter the
+ * executor's numerator only when also suggested to that executor).
+ * Tasks not yet Completed stay in the denominator even if started/submitted
+ * by someone else. Percent is null (no eligible workload) when the
+ * denominator is 0 — never NaN/Infinity.
+ */
+export function individualTeamProgress(tasks: Task[], members: Member[]): MemberProgress[] {
+  return members.map((member) => {
+    let completedEffort = 0;
+    let eligibleEffort = 0;
+    for (const task of tasks) {
+      if (task.suggestedAssigneeId !== member.id) continue;
+      const completedByOther = task.status === 'completed' && task.actualExecutorId !== member.id;
+      if (!completedByOther) eligibleEffort += task.effort.expected;
+      if (task.status === 'completed' && task.actualExecutorId === member.id) {
+        completedEffort += task.effort.expected;
+      }
+    }
+    const percent =
+      eligibleEffort > 0
+        ? Math.min(100, Math.max(0, (completedEffort / eligibleEffort) * 100))
+        : null;
+    return {
+      memberId: member.id,
+      displayName: member.displayName,
+      completedEffort,
+      eligibleEffort,
+      percent,
+    };
+  });
 }
 
 /** My Tasks = Actual Executor or Contributor is the current user (never Suggested Assignee). */

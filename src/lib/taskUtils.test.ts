@@ -5,11 +5,12 @@ import {
   dependencyStatus,
   downstreamIds,
   filterTasks,
+  individualTeamProgress,
   myTasks,
   pendingReviewsFor,
   reviewEligibility,
 } from './taskUtils';
-import type { Task, TaskFilter } from '../types/task';
+import type { Member, Task, TaskFilter } from '../types/task';
 
 function makeTask(overrides: Partial<Task>): Task {
   return {
@@ -81,6 +82,110 @@ describe('dashboardStats', () => {
     expect(stats.completed).toBe(0);
     expect(stats.weightedPercent).toBe(0);
     expect(stats.notStarted).toBe(2);
+  });
+});
+
+describe('individualTeamProgress', () => {
+  const members: Member[] = [
+    { id: 'tahura', displayName: 'Tahura', isOwner: false },
+    { id: 'helia', displayName: 'Helia', isOwner: false },
+    { id: 'sajjad', displayName: 'Sajjad', isOwner: true },
+    { id: 'ali', displayName: 'Ali', isOwner: false },
+  ];
+  const byId = (tasks: Task[]) => new Map(individualTeamProgress(tasks, members).map((p) => [p.memberId, p]));
+  const task = (id: string, expected: number, overrides: Partial<Task> = {}) =>
+    makeTask({ id, effort: { low: expected, mostLikely: expected, high: expected, expected }, ...overrides });
+
+  it('case 1+5: 5h completed by self out of 170h suggested is ~2.94%, in both numerator and denominator', () => {
+    const progress = byId([
+      task('done', 5, { suggestedAssigneeId: 'ali', actualExecutorId: 'ali', status: 'completed' }),
+      task('open', 165, { suggestedAssigneeId: 'ali', status: 'not_started' }),
+    ]);
+    const ali = progress.get('ali')!;
+    expect(ali.completedEffort).toBeCloseTo(5, 6);
+    expect(ali.eligibleEffort).toBeCloseTo(170, 6);
+    expect(ali.percent).toBeCloseTo(2.941176, 4);
+  });
+
+  it('case 2+6: a task suggested to A completed by B leaves A denominator, enters neither numerator', () => {
+    const progress = byId([
+      task('a-by-b', 10, { suggestedAssigneeId: 'ali', actualExecutorId: 'helia', status: 'completed' }),
+      task('a-open', 90, { suggestedAssigneeId: 'ali', status: 'not_started' }),
+      task('b-open', 40, { suggestedAssigneeId: 'helia', status: 'in_progress', actualExecutorId: 'helia' }),
+    ]);
+    const ali = progress.get('ali')!;
+    expect(ali.completedEffort).toBe(0);
+    expect(ali.eligibleEffort).toBeCloseTo(90, 6);
+    expect(ali.percent).toBe(0);
+    const helia = progress.get('helia')!;
+    expect(helia.completedEffort).toBe(0);
+    expect(helia.eligibleEffort).toBeCloseTo(40, 6);
+  });
+
+  it('case 3: a task suggested to A merely started by B stays in A denominator', () => {
+    const progress = byId([
+      task('started-by-b', 50, { suggestedAssigneeId: 'ali', actualExecutorId: 'helia', status: 'in_progress' }),
+    ]);
+    const ali = progress.get('ali')!;
+    expect(ali.eligibleEffort).toBeCloseTo(50, 6);
+    expect(ali.completedEffort).toBe(0);
+    expect(ali.percent).toBe(0);
+  });
+
+  it('case 4: submitted/under-review (and blocked) tasks never count in the numerator', () => {
+    const progress = byId([
+      task('review', 30, { suggestedAssigneeId: 'ali', actualExecutorId: 'ali', status: 'under_review' }),
+      task('blocked', 20, { suggestedAssigneeId: 'ali', actualExecutorId: 'ali', status: 'blocked' }),
+    ]);
+    const ali = progress.get('ali')!;
+    expect(ali.completedEffort).toBe(0);
+    expect(ali.eligibleEffort).toBeCloseTo(50, 6);
+    expect(ali.percent).toBe(0);
+  });
+
+  it('case 7: no eligible workload yields percent null, never NaN/Infinity', () => {
+    const progress = byId([task('other', 10, { suggestedAssigneeId: 'ali', status: 'not_started' })]);
+    const tahura = progress.get('tahura')!;
+    expect(tahura.completedEffort).toBe(0);
+    expect(tahura.eligibleEffort).toBe(0);
+    expect(tahura.percent).toBeNull();
+  });
+
+  it('case 8: all four members appear (in input order) even with zero tasks/progress', () => {
+    const progress = individualTeamProgress([], members);
+    expect(progress.map((p) => p.displayName)).toEqual(['Tahura', 'Helia', 'Sajjad', 'Ali']);
+    for (const p of progress) {
+      expect(p.completedEffort).toBe(0);
+      expect(p.percent).toBeNull();
+    }
+    const withWorkload = individualTeamProgress(
+      members.map((m, i) => task(`t${i}`, 10, { suggestedAssigneeId: m.id })),
+      members,
+    );
+    expect(withWorkload.map((p) => p.percent)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('percent is 100 (never above) when every eligible task was completed by its suggested member', () => {
+    const progress = byId([
+      task('a', 60, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('b', 40, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('c', 25, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'ali', status: 'completed' }),
+    ]);
+    const sajjad = progress.get('sajjad')!;
+    expect(sajjad.percent).toBe(100);
+    expect(sajjad.percent!).toBeLessThanOrEqual(100);
+    // The task Ali completed was not suggested to Ali: no numerator credit for Ali.
+    expect(progress.get('ali')!.completedEffort).toBe(0);
+    expect(progress.get('ali')!.percent).toBeNull();
+  });
+
+  it('leaves the overall dashboardStats weighted progress unchanged', () => {
+    const tasks = [
+      task('done', 147.1, { suggestedAssigneeId: 'ali', actualExecutorId: 'ali', status: 'completed' }),
+      task('open', 10, { suggestedAssigneeId: 'ali', status: 'not_started' }),
+    ];
+    expect(dashboardStats(tasks).weightedPercent).toBeCloseTo((147.1 / 735.5) * 100, 6);
+    expect(dashboardStats(tasks).completedEffort).toBeCloseTo(147.1, 6);
   });
 });
 

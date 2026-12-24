@@ -227,7 +227,8 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy();
     expect(fake.authCalls[0]).toMatchObject({ method: 'signInWithPassword', email: 'ali@cop.com' });
     expect(screen.getByText(/Signed in as/)).toBeTruthy();
-    expect(screen.getByText('Ali')).toBeTruthy();
+    // 'Ali' appears in the sidebar session note and in Individual Team Progress.
+    expect(screen.getAllByText('Ali').length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
