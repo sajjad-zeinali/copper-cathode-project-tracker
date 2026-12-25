@@ -140,6 +140,59 @@ export function myTasks(tasks: Task[], userId: string | null): Task[] {
   return tasks.filter((t) => t.actualExecutorId === userId || t.contributors.includes(userId));
 }
 
+export interface MyTasksQueue {
+  /** Suggested to the member, unstarted, all direct hard dependencies Completed. */
+  readyNext: Task[];
+  /** Suggested to the member, unstarted, with incomplete direct hard dependencies. */
+  blockedNext: Task[];
+  /** Actual Executor is the member and status is not Completed (includes Under Review and revision-required In Progress). */
+  active: Task[];
+  /** Actual Executor is the member and status is Completed. */
+  completed: Task[];
+}
+
+const BY_WBS_ORDER = (a: Task, b: Task): number => a.sortOrder - b.sortOrder;
+
+/**
+ * Personal work queue for My Tasks, in a single pass over tasks plus sorting
+ * of the four disjoint buckets. Uses the canonical WBS `sortOrder` within each
+ * bucket and the existing hard-dependency semantics (conditional dependencies
+ * never block; missing dependencies count as incomplete).
+ *
+ * Suggested Assignee is advisory and only qualifies unstarted tasks for Next
+ * Tasks; Actual Executor is execution ownership and qualifies Active/Completed.
+ * Contributors and reviewers never create owned tasks here.
+ */
+export function myTasksQueue(
+  tasks: Task[],
+  userId: string | null,
+  byId?: Map<string, Task>,
+): MyTasksQueue {
+  const queue: MyTasksQueue = { readyNext: [], blockedNext: [], active: [], completed: [] };
+  if (!userId) return queue;
+  const index = byId ?? tasksById(tasks);
+  for (const task of tasks) {
+    if (task.actualExecutorId === userId) {
+      if (task.status === 'completed') queue.completed.push(task);
+      else queue.active.push(task);
+      continue;
+    }
+    // Another member started (or an unknown id owns) execution: not this member's Next Task.
+    if (task.actualExecutorId !== null) continue;
+    if (task.suggestedAssigneeId !== userId) continue;
+    // Defensive guard: review/completed always have an executor in the approved model.
+    if (task.status === 'completed' || task.status === 'under_review') continue;
+    const deps = dependencyStatus(task, [], index);
+    if (deps.approvalBlocked) queue.blockedNext.push(task);
+    else queue.readyNext.push(task);
+  }
+  queue.readyNext.sort(BY_WBS_ORDER);
+  queue.blockedNext.sort(BY_WBS_ORDER);
+  queue.active.sort(BY_WBS_ORDER);
+  queue.completed.sort(BY_WBS_ORDER);
+  return queue;
+}
+
 export function isColTask(task: Task): boolean {
   return task.tags.includes('[COL]');
 }

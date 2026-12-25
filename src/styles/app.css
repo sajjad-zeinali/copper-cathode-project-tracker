@@ -157,6 +157,46 @@ code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9
   border-radius: 999px; font-size: 0.78em; vertical-align: middle;
 }
 
+/* ---------- My Tasks personal work queue ---------- */
+.my-tasks-grid {
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 16px; align-items: start;
+}
+.my-tasks-primary, .my-tasks-secondary { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.my-tasks-section { min-width: 0; }
+.my-tasks-section .results-header h2 { margin-bottom: 10px; }
+.my-tasks-section .empty-state {
+  padding: 12px 14px; text-align: left; margin-bottom: 0;
+}
+.my-tasks-section .empty-state h3 { font-size: 0.96em; margin-bottom: 3px; }
+.my-tasks-section .empty-state p { margin: 0; max-width: none; font-size: 0.9em; }
+
+.queue-group + .queue-group { margin-top: 14px; }
+.queue-group-heading {
+  margin: 0 0 6px; font-size: 0.9em; font-weight: 650;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.02em;
+}
+.queue-list { margin-bottom: 0; padding-left: 0; list-style: none; counter-reset: none; }
+.queue-ready .task-row { border-left: 3px solid var(--bar-completed); }
+.queue-blocked .task-row { border-left: 3px solid var(--bar-blocked); }
+.queue-footer { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+.queue-chip {
+  display: inline-block; padding: 0 7px; border-radius: 4px;
+  font-size: 0.78em; font-weight: 650; white-space: nowrap;
+}
+.queue-chip-ready { background: var(--status-completed-bg); color: var(--status-completed-text); }
+.queue-chip-blocked { background: var(--status-blocked-bg); color: var(--status-blocked-text); }
+.queue-order { font-size: 0.85em; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.queue-blockers { overflow-wrap: anywhere; }
+.queue-collapse {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 9px 12px; font: inherit; font-size: 1.12em; font-weight: 600;
+  text-align: left; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer;
+}
+.queue-collapse:hover { background: var(--surface-subtle); }
+.queue-collapse-body { margin-top: 8px; }
+
 /* ---------- Status / chips / effort ---------- */
 .status-badge {
   display: inline-block; padding: 1px 9px; border-radius: 999px;
@@ -400,6 +440,7 @@ code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9
   .page-main { padding: 16px; }
   .login-main, .login-main.has-preview { grid-template-columns: 1fr; padding: 20px 16px; }
   .two-column { grid-template-columns: 1fr; }
+  .my-tasks-grid { grid-template-columns: minmax(0, 1fr); }
   /* Even, full-width filter controls on tablet instead of uneven wrapped fields. */
   .filter-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
   .filter-search { grid-column: 1 / -1; flex: none; }
