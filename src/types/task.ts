@@ -46,6 +46,8 @@ export interface Member {
   displayName: string;
   /** Sajjad only (Phase 05C §2/§8). */
   isOwner: boolean;
+  /** Coordinator / Timekeeper role (migration 0006; default false until assigned). */
+  isCoordinator?: boolean;
   /** Supabase profiles only. */
   themePreference?: string;
 }

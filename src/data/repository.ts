@@ -110,6 +110,7 @@ interface ProfileRow {
   username: string;
   display_name: string;
   is_owner: boolean;
+  is_coordinator?: boolean;
   theme_preference: string;
 }
 
@@ -119,11 +120,12 @@ export function mapMemberRow(row: ProfileRow): Member {
     username: row.username,
     displayName: row.display_name,
     isOwner: row.is_owner,
+    isCoordinator: row.is_coordinator === true,
     themePreference: row.theme_preference,
   };
 }
 
-function rpcErrorMessage(error: unknown): string {
+export function rpcErrorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'message' in error) {
     const msg = String((error as { message: unknown }).message).trim();
     if (msg) return msg;
@@ -142,7 +144,7 @@ export class SupabaseTaskRepository implements TaskRepository {
 
   async listMembers(): Promise<Member[]> {
     const rows = await this.must<ProfileRow[]>(
-      this.client.from('profiles').select('id, username, display_name, is_owner, theme_preference').order('display_name'),
+      this.client.from('profiles').select('id, username, display_name, is_owner, is_coordinator, theme_preference').order('display_name'),
     );
     return rows.map(mapMemberRow);
   }

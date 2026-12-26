@@ -3,13 +3,14 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useSession } from '../context/SessionContext';
 import { useTheme } from '../context/ThemeContext';
 import type { Member } from '../types/task';
-import { CheckCircleIcon, GridIcon, ListIcon, MoonIcon, SunIcon, UserIcon } from './icons';
+import { CheckCircleIcon, DocumentIcon, GridIcon, ListIcon, MoonIcon, SunIcon, UserIcon } from './icons';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: GridIcon, end: true },
   { to: '/tasks', label: 'All Tasks', icon: ListIcon, end: false },
   { to: '/my-tasks', label: 'My Tasks', icon: UserIcon, end: false },
   { to: '/reviews', label: 'Reviews', icon: CheckCircleIcon, end: false },
+  { to: '/decisions', label: 'Decisions', icon: DocumentIcon, end: false },
 ] as const;
 
 export function ThemeToggle() {

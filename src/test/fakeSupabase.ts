@@ -12,6 +12,10 @@ export interface FakeSupabaseOptions {
   initialAuthUserId?: string;
   validPassword?: string;
   rpcErrors?: Record<string, string>;
+  /** Optional per-table SELECT error messages (for load-failure tests). */
+  tableErrors?: Record<string, string>;
+  /** Optional RPC result handler; when absent, RPCs return { data: null }. */
+  rpcHandlers?: Record<string, (args: any) => any>;
 }
 
 export function makeFakeSupabase(options: FakeSupabaseOptions) {
@@ -37,6 +41,8 @@ export function makeFakeSupabase(options: FakeSupabaseOptions) {
     single() { this.singleMode = true; return this; }
 
     private execute(): any {
+      const tableError = options.tableErrors?.[this.table];
+      if (tableError) return { data: null, error: { message: tableError } };
       let rows = [...(tables[this.table] ?? [])];
       for (const [column, value] of this.filters) {
         rows = rows.filter((r) => r[column] === value);
@@ -66,7 +72,10 @@ export function makeFakeSupabase(options: FakeSupabaseOptions) {
     rpc: async (name: string, args: any) => {
       calls.push({ rpc: name, args });
       const message = options.rpcErrors?.[name];
-      return message ? { data: null, error: { message } } : { data: null, error: null };
+      if (message) return { data: null, error: { message } };
+      const result = options.rpcHandlers?.[name] ? options.rpcHandlers[name](args) : null;
+      if (result && typeof result === 'object' && 'data' in result && 'error' in result) return result;
+      return { data: result, error: null };
     },
     auth: {
       getSession: async () => ({

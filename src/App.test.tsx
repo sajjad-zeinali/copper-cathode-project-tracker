@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { getDecisionRepository } from './data/decisionRepository';
 import { makeFakeSupabase } from './test/fakeSupabase';
 
 // Mutable mock holder: null client = Phase 07A unconfigured (fixture) mode;
@@ -170,6 +171,17 @@ describe('preview shell navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Reviews' })).toBeTruthy();
     expect(screen.getAllByText('Nothing waiting for review').length).toBeGreaterThan(0);
   });
+
+  it('shows an honest empty decisions register in local preview with no edit controls', async () => {
+    renderApp();
+    await enterPreview();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Decisions' }));
+    expect(await screen.findByRole('heading', { name: 'Project Decisions' })).toBeTruthy();
+    expect(screen.getByText('No decisions recorded yet')).toBeTruthy();
+    expect(screen.getByText('Only the Coordinator / Timekeeper can record decisions.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add decision' })).toBeNull();
+  });
 });
 
 describe('configured backend mode (Phase 07C, mocked client)', () => {
@@ -252,6 +264,14 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
     mocks.client = configuredFake().client;
     renderApp('#/tasks');
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
+  });
+
+  it('does not query the decisions register anonymously on the login page', async () => {
+    const fake = configuredFake();
+    mocks.client = fake.client;
+    renderApp('#/login');
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
+    expect(fake.calls.some((c) => c.table === 'project_decisions' || c.rpc === 'create_project_decision')).toBe(false);
   });
 
   it('fails closed when the signed-in account has no profile row', async () => {
@@ -381,5 +401,118 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
     expect(screen.getByText(/Signed in as/)).toBeTruthy();
     expect(screen.getAllByText('Ali').length).toBeGreaterThan(0);
     expect(screen.queryByText(/Previewing as/)).toBeNull();
+  });
+});
+
+describe('Project Decisions Register (configured backend, Sajjad = Coordinator)', () => {
+  const ALI = '11111111-1111-1111-1111-111111111111';
+  const HELIA = '22222222-2222-2222-2222-222222222222';
+  const SAJJAD = '33333333-3333-3333-3333-333333333333';
+  const TAHURA = '44444444-4444-4444-4444-444444444444';
+
+  function decisionsFake(actor: string, coordinatorId: string | null, seedDecisions: any[] = []) {
+    const fake = makeFakeSupabase({
+      authUserId: actor,
+      initialAuthUserId: actor,
+      validPassword: 'correct-password',
+      tables: {
+        profiles: [
+          { id: ALI, username: 'ali', display_name: 'Ali', is_owner: false, is_coordinator: coordinatorId === ALI, theme_preference: 'system' },
+          { id: HELIA, username: 'helia', display_name: 'Helia', is_owner: false, is_coordinator: coordinatorId === HELIA, theme_preference: 'system' },
+          { id: SAJJAD, username: 'sajjad', display_name: 'Sajjad', is_owner: true, is_coordinator: coordinatorId === SAJJAD, theme_preference: 'system' },
+          { id: TAHURA, username: 'tahura', display_name: 'Tahura', is_owner: false, is_coordinator: coordinatorId === TAHURA, theme_preference: 'system' },
+        ],
+        wbs_nodes: [],
+        tasks: [],
+        task_dependencies: [],
+        task_contributors: [],
+        task_activity: [],
+        task_reviews: [],
+        project_decisions: seedDecisions.map((r) => ({ ...r })),
+      },
+      rpcHandlers: {
+        create_project_decision: (args: any) => {
+          if (coordinatorId !== actor) {
+            return { data: null, error: { message: 'only the Coordinator / Timekeeper may record project decisions' } };
+          }
+          const now = '2026-12-26T10:00:00Z';
+          const row = {
+            decision_id: args.p_decision_id,
+            title: args.p_title,
+            description: args.p_description,
+            decision_date: args.p_decision_date,
+            created_at: now,
+            updated_at: now,
+            created_by: actor,
+          };
+          fake.tables.project_decisions.push(row);
+          return { data: row, error: null };
+        },
+      },
+    });
+    return fake;
+  }
+
+  it('lets Sajjad (Coordinator) record a decision from the page', async () => {
+    mocks.client = decisionsFake(SAJJAD, SAJJAD).client;
+    renderApp('#/decisions');
+    expect(await screen.findByRole('heading', { name: 'Project Decisions' })).toBeTruthy();
+    expect(await screen.findByText('No decisions recorded yet')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add decision' }));
+    fireEvent.change(screen.getByLabelText('Decision ID'), { target: { value: 'DEC-001' } });
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Telegram decides' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Agreed unanimously in Telegram.' } });
+    fireEvent.change(screen.getByLabelText('Decision date'), { target: { value: '2026-12-26' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add decision' }));
+
+    expect(await screen.findByText('Decision DEC-001 recorded.')).toBeTruthy();
+    expect(await screen.findByText('Telegram decides')).toBeTruthy();
+  });
+
+  it('does not grant write controls to the owner without the Coordinator flag and rejects a direct backend call', async () => {
+    mocks.client = decisionsFake(SAJJAD, null).client;
+    renderApp('#/decisions');
+    expect(await screen.findByRole('heading', { name: 'Project Decisions' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add decision' })).toBeNull();
+    expect(await screen.findByText('Only the Coordinator / Timekeeper can record decisions.')).toBeTruthy();
+
+    // UI bypass: calling the repository directly still hits the RPC that
+    // rejects non-coordinators (here Sajjad is owner but not coordinator).
+    await expect(getDecisionRepository().createDecision({
+      decisionId: 'DEC-999',
+      title: 'Unauthorized',
+      description: 'Direct RPC call bypassing the UI.',
+      decisionDate: '2026-12-26',
+    })).rejects.toThrow('only the Coordinator / Timekeeper may record project decisions');
+  });
+
+  it('shows the register to all four members but enables add/edit only for Sajjad', async () => {
+    const seed = [{
+      decision_id: 'DEC-001',
+      title: 'Telegram decides',
+      description: 'Agreed unanimously in Telegram.',
+      decision_date: '2026-12-26',
+      created_at: '2026-12-26T10:00:00Z',
+      updated_at: '2026-12-26T10:00:00Z',
+      created_by: SAJJAD,
+    }];
+
+    for (const [actor, name, canWrite] of [
+      [ALI, 'Ali', false],
+      [HELIA, 'Helia', false],
+      [SAJJAD, 'Sajjad', true],
+      [TAHURA, 'Tahura', false],
+    ] as const) {
+      mocks.client = decisionsFake(actor, SAJJAD, seed).client;
+      renderApp('#/decisions');
+      expect(await screen.findByRole('heading', { name: 'Project Decisions' })).toBeTruthy();
+      expect(await screen.findByText('Telegram decides')).toBeTruthy();
+      expect(screen.getByText(/Signed in as/).textContent).toContain(name);
+      expect(Boolean(screen.queryByRole('button', { name: 'Add decision' }))).toBe(canWrite);
+      fireEvent.click(screen.getByRole('button', { name: /DEC-001/ }));
+      expect(Boolean(screen.queryByRole('button', { name: 'Edit decision' }))).toBe(canWrite);
+      cleanup();
+    }
   });
 });

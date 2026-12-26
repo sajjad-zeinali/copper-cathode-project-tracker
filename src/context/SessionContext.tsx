@@ -48,16 +48,24 @@ async function loadProfile(userId: string): Promise<Member | null> {
   if (!client) return null;
   const { data, error } = await client
     .from('profiles')
-    .select('id, username, display_name, is_owner, theme_preference')
+    .select('id, username, display_name, is_owner, is_coordinator, theme_preference')
     .eq('id', userId)
     .single();
   if (error || !data) return null;
-  const row = data as { id: string; username: string; display_name: string; is_owner: boolean; theme_preference: string };
+  const row = data as {
+    id: string;
+    username: string;
+    display_name: string;
+    is_owner: boolean;
+    is_coordinator?: boolean;
+    theme_preference: string;
+  };
   return {
     id: row.id,
     username: row.username,
     displayName: row.display_name,
     isOwner: row.is_owner,
+    isCoordinator: row.is_coordinator === true,
     themePreference: row.theme_preference,
   };
 }

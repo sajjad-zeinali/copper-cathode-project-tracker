@@ -4,12 +4,14 @@ import { AppShell } from './components/AppShell';
 import { ErrorState, LoadingState } from './components/ui';
 import { SessionProvider, useSession } from './context/SessionContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { getDecisionRepository } from './data/decisionRepository';
 import { getTaskRepository } from './data/repository';
 import { useProjectData, type ProjectData } from './lib/useTasks';
 import { AllTasksPage } from './pages/AllTasksPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyTasksPage } from './pages/MyTasksPage';
+import { ProjectDecisionsPage } from './pages/ProjectDecisionsPage';
 import { ReviewsPage } from './pages/ReviewsPage';
 import { TaskDetailsPage } from './pages/TaskDetailsPage';
 
@@ -44,6 +46,8 @@ function RoutedApp() {
   const { data, status, error, retry, refresh } = useProjectData(dataEnabled);
   const members = data?.members ?? [];
   const repository = getTaskRepository() ?? undefined;
+  const decisionRepository = getDecisionRepository();
+  const canRecordDecisions = session.isAuthenticated && session.profile?.isCoordinator === true;
 
   const shell = (page: (data: ProjectData) => ReactNode) => (
     <RequireSession>
@@ -76,6 +80,17 @@ function RoutedApp() {
       />
       <Route path="/my-tasks" element={shell((d) => <MyTasksPage tasks={d.tasks} members={d.members} />)} />
       <Route path="/reviews" element={shell((d) => <ReviewsPage tasks={d.tasks} members={d.members} />)} />
+      <Route
+        path="/decisions"
+        element={shell((d) => (
+          <ProjectDecisionsPage
+            repository={decisionRepository}
+            canWrite={canRecordDecisions}
+            enabled={dataEnabled}
+            members={d.members}
+          />
+        ))}
+      />
       <Route
         path="*"
         element={
