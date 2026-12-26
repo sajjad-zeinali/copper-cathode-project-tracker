@@ -6,8 +6,9 @@ import {
   dashboardStats,
   formatHours,
   individualTeamProgress,
-  myTasks,
+  myTasksQueue,
   pendingReviewsFor,
+  tasksById,
 } from '../lib/taskUtils';
 import { PROVISIONAL_EFFORT_NOTE, TASK_STATUS_LABELS, type Member, type Task } from '../types/task';
 
@@ -23,21 +24,21 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
   const { currentUserId } = useSession();
   const stats = useMemo(() => dashboardStats(tasks), [tasks]);
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
-  const mine = useMemo(() => myTasks(tasks, currentUserId), [tasks, currentUserId]);
-  const myActive = useMemo(
-    () => mine.filter((t) => t.status !== 'completed').slice(0, 5),
-    [mine],
+  const tasksByIdMap = useMemo(() => tasksById(tasks), [tasks]);
+  const queue = useMemo(
+    () => myTasksQueue(tasks, currentUserId, tasksByIdMap),
+    [tasks, currentUserId, tasksByIdMap],
   );
-  const waitingReviews = useMemo(
-    () => tasks.filter((t) => t.status === 'under_review'),
-    [tasks],
-  );
+  const myActive = useMemo(() => queue.active.slice(0, 5), [queue]);
   const currentMember = useMemo(
     () => members.find((m) => m.id === currentUserId) ?? null,
     [members, currentUserId],
   );
-  const pendingMine = useMemo(() => pendingReviewsFor(tasks, currentUserId), [tasks, currentUserId]);
-  const pendingCount = currentMember ? pendingMine.length : waitingReviews.length;
+  const pendingMine = useMemo(
+    () => pendingReviewsFor(tasks, currentUserId, tasksByIdMap),
+    [tasks, currentUserId, tasksByIdMap],
+  );
+  const pendingCount = pendingMine.length;
   const teamProgress = useMemo(
     () => [...individualTeamProgress(tasks, members)].sort(
       (a, b) => teamOrder(a.displayName) - teamOrder(b.displayName),
@@ -156,14 +157,14 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
         <section className="panel" aria-labelledby="my-tasks-heading">
           <h2 id="my-tasks-heading">My Tasks</h2>
           {currentMember ? (
-            mine.length === 0 ? (
-              <p className="muted">No tasks started by you yet.</p>
-            ) : myActive.length > 0 ? (
+            myActive.length > 0 ? (
               <ul className="task-card-list">
                 {myActive.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
               </ul>
-            ) : (
+            ) : queue.completed.length > 0 ? (
               <p className="muted">All your tasks are Completed.</p>
+            ) : (
+              <p className="muted">No tasks started by you yet.</p>
             )
           ) : (
             <p className="muted">Choose a member on the login page to see their tasks.</p>
@@ -173,11 +174,11 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
 
         <section className="panel" aria-labelledby="reviews-heading">
           <h2 id="reviews-heading">Waiting for review</h2>
-          {waitingReviews.length === 0 ? (
-            <p className="muted">No tasks are waiting for review.</p>
+          {pendingMine.length === 0 ? (
+            <p className="muted">No tasks are currently eligible for your review.</p>
           ) : (
             <ul className="task-card-list">
-              {waitingReviews.slice(0, 5).map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
+              {pendingMine.slice(0, 5).map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
             </ul>
           )}
           <p><Link to="/reviews">Open Reviews →</Link></p>
