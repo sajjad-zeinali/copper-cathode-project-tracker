@@ -70,6 +70,7 @@ function RoutedApp() {
           <TaskDetailsPage
             tasks={d.tasks}
             members={d.members}
+            nodes={d.nodes}
             repository={repository}
             currentUserId={session.currentUserId}
             currentIsOwner={session.profile?.isOwner ?? false}

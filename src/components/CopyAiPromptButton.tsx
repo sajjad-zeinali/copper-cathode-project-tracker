@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildAiPrompt } from '../lib/aiPrompt';
 import { copyTextToClipboard } from '../lib/clipboard';
-import type { Member, Task } from '../types/task';
+import type { Member, Task, WbsNode } from '../types/task';
 import { CopyIcon } from './icons';
 
 /**
@@ -14,10 +14,14 @@ export function CopyAiPromptButton({
   task,
   currentUser,
   allTasks,
+  members = [],
+  nodes = [],
 }: {
   task: Task;
   currentUser: Member | null;
   allTasks: Task[];
+  members?: Member[];
+  nodes?: WbsNode[];
 }) {
   const [copied, setCopied] = useState(false);
   const [fallbackPrompt, setFallbackPrompt] = useState<string | null>(null);
@@ -34,7 +38,7 @@ export function CopyAiPromptButton({
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   const onCopy = async () => {
-    const prompt = buildAiPrompt({ task, currentUser, allTasks });
+    const prompt = buildAiPrompt({ task, currentUser, allTasks, members, nodes });
     const ok = await copyTextToClipboard(prompt);
     if (ok) {
       setFallbackPrompt(null);

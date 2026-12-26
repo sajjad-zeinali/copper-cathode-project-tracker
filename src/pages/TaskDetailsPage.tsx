@@ -12,7 +12,7 @@ import {
   TaskIdWithCopy,
 } from '../components/ui';
 import { dependencyStatus, downstreamIds, formatHours } from '../lib/taskUtils';
-import type { ActivityEntry, Member, ReviewEntry, Task } from '../types/task';
+import type { ActivityEntry, Member, ReviewEntry, Task, WbsNode } from '../types/task';
 
 function Section({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   const id = `sec-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
@@ -120,6 +120,7 @@ const PREVIEW_REPO: TaskRepository = {
 export function TaskDetailsPage({
   tasks,
   members,
+  nodes = [],
   repository: repositoryProp,
   currentUserId = null,
   currentIsOwner = false,
@@ -128,6 +129,7 @@ export function TaskDetailsPage({
 }: {
   tasks: Task[];
   members: Member[];
+  nodes?: WbsNode[];
   repository?: TaskRepository;
   currentUserId?: string | null;
   currentIsOwner?: boolean;
@@ -245,7 +247,13 @@ export function TaskDetailsPage({
           <TaskIdWithCopy taskId={task.id} />
           <StatusBadge status={task.status} />
           {task.tags.includes('[COL]') && <span className="tag-chip">[COL]</span>}
-          <CopyAiPromptButton task={task} currentUser={currentUser} allTasks={tasks} />
+          <CopyAiPromptButton
+            task={task}
+            currentUser={currentUser}
+            allTasks={tasks}
+            members={members}
+            nodes={nodes}
+          />
         </div>
         <h1>{task.title}</h1>
         <p className="muted">

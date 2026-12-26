@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TaskRepository } from '../data/repository';
-import type { ActivityEntry, Member, Task } from '../types/task';
+import type { ActivityEntry, Member, Task, WbsNode } from '../types/task';
 import { TaskDetailsPage } from './TaskDetailsPage';
 
 const ALI = 'ali-id';
@@ -53,7 +53,7 @@ function stubRepository(overrides: Partial<TaskRepository> = {}) {
   return { repo, calls };
 }
 
-function renderDetails(task: Task, repo: TaskRepository, opts: { userId?: string | null; isOwner?: boolean; canMutate?: boolean; onDataChange?: () => void; allTasks?: Task[] } = {}) {
+function renderDetails(task: Task, repo: TaskRepository, opts: { userId?: string | null; isOwner?: boolean; canMutate?: boolean; onDataChange?: () => void; allTasks?: Task[]; nodes?: WbsNode[] } = {}) {
   return render(
     <MemoryRouter initialEntries={[`/tasks/${task.id}`]}>
       <Routes>
@@ -63,6 +63,7 @@ function renderDetails(task: Task, repo: TaskRepository, opts: { userId?: string
             <TaskDetailsPage
               tasks={opts.allTasks ?? [task]}
               members={MEMBERS}
+              nodes={opts.nodes ?? []}
               repository={repo}
               currentUserId={opts.userId ?? ALI}
               currentIsOwner={opts.isOwner ?? false}
@@ -202,18 +203,34 @@ describe('TaskDetails lifecycle (stub repository)', () => {
     expect(screen.getByText(/Read-only local preview/)).toBeTruthy();
   });
 
-  it('offers Copy AI Prompt using the current user (not Suggested Assignee) without affecting lifecycle actions', async () => {
+  it('offers Copy AI Prompt using the current user (not Suggested Assignee) without affecting lifecycle actions or network calls', async () => {
     const writeText = vi.fn(async (_text: string) => undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    const { repo } = stubRepository();
-    renderDetails(makeTask({ suggestedAssigneeId: SAJJAD }), repo, { userId: ALI });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const { repo, calls } = stubRepository();
+    const nodes: WbsNode[] = [
+      { id: '1.0', title: 'Project Setup and Coordination', level: 'L1', parentId: null, sortOrder: 0 },
+      { id: '1.1.1.1', title: 'Confirm identities', level: 'L4', parentId: '1.0', sortOrder: 1 },
+    ];
+    renderDetails(
+      makeTask({ suggestedAssigneeId: SAJJAD }),
+      repo,
+      { userId: ALI, nodes },
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Copy AI prompt for this task' }));
     expect(await screen.findByText('AI prompt copied')).toBeTruthy();
     const copied = String(writeText.mock.calls[0][0]);
-    expect(copied).toContain('Team member asking for help: Ali');
-    expect(copied).not.toContain('Team member asking for help: Sajjad');
-    expect(copied).toContain('Task ID: 1.1.1.1');
+    expect(copied).toContain('Requester:** Ali');
+    expect(copied).not.toContain('Requester:** Sajjad');
+    expect(copied).toContain('Task:** 1.1.1.1 — Confirm identities');
+    expect(copied).toContain('Pre-feasibility study (PFS) of cathode-grade copper');
+    expect(copied).toContain('WBS path:** 1.0 Project Setup and Coordination → 1.1.1.1 Confirm identities');
+    expect(copied).toContain('1 h expected');
+    expect(copied).toContain('Report coverage (mapRef):** M');
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(calls).toHaveLength(0);
     expect(screen.getByRole('button', { name: 'Start task' })).toBeTruthy();
+    fetchSpy.mockRestore();
   });
 
   it('does not show the previous task history after navigating away mid-load', async () => {
