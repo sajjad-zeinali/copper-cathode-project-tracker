@@ -6,7 +6,7 @@ No database connection was made; no DELETE/TRUNCATE is emitted anywhere.
 | Gate | Expected | Generated |
 |---|---|---|
 | WBS SHA-256 | `b423a03760bfd9ef69162a6722367399b9d6cfdd730cba35d514278bcbcf6cca` | matched |
-| Assignment map SHA-256 | `37b8d3fe74c8dc3970c6f1762dc9d0e66e6905e3922976a88d72b22b9fd20e9b` | matched |
+| Assignment map SHA-256 | `0f0d3275e5cd1922ffd638124afd2208928952c59aea5a3bbc3590030c4f8a3d` | matched |
 | WBS nodes | 410 (6/53/108/10/233) | 410 |
 | Executable tasks | 233 | 233 |
 | Hard dependencies | 552 | 552 |
@@ -19,10 +19,10 @@ Suggested Assignee workload implied by `0004_set_suggested_assignees.sql`:
 
 | Member | Tasks | Expected hours |
 |---|---|---|
-| Ali | 64 | 183.8 |
-| Helia | 55 | 183.1 |
-| Sajjad | 57 | 183.4 |
-| Tahura | 57 | 185.2 |
+| Ali | 57 | 183.2 |
+| Helia | 59 | 182.2 |
+| Sajjad | 61 | 184.9 |
+| Tahura | 56 | 185.2 |
 
 Execution columns (status, actual executor, contributors, reviewer,
 timestamps, Telegram ref) are not written by 0001–0003 and cannot be

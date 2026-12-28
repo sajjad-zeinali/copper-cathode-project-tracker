@@ -5,7 +5,7 @@
   "wbs": "PHASE-04-UPDATED-WBS.md",
   "wbsSha256": "b423a03760bfd9ef69162a6722367399b9d6cfdd730cba35d514278bcbcf6cca",
   "assignmentMap": "Phase-06-Task-Allocation/02-TASK-ASSIGNMENT-MAP.csv",
-  "assignmentMapSha256": "37b8d3fe74c8dc3970c6f1762dc9d0e66e6905e3922976a88d72b22b9fd20e9b",
+  "assignmentMapSha256": "0f0d3275e5cd1922ffd638124afd2208928952c59aea5a3bbc3590030c4f8a3d",
   "workloadSummary": "Phase-06-Task-Allocation/03-MEMBER-WORKLOAD-SUMMARY.csv"
  },
  "counts": {

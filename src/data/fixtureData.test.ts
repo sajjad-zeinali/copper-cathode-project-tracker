@@ -12,7 +12,7 @@ const members = fixtureMembers as Member[];
 
 /**
  * Fixture integrity: the generated fixture must reconcile exactly with the
- * approved WBS (233 tasks, 410 nodes, 735.5 expected hours) and the Phase-06
+ * approved WBS (233 tasks, 410 nodes, 735.5 expected hours) and the corrected
  * assignment map (per-member counts/hours). These tests fail loudly if the
  * sources or the generator change silently.
  */
@@ -36,16 +36,16 @@ describe('generated fixture integrity', () => {
     expect(sum((t) => t.effort.expected)).toBeCloseTo(735.5, 6);
   });
 
-  it('carries the Phase-06 Suggested Assignee workload exactly', () => {
+  it('carries the approved corrected Suggested Assignee workload exactly', () => {
     expect(members.map((m) => m.displayName).sort()).toEqual(['Ali', 'Helia', 'Sajjad', 'Tahura']);
     expect(members.find((m) => m.displayName === 'Sajjad')?.isOwner).toBe(true);
     expect(members.filter((m) => m.isOwner)).toHaveLength(1);
 
     const expected: Record<string, { count: number; hours: number }> = {
-      ali: { count: 64, hours: 183.8 },
-      helia: { count: 55, hours: 183.1 },
-      sajjad: { count: 57, hours: 183.4 },
-      tahura: { count: 57, hours: 185.2 },
+      ali: { count: 57, hours: 183.2 },
+      helia: { count: 59, hours: 182.2 },
+      sajjad: { count: 61, hours: 184.9 },
+      tahura: { count: 56, hours: 185.2 },
     };
     for (const [memberId, want] of Object.entries(expected)) {
       const mine = tasks.filter((t) => t.suggestedAssigneeId === memberId);
