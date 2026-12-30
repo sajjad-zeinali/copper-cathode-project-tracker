@@ -385,7 +385,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(screen.queryByRole('link', { name: 'WBS task other-member' })).toBeNull();
   });
 
-  it('Next Tasks requires completed hard dependencies, satisfied DEC gates and Not Started status only', () => {
+  it('Next Tasks requires completed hard dependencies and Not Started status only, regardless of DEC references', () => {
     const doneDep = makeTask({ id: 'done-dep', sortOrder: 1, status: 'completed' });
     const openDep = makeTask({ id: 'open-dep', sortOrder: 2, status: 'in_progress' });
     renderDashboardAs([
@@ -395,8 +395,8 @@ describe('Dashboard My Tasks and Waiting for review', () => {
       makeTask({ id: 'blocked-hard-dep', sortOrder: 4, status: 'not_started', suggestedAssigneeId: SAJJAD, hardDependencyIds: ['open-dep'] }),
       makeTask({ id: 'ready-hard-dep', sortOrder: 5, status: 'not_started', suggestedAssigneeId: SAJJAD, hardDependencyIds: ['done-dep'] }),
       makeTask({ id: 'missing-hard-dep', sortOrder: 6, status: 'not_started', suggestedAssigneeId: SAJJAD, hardDependencyIds: ['nonexistent'] }),
-      makeTask({ id: 'dec-closed', sortOrder: 7, status: 'not_started', suggestedAssigneeId: SAJJAD, decRefs: ['DEC-01'], gateText: 'decision gate DEC-01' }),
-      makeTask({ id: 'dec-open', sortOrder: 8, status: 'not_started', suggestedAssigneeId: SAJJAD, decRefs: ['DEC-02'], gateText: 'decision gate DEC-02' }),
+      makeTask({ id: 'dec-single', sortOrder: 7, status: 'not_started', suggestedAssigneeId: SAJJAD, decRefs: ['DEC-01'], gateText: 'decision gate DEC-01' }),
+      makeTask({ id: 'dec-multiple', sortOrder: 8, status: 'not_started', suggestedAssigneeId: SAJJAD, decRefs: ['DEC-02', 'DEC-09'], gateText: 'decision gate DEC-02, DEC-09' }),
       makeTask({ id: 'conditional-only', sortOrder: 9, status: 'not_started', suggestedAssigneeId: SAJJAD, conditionalDependencyIds: ['open-dep'] }),
       makeTask({ id: 'started-by-me', sortOrder: 10, status: 'in_progress', suggestedAssigneeId: SAJJAD, actualExecutorId: SAJJAD }),
       makeTask({ id: 'started-by-other', sortOrder: 11, status: 'in_progress', suggestedAssigneeId: SAJJAD, actualExecutorId: HELIA }),
@@ -405,34 +405,36 @@ describe('Dashboard My Tasks and Waiting for review', () => {
       makeTask({ id: 'status-done', sortOrder: 14, status: 'completed', suggestedAssigneeId: SAJJAD, actualExecutorId: SAJJAD }),
     ], SAJJAD);
 
-    expect(nextTaskIds()).toEqual(['ready-no-deps', 'ready-hard-dep', 'conditional-only']);
+    expect(nextTaskIds()).toEqual(['ready-no-deps', 'ready-hard-dep', 'dec-single']);
     expect(inProgressIds()).toEqual(['started-by-me']);
   });
 
-  it('fails closed on DEC gates even when decision IDs are recorded, while ungated tasks stay eligible', () => {
-    // The Project Decisions Register has no structured gate-satisfaction
-    // outcome, so recorded decision IDs (or their free text) never unlock a
-    // DEC-referenced Next Task. DEC-gated work stays visible in All Tasks.
+  it('DEC references do not block otherwise executable Next Tasks, but hard dependencies still do', () => {
     const doneDep = makeTask({ id: 'done-dep', sortOrder: 1, status: 'completed', actualExecutorId: HELIA });
+    const openDep = makeTask({ id: 'open-dep', sortOrder: 2, status: 'in_progress', actualExecutorId: HELIA });
     renderDashboardAs([
       doneDep,
+      openDep,
       makeTask({
-        id: 'gated-single', sortOrder: 2, status: 'not_started', suggestedAssigneeId: SAJJAD,
+        id: 'dec-single', sortOrder: 3, status: 'not_started', suggestedAssigneeId: SAJJAD,
         decRefs: ['DEC-08'], gateText: 'decision gate DEC-08',
       }),
       makeTask({
-        id: 'gated-multi', sortOrder: 3, status: 'not_started', suggestedAssigneeId: SAJJAD,
+        id: 'dec-multiple', sortOrder: 4, status: 'not_started', suggestedAssigneeId: SAJJAD,
         decRefs: ['DEC-01', 'DEC-08'], gateText: 'decision gate DEC-01, DEC-08',
         hardDependencyIds: ['done-dep'],
       }),
       makeTask({
-        id: 'gated-missing-record', sortOrder: 4, status: 'not_started', suggestedAssigneeId: SAJJAD,
+        id: 'dec-unrecorded', sortOrder: 5, status: 'not_started', suggestedAssigneeId: SAJJAD,
         decRefs: ['DEC-99'], gateText: 'decision gate DEC-99',
       }),
-      makeTask({ id: 'ungated', sortOrder: 5, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+      makeTask({
+        id: 'dec-incomplete-dep', sortOrder: 6, status: 'not_started', suggestedAssigneeId: SAJJAD,
+        decRefs: ['DEC-02'], gateText: 'decision gate DEC-02', hardDependencyIds: ['open-dep'],
+      }),
     ], SAJJAD);
 
-    expect(nextTaskIds()).toEqual(['ungated']);
+    expect(nextTaskIds()).toEqual(['dec-single', 'dec-multiple', 'dec-unrecorded']);
     expect(inProgressIds()).toEqual([]);
     expect(waitingIds()).toEqual([]);
   });

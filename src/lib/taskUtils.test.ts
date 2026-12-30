@@ -4,7 +4,6 @@ import {
   approvableReviewsFor,
   dashboardPersonalQueues,
   dashboardStats,
-  decGatesPermitExecution,
   dependencyStatus,
   downstreamIds,
   filterTasks,
@@ -584,18 +583,20 @@ describe('prebuilt task index parity', () => {
   });
 });
 
-describe('decGatesPermitExecution, approvableReviewsFor and dashboardPersonalQueues', () => {
-  it('fails closed for any DEC reference, irrespective of recorded decisions', () => {
-    // Project decisions have no structured gate-satisfaction outcome, so a
-    // recorded decision ID (or its free text) must never unlock execution.
-    const plain = makeTask({ id: 'plain' });
-    const single = makeTask({ id: 'single', decRefs: ['DEC-08'], gateText: 'decision gate DEC-08' });
-    const multiple = makeTask({ id: 'multiple', decRefs: ['DEC-01', 'DEC-08'], gateText: 'decision gate DEC-01, DEC-08' });
-    const missingRecord = makeTask({ id: 'missing-record', decRefs: ['DEC-99'] });
-    expect(decGatesPermitExecution(plain)).toBe(true);
-    expect(decGatesPermitExecution(single)).toBe(false);
-    expect(decGatesPermitExecution(multiple)).toBe(false);
-    expect(decGatesPermitExecution(missingRecord)).toBe(false);
+describe('approvableReviewsFor and dashboardPersonalQueues', () => {
+  it('treats DEC references as informational, not an execution gate', () => {
+    const done = makeTask({ id: 'done', status: 'completed' });
+    const open = makeTask({ id: 'open', status: 'in_progress' });
+    const tasks = [
+      done, open,
+      makeTask({ id: 'plain', sortOrder: 1, suggestedAssigneeId: 'sajjad' }),
+      makeTask({ id: 'dec-single', sortOrder: 2, suggestedAssigneeId: 'sajjad', decRefs: ['DEC-08'], gateText: 'decision gate DEC-08' }),
+      makeTask({ id: 'dec-multiple', sortOrder: 3, suggestedAssigneeId: 'sajjad', decRefs: ['DEC-01', 'DEC-08'], gateText: 'decision gate DEC-01, DEC-08', hardDependencyIds: ['done'] }),
+      makeTask({ id: 'dec-incomplete-dep', sortOrder: 4, suggestedAssigneeId: 'sajjad', decRefs: ['DEC-02'], gateText: 'decision gate DEC-02', hardDependencyIds: ['open'] }),
+    ];
+    // Normal execution rules apply regardless of decRefs; hard dependencies still block.
+    expect(dashboardPersonalQueues(tasks, 'sajjad').nextTasks.map((t) => t.id))
+      .toEqual(['plain', 'dec-single', 'dec-multiple']);
   });
 
   it('approvableReviewsFor preserves A4 independence and adds the approval-time hard-dependency guard', () => {
@@ -655,10 +656,10 @@ describe('decGatesPermitExecution, approvableReviewsFor and dashboardPersonalQue
       }),
       makeTask({ id: 'incomplete-dep', sortOrder: 4, suggestedAssigneeId: 'sajjad', hardDependencyIds: ['open'] }),
       makeTask({ id: 'missing-dep', sortOrder: 5, suggestedAssigneeId: 'sajjad', hardDependencyIds: ['nonexistent'] }),
-      makeTask({ id: 'dec-gated', sortOrder: 6, suggestedAssigneeId: 'sajjad', decRefs: ['DEC-01'] }),
+      makeTask({ id: 'dec-eligible', sortOrder: 6, suggestedAssigneeId: 'sajjad', decRefs: ['DEC-01'] }),
       makeTask({ id: 'conditional', sortOrder: 7, suggestedAssigneeId: 'sajjad', conditionalDependencyIds: ['open'] }),
     ];
     expect(dashboardPersonalQueues(tasks, 'sajjad').nextTasks.map((t) => t.id))
-      .toEqual(['ready-contributor', 'conditional']);
+      .toEqual(['ready-contributor', 'dec-eligible', 'conditional']);
   });
 });
