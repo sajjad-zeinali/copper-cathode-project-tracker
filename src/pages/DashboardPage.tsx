@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import { TaskCard } from '../components/TaskRow';
 import { useSession } from '../context/SessionContext';
 import {
+  dashboardPersonalQueues,
   dashboardStats,
   formatHours,
   individualTeamProgress,
-  myTasksQueue,
-  pendingReviewsFor,
   tasksById,
 } from '../lib/taskUtils';
 import { PROVISIONAL_EFFORT_NOTE, TASK_STATUS_LABELS, type Member, type Task } from '../types/task';
@@ -20,25 +19,29 @@ function teamOrder(displayName: string): number {
   return index === -1 ? TEAM_DISPLAY_ORDER.length : index;
 }
 
-export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Member[] }) {
+export function DashboardPage({
+  tasks,
+  members,
+  recordedDecisionIds,
+}: {
+  tasks: Task[];
+  members: Member[];
+  /** Decision IDs recorded in the Project Decisions Register; DEC gates remain closed without them. */
+  recordedDecisionIds?: ReadonlySet<string>;
+}) {
   const { currentUserId } = useSession();
   const stats = useMemo(() => dashboardStats(tasks), [tasks]);
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const tasksByIdMap = useMemo(() => tasksById(tasks), [tasks]);
-  const queue = useMemo(
-    () => myTasksQueue(tasks, currentUserId, tasksByIdMap),
-    [tasks, currentUserId, tasksByIdMap],
+  const personal = useMemo(
+    () => dashboardPersonalQueues(tasks, currentUserId, recordedDecisionIds, tasksByIdMap),
+    [tasks, currentUserId, recordedDecisionIds, tasksByIdMap],
   );
-  const myActive = useMemo(() => queue.active.slice(0, 5), [queue]);
   const currentMember = useMemo(
     () => members.find((m) => m.id === currentUserId) ?? null,
     [members, currentUserId],
   );
-  const pendingMine = useMemo(
-    () => pendingReviewsFor(tasks, currentUserId, tasksByIdMap),
-    [tasks, currentUserId, tasksByIdMap],
-  );
-  const pendingCount = pendingMine.length;
+  const pendingCount = personal.waitingForReview.length;
   const teamProgress = useMemo(
     () => [...individualTeamProgress(tasks, members)].sort(
       (a, b) => teamOrder(a.displayName) - teamOrder(b.displayName),
@@ -156,29 +159,43 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
       <div className="two-column">
         <section className="panel" aria-labelledby="my-tasks-heading">
           <h2 id="my-tasks-heading">My Tasks</h2>
-          {currentMember ? (
-            myActive.length > 0 ? (
-              <ul className="task-card-list">
-                {myActive.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
-              </ul>
-            ) : queue.completed.length > 0 ? (
-              <p className="muted">All your tasks are Completed.</p>
-            ) : (
-              <p className="muted">No tasks started by you yet.</p>
-            )
-          ) : (
+          {!currentMember && (
             <p className="muted">Choose a member on the login page to see their tasks.</p>
           )}
+          <div className="queue-group" role="group" aria-label="In Progress">
+            <h3 className="queue-group-heading">
+              In Progress <span className="count-pill" aria-hidden="true">{personal.inProgress.length}</span>
+            </h3>
+            {personal.inProgress.length > 0 ? (
+              <ul className="task-card-list">
+                {personal.inProgress.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
+              </ul>
+            ) : (
+              <p className="muted small">No tasks currently in progress.</p>
+            )}
+          </div>
+          <div className="queue-group" role="group" aria-label="Next Tasks">
+            <h3 className="queue-group-heading">
+              Next Tasks <span className="count-pill" aria-hidden="true">{personal.nextTasks.length}</span>
+            </h3>
+            {personal.nextTasks.length > 0 ? (
+              <ul className="task-card-list">
+                {personal.nextTasks.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
+              </ul>
+            ) : (
+              <p className="muted small">No ready tasks available to start.</p>
+            )}
+          </div>
           <p><Link to="/my-tasks">Open My Tasks →</Link></p>
         </section>
 
         <section className="panel" aria-labelledby="reviews-heading">
           <h2 id="reviews-heading">Waiting for review</h2>
-          {pendingMine.length === 0 ? (
+          {personal.waitingForReview.length === 0 ? (
             <p className="muted">No tasks are currently eligible for your review.</p>
           ) : (
             <ul className="task-card-list">
-              {pendingMine.slice(0, 5).map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
+              {personal.waitingForReview.slice(0, 5).map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
             </ul>
           )}
           <p><Link to="/reviews">Open Reviews →</Link></p>

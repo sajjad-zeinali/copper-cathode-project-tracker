@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   NO_ACTUAL_EXECUTOR,
+  approvableReviewsFor,
+  dashboardPersonalQueues,
   dashboardStats,
+  decGatesPermitExecution,
   dependencyStatus,
   downstreamIds,
   filterTasks,
@@ -578,5 +581,60 @@ describe('prebuilt task index parity', () => {
     expect(progress.get('helia')!.eligibleEffort).toBe(1);
     expect(progress.get('helia')!.completedEffort).toBe(0);
     expect(progress.get('helia')!.percent).toBe(0);
+  });
+});
+
+describe('decGatesPermitExecution, approvableReviewsFor and dashboardPersonalQueues', () => {
+  it('requires every referenced DEC gate to have a recorded decision', () => {
+    const plain = makeTask({ id: 'plain' });
+    const gated = makeTask({ id: 'gated', decRefs: ['DEC-01', 'DEC-08'] });
+    expect(decGatesPermitExecution(plain)).toBe(true);
+    expect(decGatesPermitExecution(gated)).toBe(false);
+    expect(decGatesPermitExecution(gated, new Set(['DEC-01']))).toBe(false);
+    expect(decGatesPermitExecution(gated, new Set(['DEC-01', 'DEC-08', 'DEC-11']))).toBe(true);
+  });
+
+  it('approvableReviewsFor adds the approval-time hard-dependency guard to pendingReviewsFor', () => {
+    const openDep = makeTask({ id: 'open-dep', status: 'in_progress', actualExecutorId: 'helia' });
+    const doneDep = makeTask({ id: 'done-dep', status: 'completed', actualExecutorId: 'helia' });
+    const tasks = [
+      openDep, doneDep,
+      makeTask({ id: 'blocked-approval', status: 'under_review', actualExecutorId: 'helia', hardDependencyIds: ['open-dep'] }),
+      makeTask({ id: 'self', status: 'under_review', actualExecutorId: 'sajjad' }),
+      makeTask({ id: 'ready', status: 'under_review', actualExecutorId: 'ali', hardDependencyIds: ['done-dep'] }),
+    ];
+    expect(pendingReviewsFor(tasks, 'sajjad').map((t) => t.id)).toEqual(['blocked-approval', 'ready']);
+    expect(approvableReviewsFor(tasks, 'sajjad').map((t) => t.id)).toEqual(['ready']);
+    expect(approvableReviewsFor(tasks, 'sajjad', tasksById(tasks)).map((t) => t.id)).toEqual(['ready']);
+    expect(approvableReviewsFor(tasks, null)).toEqual([]);
+  });
+
+  it('separates In Progress, capped Next Tasks and approvable Reviews with index parity', () => {
+    const done = makeTask({ id: 'done', sortOrder: 1, status: 'completed' });
+    const tasks = [
+      done,
+      makeTask({ id: 'ip-1', sortOrder: 2, status: 'in_progress', actualExecutorId: 'sajjad' }),
+      makeTask({ id: 'ur-1', sortOrder: 3, status: 'under_review', actualExecutorId: 'sajjad' }),
+      makeTask({ id: 'blocked', sortOrder: 4, status: 'blocked', actualExecutorId: 'sajjad' }),
+      makeTask({ id: 'next-1', sortOrder: 5, suggestedAssigneeId: 'sajjad', hardDependencyIds: ['done'] }),
+      makeTask({ id: 'next-2', sortOrder: 6, suggestedAssigneeId: 'sajjad' }),
+      makeTask({ id: 'next-3', sortOrder: 7, suggestedAssigneeId: 'sajjad' }),
+      makeTask({ id: 'next-4', sortOrder: 8, suggestedAssigneeId: 'sajjad' }),
+      makeTask({ id: 'other', sortOrder: 9, suggestedAssigneeId: 'ali' }),
+      makeTask({ id: 'review', sortOrder: 10, status: 'under_review', actualExecutorId: 'ali' }),
+    ];
+    const expected = {
+      inProgress: ['ip-1'],
+      nextTasks: ['next-1', 'next-2', 'next-3'],
+      waitingForReview: ['review'],
+    };
+    const actual = dashboardPersonalQueues(tasks, 'sajjad', new Set(), tasksById(tasks));
+    expect({
+      inProgress: actual.inProgress.map((t) => t.id),
+      nextTasks: actual.nextTasks.map((t) => t.id),
+      waitingForReview: actual.waitingForReview.map((t) => t.id),
+    }).toEqual(expected);
+    expect(dashboardPersonalQueues(tasks, 'sajjad')).toEqual(dashboardPersonalQueues(tasks, 'sajjad', new Set(), tasksById(tasks)));
+    expect(dashboardPersonalQueues(tasks, null)).toEqual({ inProgress: [], nextTasks: [], waitingForReview: [] });
   });
 });

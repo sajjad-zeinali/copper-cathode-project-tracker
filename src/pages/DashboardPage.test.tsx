@@ -82,12 +82,21 @@ function renderDashboard(tasks: Task[], members: Member[] = MEMBERS) {
   );
 }
 
-function renderDashboardAs(tasks: Task[], memberId: string, members: Member[] = MEMBERS) {
+function renderDashboardAs(
+  tasks: Task[],
+  memberId: string,
+  members: Member[] = MEMBERS,
+  recordedDecisionIds?: ReadonlySet<string>,
+) {
   return render(
     <SessionProvider>
       <PreviewMember memberId={memberId}>
         <MemoryRouter>
-          <DashboardPage tasks={tasks} members={members} />
+          <DashboardPage
+            tasks={tasks}
+            members={members}
+            recordedDecisionIds={recordedDecisionIds}
+          />
         </MemoryRouter>
       </PreviewMember>
     </SessionProvider>,
@@ -103,7 +112,14 @@ function sectionTaskIds(name: string): string[] {
     .map((li) => li.querySelector('.task-id-plain')?.textContent ?? '');
 }
 
+function groupTaskIds(groupName: 'In Progress' | 'Next Tasks'): string[] {
+  return within(screen.getByRole('group', { name: groupName })).queryAllByRole('listitem')
+    .map((li) => li.querySelector('.task-id-plain')?.textContent ?? '');
+}
+
 const myTaskIds = () => sectionTaskIds('My Tasks');
+const inProgressIds = () => groupTaskIds('In Progress');
+const nextTaskIds = () => groupTaskIds('Next Tasks');
 const waitingIds = () => sectionTaskIds('Waiting for review');
 
 function pendingReviewCount(): number {
@@ -188,11 +204,16 @@ describe('Dashboard individual team progress', () => {
 });
 
 describe('Dashboard My Tasks and Waiting for review', () => {
-  it('matches Sajjad live-data scenario: owned tasks only, no eligible reviews, unchanged sections', () => {
+  it('matches Sajjad live-data scenario: no personal queue, no eligible reviews, unchanged sections', () => {
     renderDashboardAs(LIVE_SCENARIO, SAJJAD);
 
-    expect(myTaskIds()).toEqual(['1.1.2.1', '1.5.1.1']);
+    // Under Review tasks are never shown in My Tasks, nor is another member's work.
+    expect(myTaskIds()).toEqual([]);
+    expect(inProgressIds()).toEqual([]);
+    expect(nextTaskIds()).toEqual([]);
     expect(screen.queryByText('Obtain Peters & Timmerhaus textbook access')).toBeNull();
+    expect(screen.queryByText('Agree decision and approval procedure')).toBeNull();
+    expect(screen.queryByText('Define project file structure procedure')).toBeNull();
     expect(waitingIds()).toEqual([]);
     expect(pendingReviewCount()).toBe(0);
     expect(screen.getByText('No tasks are currently eligible for your review.')).toBeTruthy();
@@ -202,9 +223,11 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(within(section('Individual Team Progress')).getAllByRole('listitem')).toHaveLength(4);
     expect(screen.getByRole('link', { name: 'Open My Tasks →' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open Reviews →' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open My Tasks →' }).getAttribute('href')).toBe('/my-tasks');
+    expect(screen.getByRole('link', { name: 'Open Reviews →' }).getAttribute('href')).toBe('/reviews');
   });
 
-  it('includes owned In Progress, Blocked and Under Review tasks, but excludes Completed', () => {
+  it('shows only the current user\'s In Progress tasks in the first group and excludes Under Review, Blocked and Completed', () => {
     renderDashboardAs([
       makeTask({ id: 'own-ip', sortOrder: 1, status: 'in_progress', suggestedAssigneeId: ALI, actualExecutorId: SAJJAD }),
       makeTask({ id: 'own-blocked', sortOrder: 2, status: 'blocked', suggestedAssigneeId: ALI, actualExecutorId: SAJJAD, blockedReason: 'Waiting on source data' }),
@@ -212,31 +235,37 @@ describe('Dashboard My Tasks and Waiting for review', () => {
       makeTask({ id: 'own-done', sortOrder: 4, status: 'completed', suggestedAssigneeId: ALI, actualExecutorId: SAJJAD, reviewerId: TAHURA }),
     ], SAJJAD);
 
-    expect(myTaskIds()).toEqual(['own-ip', 'own-blocked', 'own-review']);
+    expect(inProgressIds()).toEqual(['own-ip']);
+    expect(nextTaskIds()).toEqual([]);
+    expect(myTaskIds()).toEqual(['own-ip']);
     expect(waitingIds()).toEqual([]);
     expect(pendingReviewCount()).toBe(0);
   });
 
-  it('excludes contributor-only tasks in In Progress and Not Started states', () => {
+  it('excludes contributor-only tasks in In Progress, Blocked and Not Started states', () => {
     renderDashboardAs([
       makeTask({ id: 'contrib-ip', sortOrder: 1, status: 'in_progress', suggestedAssigneeId: ALI, actualExecutorId: ALI, contributors: [SAJJAD] }),
       makeTask({ id: 'contrib-new', sortOrder: 2, status: 'not_started', suggestedAssigneeId: SAJJAD, actualExecutorId: null, contributors: [SAJJAD] }),
       makeTask({ id: 'owned', sortOrder: 3, status: 'in_progress', suggestedAssigneeId: ALI, actualExecutorId: SAJJAD }),
     ], SAJJAD);
 
+    expect(inProgressIds()).toEqual(['owned']);
+    expect(nextTaskIds()).toEqual([]);
     expect(myTaskIds()).toEqual(['owned']);
     expect(waitingIds()).toEqual([]);
   });
 
-  it('excludes suggested-assignee-only and reviewer-only tasks from My Tasks', () => {
+  it('places a genuinely ready suggested-assignee-only task in Next Tasks and keeps reviewer-only tasks in Waiting for review', () => {
     renderDashboardAs([
       makeTask({ id: 'suggested-only', sortOrder: 1, status: 'not_started', suggestedAssigneeId: SAJJAD }),
       // reviewerId is the approver field, not an assignment; A4 eligibility still applies.
       makeTask({ id: 'reviewer-only', sortOrder: 2, status: 'under_review', suggestedAssigneeId: ALI, actualExecutorId: ALI, reviewerId: SAJJAD }),
     ], SAJJAD);
 
-    expect(myTaskIds()).toEqual([]);
-    expect(screen.getByText('No tasks started by you yet.')).toBeTruthy();
+    expect(inProgressIds()).toEqual([]);
+    expect(nextTaskIds()).toEqual(['suggested-only']);
+    expect(myTaskIds()).toEqual(['suggested-only']);
+    expect(screen.getByText('No tasks currently in progress.')).toBeTruthy();
     expect(waitingIds()).toEqual(['reviewer-only']);
     expect(pendingReviewCount()).toBe(1);
   });
@@ -250,6 +279,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
 
     expect(waitingIds()).toEqual(['eligible-1', 'eligible-2']);
     expect(pendingReviewCount()).toBe(2);
+    expect(inProgressIds()).toEqual(['owned']);
     expect(myTaskIds()).toEqual(['owned']);
   });
 
@@ -266,7 +296,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
       makeTask({ id: 'eligible-review', sortOrder: 5, status: 'under_review', suggestedAssigneeId: ALI, actualExecutorId: ALI }),
     ], SAJJAD);
 
-    expect(myTaskIds()).toEqual(['executor-review']);
+    expect(myTaskIds()).toEqual([]);
     expect(waitingIds()).toEqual(['eligible-review']);
     expect(pendingReviewCount()).toBe(1);
     const shown = [...myTaskIds(), ...waitingIds()];
@@ -288,7 +318,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(myTaskIds()).toEqual([]);
   });
 
-  it('caps My Tasks at five owned active tasks in canonical WBS order', () => {
+  it('caps In Progress at five owned tasks in canonical WBS order', () => {
     renderDashboardAs(
       Array.from({ length: 7 }, (_, i) => makeTask({
         id: `owned-${i}`, sortOrder: 20 - i, status: 'in_progress',
@@ -297,17 +327,127 @@ describe('Dashboard My Tasks and Waiting for review', () => {
       SAJJAD,
     );
 
+    expect(inProgressIds()).toEqual(['owned-6', 'owned-5', 'owned-4', 'owned-3', 'owned-2']);
     expect(myTaskIds()).toEqual(['owned-6', 'owned-5', 'owned-4', 'owned-3', 'owned-2']);
+    expect(nextTaskIds()).toEqual([]);
     expect(waitingIds()).toEqual([]);
     expect(pendingReviewCount()).toBe(0);
   });
 
-  it('reports zero pending reviews when no member is selected', () => {
+  it('reports zero pending reviews and clear group empty states when no member is selected', () => {
     renderDashboard(LIVE_SCENARIO);
 
     expect(pendingReviewCount()).toBe(0);
     expect(waitingIds()).toEqual([]);
+    expect(inProgressIds()).toEqual([]);
+    expect(nextTaskIds()).toEqual([]);
     expect(screen.getByText('No tasks are currently eligible for your review.')).toBeTruthy();
     expect(screen.getByText('Choose a member on the login page to see their tasks.')).toBeTruthy();
+    expect(screen.getAllByText('No tasks currently in progress.')).toHaveLength(1);
+    expect(screen.getAllByText('No ready tasks available to start.')).toHaveLength(1);
+  });
+
+  it('shows clear empty states for both groups when the member has no actionable work', () => {
+    renderDashboardAs([], SAJJAD);
+
+    expect(inProgressIds()).toEqual([]);
+    expect(nextTaskIds()).toEqual([]);
+    expect(screen.getByText('No tasks currently in progress.')).toBeTruthy();
+    expect(screen.getByText('No ready tasks available to start.')).toBeTruthy();
+    expect(screen.getByText('No tasks are currently eligible for your review.')).toBeTruthy();
+  });
+
+  it('shows at most 3 Next Tasks in canonical priority and execution order', () => {
+    renderDashboardAs([
+      makeTask({ id: 'ready-5', sortOrder: 30, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+      makeTask({ id: 'ready-2', sortOrder: 12, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+      makeTask({ id: 'ready-4', sortOrder: 24, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+      makeTask({ id: 'ready-1', sortOrder: 4, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+      makeTask({ id: 'ready-3', sortOrder: 18, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+      makeTask({ id: 'other-member', sortOrder: 1, status: 'not_started', suggestedAssigneeId: HELIA }),
+    ], SAJJAD);
+
+    expect(nextTaskIds()).toEqual(['ready-1', 'ready-2', 'ready-3']);
+    expect(inProgressIds()).toEqual([]);
+    expect(screen.queryByRole('link', { name: 'WBS task other-member' })).toBeNull();
+  });
+
+  it('Next Tasks requires completed hard dependencies, satisfied DEC gates and Not Started status only', () => {
+    const doneDep = makeTask({ id: 'done-dep', sortOrder: 1, status: 'completed' });
+    const openDep = makeTask({ id: 'open-dep', sortOrder: 2, status: 'in_progress' });
+    renderDashboardAs([
+      doneDep,
+      openDep,
+      makeTask({ id: 'ready-no-deps', sortOrder: 3, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+      makeTask({ id: 'blocked-hard-dep', sortOrder: 4, status: 'not_started', suggestedAssigneeId: SAJJAD, hardDependencyIds: ['open-dep'] }),
+      makeTask({ id: 'ready-hard-dep', sortOrder: 5, status: 'not_started', suggestedAssigneeId: SAJJAD, hardDependencyIds: ['done-dep'] }),
+      makeTask({ id: 'missing-hard-dep', sortOrder: 6, status: 'not_started', suggestedAssigneeId: SAJJAD, hardDependencyIds: ['nonexistent'] }),
+      makeTask({ id: 'dec-closed', sortOrder: 7, status: 'not_started', suggestedAssigneeId: SAJJAD, decRefs: ['DEC-01'], gateText: 'decision gate DEC-01' }),
+      makeTask({ id: 'dec-open', sortOrder: 8, status: 'not_started', suggestedAssigneeId: SAJJAD, decRefs: ['DEC-02'], gateText: 'decision gate DEC-02' }),
+      makeTask({ id: 'conditional-only', sortOrder: 9, status: 'not_started', suggestedAssigneeId: SAJJAD, conditionalDependencyIds: ['open-dep'] }),
+      makeTask({ id: 'started-by-me', sortOrder: 10, status: 'in_progress', suggestedAssigneeId: SAJJAD, actualExecutorId: SAJJAD }),
+      makeTask({ id: 'started-by-other', sortOrder: 11, status: 'in_progress', suggestedAssigneeId: SAJJAD, actualExecutorId: HELIA }),
+      makeTask({ id: 'status-blocked', sortOrder: 12, status: 'blocked', suggestedAssigneeId: SAJJAD, blockedReason: 'Waiting' }),
+      makeTask({ id: 'status-review', sortOrder: 13, status: 'under_review', suggestedAssigneeId: SAJJAD, actualExecutorId: SAJJAD }),
+      makeTask({ id: 'status-done', sortOrder: 14, status: 'completed', suggestedAssigneeId: SAJJAD, actualExecutorId: SAJJAD }),
+    ], SAJJAD);
+
+    expect(nextTaskIds()).toEqual(['ready-no-deps', 'ready-hard-dep', 'conditional-only']);
+    expect(inProgressIds()).toEqual(['started-by-me']);
+  });
+
+  it('unlocks DEC-gated Next Tasks once their decision is recorded, without changing assignments or statuses', () => {
+    const tasks = [
+      makeTask({ id: 'gated', sortOrder: 1, status: 'not_started', suggestedAssigneeId: SAJJAD, decRefs: ['DEC-08'] }),
+      makeTask({ id: 'plain', sortOrder: 2, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+    ];
+
+    const { unmount } = renderDashboardAs(tasks, SAJJAD);
+    expect(nextTaskIds()).toEqual(['plain']);
+    unmount();
+
+    renderDashboardAs(tasks, SAJJAD, MEMBERS, new Set(['DEC-08']));
+    expect(nextTaskIds()).toEqual(['gated', 'plain']);
+    expect(inProgressIds()).toEqual([]);
+    expect(tasks.map((t) => [t.status, t.actualExecutorId, t.suggestedAssigneeId])).toEqual([
+      ['not_started', null, SAJJAD],
+      ['not_started', null, SAJJAD],
+    ]);
+  });
+
+  it('Waiting for review excludes tasks with unmet approval-time hard dependencies', () => {
+    const openDep = makeTask({ id: 'open-dep', sortOrder: 1, status: 'in_progress', actualExecutorId: HELIA });
+    const doneDep = makeTask({ id: 'done-dep', sortOrder: 2, status: 'completed', actualExecutorId: HELIA });
+    renderDashboardAs([
+      openDep,
+      doneDep,
+      makeTask({ id: 'unmet-dep-review', sortOrder: 3, status: 'under_review', suggestedAssigneeId: ALI, actualExecutorId: ALI, hardDependencyIds: ['open-dep'] }),
+      makeTask({ id: 'conditional-dep-review', sortOrder: 4, status: 'under_review', suggestedAssigneeId: ALI, actualExecutorId: ALI, conditionalDependencyIds: ['open-dep'] }),
+      makeTask({ id: 'approved-deps-review', sortOrder: 5, status: 'under_review', suggestedAssigneeId: ALI, actualExecutorId: ALI, hardDependencyIds: ['done-dep'] }),
+    ], SAJJAD);
+
+    expect(waitingIds()).toEqual(['conditional-dep-review', 'approved-deps-review']);
+    expect(pendingReviewCount()).toBe(2);
+    expect(myTaskIds()).toEqual([]);
+  });
+
+  it('Waiting for review stays independent from My Tasks and does not apply the [COL] upstream rule to non-[COL] tasks', () => {
+    const dep = makeTask({
+      id: 'dep', sortOrder: 1, status: 'completed',
+      suggestedAssigneeId: SAJJAD, actualExecutorId: SAJJAD, reviewerId: TAHURA,
+    });
+    renderDashboardAs([
+      dep,
+      makeTask({ id: 'non-col-review', sortOrder: 2, status: 'under_review', suggestedAssigneeId: HELIA, actualExecutorId: HELIA, hardDependencyIds: ['dep'] }),
+      makeTask({ id: 'col-review', sortOrder: 3, status: 'under_review', tags: ['[COL]'], suggestedAssigneeId: HELIA, actualExecutorId: HELIA, hardDependencyIds: ['dep'] }),
+      makeTask({ id: 'owned-ip', sortOrder: 4, status: 'in_progress', suggestedAssigneeId: ALI, actualExecutorId: SAJJAD }),
+    ], SAJJAD);
+
+    expect(waitingIds()).toEqual(['non-col-review']);
+    expect(pendingReviewCount()).toBe(1);
+    expect(inProgressIds()).toEqual(['owned-ip']);
+    expect(nextTaskIds()).toEqual([]);
+    expect(waitingIds()).not.toContain('owned-ip');
+    expect(myTaskIds()).not.toContain('non-col-review');
   });
 });

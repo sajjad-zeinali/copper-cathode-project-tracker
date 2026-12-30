@@ -272,6 +272,24 @@ export function pendingReviewsFor(
   );
 }
 
+/**
+ * Tasks the current user can actually approve right now: canonical A4 reviewer
+ * eligibility plus the existing approval-time hard-dependency requirement
+ * (`review_task` rejects approval while any direct hard dependency is not
+ * Completed). Composes `pendingReviewsFor` and `dependencyStatus` without
+ * altering either rule or the Reviews page's broader submitted queue.
+ */
+export function approvableReviewsFor(
+  tasks: Task[],
+  userId: string | null,
+  byId?: Map<string, Task>,
+): Task[] {
+  const index = byId ?? tasksById(tasks);
+  return pendingReviewsFor(tasks, userId, index).filter(
+    (t) => !dependencyStatus(t, tasks, index).approvalBlocked,
+  );
+}
+
 export interface DependencyStatus {
   hardTotal: number;
   hardCompleted: number;
@@ -304,6 +322,64 @@ export function dependencyStatus(
     approvalBlocked: incompleteHardIds.length > 0,
     incompleteHardIds,
     conditionalIds: task.conditionalDependencyIds,
+  };
+}
+
+/**
+ * A DEC reference is a recorded decision gate, never an outcome to infer.
+ * Execution is permitted only once every referenced DEC has a recorded
+ * decision; an empty gate list is unrestricted. Conditional dependencies are
+ * non-blocking under the approved workflow rules.
+ */
+export function decGatesPermitExecution(
+  task: Task,
+  recordedDecisionIds: ReadonlySet<string> = new Set(),
+): boolean {
+  return task.decRefs.every((ref) => recordedDecisionIds.has(ref));
+}
+
+export interface DashboardPersonalQueues {
+  /** Actual Executor is the member and status is exactly In Progress (canonical WBS order). */
+  inProgress: Task[];
+  /** Best 3 genuinely executable Next Tasks for the member (canonical WBS order). */
+  nextTasks: Task[];
+  /** Under Review tasks the member can actually approve (A4 + approval-time deps). */
+  waitingForReview: Task[];
+}
+
+/**
+ * Dashboard personal work queues. Composes the canonical `myTasksQueue`,
+ * `dependencyStatus`, `decGatesPermitExecution` and `approvableReviewsFor`
+ * selectors — no parallel readiness or reviewer-eligibility logic.
+ *
+ * In Progress never includes Under Review, Blocked, Not Started or Completed
+ * work. Next Tasks draws only from `myTasksQueue.readyNext` (Suggested
+ * Assignee is the member, Actual Executor is null, every hard dependency is
+ * Completed), additionally requiring status Not Started, no contributor
+ * authorship (reviewer independence), satisfied DEC gates and a 3-task cap.
+ */
+export function dashboardPersonalQueues(
+  tasks: Task[],
+  userId: string | null,
+  recordedDecisionIds: ReadonlySet<string> = new Set(),
+  byId?: Map<string, Task>,
+): DashboardPersonalQueues {
+  if (!userId) return { inProgress: [], nextTasks: [], waitingForReview: [] };
+  const index = byId ?? tasksById(tasks);
+  const queue = myTasksQueue(tasks, userId, index);
+  return {
+    inProgress: queue.active.filter((t) => t.status === 'in_progress').slice(0, 5),
+    nextTasks: queue.readyNext
+      .filter(
+        (t) =>
+          t.status === 'not_started' &&
+          t.actualExecutorId === null &&
+          !t.contributors.includes(userId) &&
+          !dependencyStatus(t, tasks, index).approvalBlocked &&
+          decGatesPermitExecution(t, recordedDecisionIds),
+      )
+      .slice(0, 3),
+    waitingForReview: approvableReviewsFor(tasks, userId, index),
   };
 }
 

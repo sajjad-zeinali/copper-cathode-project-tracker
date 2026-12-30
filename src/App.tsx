@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { ScrollToTop } from './components/ScrollToTop';
@@ -7,6 +7,7 @@ import { SessionProvider, useSession } from './context/SessionContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { getDecisionRepository } from './data/decisionRepository';
 import { getTaskRepository } from './data/repository';
+import { useDecisions } from './lib/useDecisions';
 import { useProjectData, type ProjectData } from './lib/useTasks';
 import { AllTasksPage } from './pages/AllTasksPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -41,6 +42,22 @@ function LoginRoute({ members, membersReady }: { members: ProjectData['members']
   return <LoginPage members={members} membersReady={membersReady} />;
 }
 
+/** Dashboard only: recorded decisions determine which DEC gates permit execution. */
+function DashboardRoute({ data, enabled }: { data: ProjectData; enabled: boolean }) {
+  const decisions = useDecisions(enabled);
+  const recordedDecisionIds = useMemo(
+    () => new Set((decisions.decisions ?? []).map((d) => d.decisionId)),
+    [decisions.decisions],
+  );
+  return (
+    <DashboardPage
+      tasks={data.tasks}
+      members={data.members}
+      recordedDecisionIds={recordedDecisionIds}
+    />
+  );
+}
+
 function RoutedApp() {
   const session = useSession();
   const dataEnabled = !session.backendConfigured || session.isAuthenticated || session.isPreview;
@@ -63,7 +80,7 @@ function RoutedApp() {
   return (
     <Routes>
       <Route path="/login" element={<LoginRoute members={members} membersReady={status === 'ready'} />} />
-      <Route path="/" element={shell((d) => <DashboardPage tasks={d.tasks} members={d.members} />)} />
+      <Route path="/" element={shell((d) => <DashboardRoute data={d} enabled={dataEnabled} />)} />
       <Route path="/tasks" element={shell((d) => <AllTasksPage tasks={d.tasks} nodes={d.nodes} members={d.members} />)} />
       <Route
         path="/tasks/:taskId"
