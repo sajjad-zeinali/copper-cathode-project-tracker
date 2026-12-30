@@ -641,8 +641,16 @@ describe('approvableReviewsFor and dashboardPersonalQueues', () => {
       nextTasks: actual.nextTasks.map((t) => t.id),
       waitingForReview: actual.waitingForReview.map((t) => t.id),
     }).toEqual(expected);
+    expect({
+      inProgressTotal: actual.inProgressTotal,
+      nextTasksTotal: actual.nextTasksTotal,
+      waitingForReviewTotal: actual.waitingForReviewTotal,
+    }).toEqual({ inProgressTotal: 1, nextTasksTotal: 4, waitingForReviewTotal: 1 });
     expect(dashboardPersonalQueues(tasks, 'sajjad')).toEqual(dashboardPersonalQueues(tasks, 'sajjad', tasksById(tasks)));
-    expect(dashboardPersonalQueues(tasks, null)).toEqual({ inProgress: [], nextTasks: [], waitingForReview: [] });
+    expect(dashboardPersonalQueues(tasks, null)).toEqual({
+      inProgress: [], nextTasks: [], waitingForReview: [],
+      inProgressTotal: 0, nextTasksTotal: 0, waitingForReviewTotal: 0,
+    });
   });
 
   it('keeps dependency, DEC and contributor rules distinct in Next Tasks', () => {

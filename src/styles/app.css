@@ -274,6 +274,7 @@ code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9
 }
 .review-chip-eligible { background: var(--status-completed-bg); color: var(--status-completed-text); }
 .review-chip-ineligible { background: var(--status-not-started-bg); color: var(--status-not-started-text); }
+.review-chip-approval-blocked { background: var(--status-under-review-bg); color: var(--status-under-review-text); }
 
 .task-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px;

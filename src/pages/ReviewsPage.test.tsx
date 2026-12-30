@@ -73,9 +73,28 @@ describe('ReviewsPage eligibility display', () => {
 
   it('distinguishes eligible and ineligible pending reviews without changing workflow', () => {
     renderReviews(tasks, true);
-    expect(screen.getAllByText('Eligible to review')).toHaveLength(1);
+    expect(screen.getAllByText('Eligible to approve')).toHaveLength(1);
     expect(screen.getAllByText('Not eligible')).toHaveLength(1);
     expect(screen.getByText(/You are the Actual Executor of this task/)).toBeTruthy();
-    expect(screen.getByText(/2 submitted · 1 eligible for you to review/)).toBeTruthy();
+    expect(screen.getByText(/2 submitted · 1 eligible for you to review · 1 eligible to approve/)).toBeTruthy();
+  });
+
+  it('labels an A4-eligible task with incomplete hard dependencies as review-eligible but not approvable', () => {
+    const openDep = makeTask({ id: 'open-dep', status: 'in_progress', actualExecutorId: 'ali', title: 'Open dependency' });
+    const blockedApproval = makeTask({
+      id: 'blocked-approval', title: 'A3-blocked review', actualExecutorId: 'helia',
+      hardDependencyIds: ['open-dep'],
+    });
+    const readyApproval = makeTask({
+      id: 'ready-approval', title: 'Approvable review', actualExecutorId: 'helia',
+    });
+
+    renderReviews([openDep, blockedApproval, readyApproval], true);
+
+    expect(screen.getByText(/2 submitted · 2 eligible for you to review · 1 eligible to approve/)).toBeTruthy();
+    expect(screen.getAllByText('Eligible to approve')).toHaveLength(1);
+    expect(screen.getAllByText('Eligible to review — approval blocked')).toHaveLength(1);
+    expect(screen.getByText('Approval waits until all direct hard dependencies are Completed.')).toBeTruthy();
+    expect(screen.queryByText('Not eligible')).toBeNull();
   });
 });

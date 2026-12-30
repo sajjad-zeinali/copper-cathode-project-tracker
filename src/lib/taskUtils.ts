@@ -332,6 +332,10 @@ export interface DashboardPersonalQueues {
   nextTasks: Task[];
   /** Under Review tasks the member can actually approve (A4 + approval-time deps). */
   waitingForReview: Task[];
+  /** Full qualifying counts before display caps, for "Showing N of M" indicators. */
+  inProgressTotal: number;
+  nextTasksTotal: number;
+  waitingForReviewTotal: number;
 }
 
 /**
@@ -348,26 +352,37 @@ export interface DashboardPersonalQueues {
  * A4 reviewer-independence restriction only, never an execution restriction,
  * so it does not exclude a member from Next Tasks; A4 rules remain intact in
  * `reviewEligibility`, `pendingReviewsFor` and `approvableReviewsFor`.
+ * `waitingForReview` contains only tasks eligible for approval (A4 + A3);
+ * the Dashboard display cap of 5 is applied by the page, not here.
  */
 export function dashboardPersonalQueues(
   tasks: Task[],
   userId: string | null,
   byId?: Map<string, Task>,
 ): DashboardPersonalQueues {
-  if (!userId) return { inProgress: [], nextTasks: [], waitingForReview: [] };
+  if (!userId) {
+    return {
+      inProgress: [], nextTasks: [], waitingForReview: [],
+      inProgressTotal: 0, nextTasksTotal: 0, waitingForReviewTotal: 0,
+    };
+  }
   const index = byId ?? tasksById(tasks);
   const queue = myTasksQueue(tasks, userId, index);
+  const inProgress = queue.active.filter((t) => t.status === 'in_progress');
+  const nextTasks = queue.readyNext.filter(
+    (t) =>
+      t.status === 'not_started' &&
+      t.actualExecutorId === null &&
+      !dependencyStatus(t, tasks, index).approvalBlocked,
+  );
+  const waitingForReview = approvableReviewsFor(tasks, userId, index);
   return {
-    inProgress: queue.active.filter((t) => t.status === 'in_progress').slice(0, 5),
-    nextTasks: queue.readyNext
-      .filter(
-        (t) =>
-          t.status === 'not_started' &&
-          t.actualExecutorId === null &&
-          !dependencyStatus(t, tasks, index).approvalBlocked,
-      )
-      .slice(0, 3),
-    waitingForReview: approvableReviewsFor(tasks, userId, index),
+    inProgress: inProgress.slice(0, 5),
+    nextTasks: nextTasks.slice(0, 3),
+    waitingForReview,
+    inProgressTotal: inProgress.length,
+    nextTasksTotal: nextTasks.length,
+    waitingForReviewTotal: waitingForReview.length,
   };
 }
 

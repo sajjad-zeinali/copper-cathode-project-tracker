@@ -111,10 +111,10 @@ function groupTaskIds(groupName: 'In Progress' | 'Next Tasks'): string[] {
 const myTaskIds = () => sectionTaskIds('My Tasks');
 const inProgressIds = () => groupTaskIds('In Progress');
 const nextTaskIds = () => groupTaskIds('Next Tasks');
-const waitingIds = () => sectionTaskIds('Waiting for review');
+const waitingIds = () => sectionTaskIds('Waiting for your approval');
 
 function pendingReviewCount(): number {
-  const label = screen.getByText('Pending your review');
+  const label = screen.getByText('Pending your approval');
   const value = label.parentElement?.querySelector('.summary-value')?.textContent ?? '';
   return Number(value);
 }
@@ -207,7 +207,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(screen.queryByText('Define project file structure procedure')).toBeNull();
     expect(waitingIds()).toEqual([]);
     expect(pendingReviewCount()).toBe(0);
-    expect(screen.getByText('No tasks are currently eligible for your review.')).toBeTruthy();
+    expect(screen.getByText('No tasks are currently eligible for your approval.')).toBeTruthy();
 
     // Existing dashboard sections and navigation remain intact.
     expect(screen.getByText('Project progress')).toBeTruthy();
@@ -329,6 +329,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(pendingReviewCount()).toBe(7);
     expect(waitingIds()).toEqual(['eligible-0', 'eligible-1', 'eligible-2', 'eligible-3', 'eligible-4']);
     expect(myTaskIds()).toEqual([]);
+    expect(screen.getByText('Showing 5 of 7')).toBeTruthy();
   });
 
   it('caps In Progress at five owned tasks in canonical WBS order', () => {
@@ -345,6 +346,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(nextTaskIds()).toEqual([]);
     expect(waitingIds()).toEqual([]);
     expect(pendingReviewCount()).toBe(0);
+    expect(screen.getByText('Showing 5 of 7')).toBeTruthy();
   });
 
   it('reports zero pending reviews and clear group empty states when no member is selected', () => {
@@ -354,7 +356,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(waitingIds()).toEqual([]);
     expect(inProgressIds()).toEqual([]);
     expect(nextTaskIds()).toEqual([]);
-    expect(screen.getByText('No tasks are currently eligible for your review.')).toBeTruthy();
+    expect(screen.getByText('No tasks are currently eligible for your approval.')).toBeTruthy();
     expect(screen.getByText('Choose a member on the login page to see their tasks.')).toBeTruthy();
     expect(screen.getAllByText('No tasks currently in progress.')).toHaveLength(1);
     expect(screen.getAllByText('No ready tasks available to start.')).toHaveLength(1);
@@ -367,7 +369,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(nextTaskIds()).toEqual([]);
     expect(screen.getByText('No tasks currently in progress.')).toBeTruthy();
     expect(screen.getByText('No ready tasks available to start.')).toBeTruthy();
-    expect(screen.getByText('No tasks are currently eligible for your review.')).toBeTruthy();
+    expect(screen.getByText('No tasks are currently eligible for your approval.')).toBeTruthy();
   });
 
   it('shows at most 3 Next Tasks in canonical priority and execution order', () => {
@@ -383,6 +385,20 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(nextTaskIds()).toEqual(['ready-1', 'ready-2', 'ready-3']);
     expect(inProgressIds()).toEqual([]);
     expect(screen.queryByRole('link', { name: 'WBS task other-member' })).toBeNull();
+    expect(screen.getByText('Showing 3 of 5')).toBeTruthy();
+  });
+
+  it('omits "Showing N of M" indicators when every Dashboard shortlist is complete', () => {
+    renderDashboardAs([
+      makeTask({ id: 'ready-1', sortOrder: 1, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+      makeTask({ id: 'ip-1', sortOrder: 2, status: 'in_progress', suggestedAssigneeId: ALI, actualExecutorId: SAJJAD }),
+      makeTask({ id: 'approvable', sortOrder: 3, status: 'under_review', suggestedAssigneeId: ALI, actualExecutorId: ALI }),
+    ], SAJJAD);
+
+    expect(inProgressIds()).toEqual(['ip-1']);
+    expect(nextTaskIds()).toEqual(['ready-1']);
+    expect(waitingIds()).toEqual(['approvable']);
+    expect(screen.queryByText(/Showing \d+ of \d+/)).toBeNull();
   });
 
   it('Next Tasks requires completed hard dependencies and Not Started status only, regardless of DEC references', () => {
@@ -452,6 +468,8 @@ describe('Dashboard My Tasks and Waiting for review', () => {
 
     expect(waitingIds()).toEqual(['conditional-dep-review', 'approved-deps-review']);
     expect(pendingReviewCount()).toBe(2);
+    expect(screen.getByText('Eligible for you to approve')).toBeTruthy();
+    expect(screen.queryByText('Eligible for you to review')).toBeNull();
     expect(myTaskIds()).toEqual([]);
   });
 

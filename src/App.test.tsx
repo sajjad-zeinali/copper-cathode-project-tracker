@@ -72,6 +72,7 @@ describe('login boundary (Phase 07A: no fake auth)', () => {
   it('shows the login surface and validates username/password locally', async () => {
     renderApp();
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
+    expect(screen.getByText('At least 10 characters (local preview validation only).')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText('Username is required.')).toBeTruthy();
@@ -281,6 +282,24 @@ describe('configured backend mode (Phase 07C, mocked client)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
+  });
+
+  it('describes the coordinator-issued password hint without imposing a client length rule', async () => {
+    const fake = configuredFake();
+    mocks.client = fake.client;
+    renderApp('#/login');
+    await screen.findByRole('heading', { name: 'Log in' });
+
+    expect(screen.getByText('Use the password provided by the project coordinator.')).toBeTruthy();
+    expect(screen.queryByText(/At least 10 characters/)).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ali' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'short' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(await screen.findByText('Invalid username or password.')).toBeTruthy();
+    expect(screen.queryByText('Password must be at least 10 characters.')).toBeNull();
+    expect(fake.authCalls[0]).toMatchObject({ method: 'signInWithPassword', password: 'short' });
   });
 
   it('shows a generic error for a wrong password and stays on login', async () => {

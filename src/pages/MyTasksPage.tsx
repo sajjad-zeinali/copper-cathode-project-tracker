@@ -10,8 +10,8 @@ import type { Member, Task } from '../types/task';
  * Personal work queue:
  *  - Next Tasks: unstarted work suggested to the member, ready tasks first,
  *    dependency-blocked tasks afterward (canonical WBS order within each group).
- *  - In Progress & Under Review: tasks where the member is Actual Executor and
- *    the task is not Completed.
+ *  - In Progress, Blocked & Under Review: tasks where the member is Actual
+ *    Executor and the task is not Completed (including Blocked).
  *  - Completed Tasks: Completed tasks where the member is Actual Executor.
  * Reviewers and Contributors never create owned tasks here.
  */
@@ -160,16 +160,16 @@ export function MyTasksPage({ tasks, members }: { tasks: Task[]; members: Member
           </div>
 
           <div className="my-tasks-secondary">
-            <section className="my-tasks-section" aria-label="In Progress &amp; Under Review">
+            <section className="my-tasks-section" aria-label="In Progress, Blocked &amp; Under Review">
               <div className="results-header">
                 <h2>
-                  In Progress &amp; Under Review
+                  In Progress, Blocked &amp; Under Review
                   <span className="count-pill">{queue.active.length}</span>
                 </h2>
               </div>
               {queue.active.length === 0 ? (
                 <EmptyState
-                  title="No tasks currently in progress or under review"
+                  title="No tasks currently in progress, blocked, or under review"
                   message="Start a task from Next Tasks to become its Actual Executor."
                 />
               ) : (

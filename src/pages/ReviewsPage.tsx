@@ -3,7 +3,14 @@ import { FilterBar, EMPTY_TASK_FILTER } from '../components/FilterBar';
 import { TaskRow } from '../components/TaskRow';
 import { EmptyState } from '../components/ui';
 import { useSession } from '../context/SessionContext';
-import { filterTasks, pendingReviewsFor, reviewEligibility, tasksById } from '../lib/taskUtils';
+import {
+  approvableReviewsFor,
+  dependencyStatus,
+  filterTasks,
+  pendingReviewsFor,
+  reviewEligibility,
+  tasksById,
+} from '../lib/taskUtils';
 import type { Member, Task, TaskFilter } from '../types/task';
 
 /**
@@ -25,17 +32,31 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
     () => pendingReviewsFor(tasks, currentUserId, tasksByIdMap),
     [tasks, currentUserId, tasksByIdMap],
   );
+  // "Eligible to review" is A4 independence only; "Eligible to approve" also
+  // requires all direct hard dependencies to be Completed (A3).
+  const approvableMine = useMemo(
+    () => approvableReviewsFor(tasks, currentUserId, tasksByIdMap),
+    [tasks, currentUserId, tasksByIdMap],
+  );
+  const approvableIds = useMemo(() => new Set(approvableMine.map((t) => t.id)), [approvableMine]);
   const visibleWaiting = useMemo(() => filterTasks(waiting, filter), [waiting, filter]);
 
-  const reviewInfo = (task: Task): { eligible: boolean; note: string | null } => {
+  const reviewInfo = (task: Task): { eligible: boolean; approvable: boolean; note: string | null } => {
     const { eligible, reasons } = reviewEligibility(task, currentUserId, tasks, tasksByIdMap);
-    if (eligible) return { eligible: true, note: null };
-    const note = !currentMember
-      ? isPreview
-        ? 'Select a preview member to check eligibility.'
-        : 'Eligibility could not be checked.'
-      : `You can’t review this task: ${reasons.join(' ')}`;
-    return { eligible: false, note };
+    if (!eligible) {
+      const note = !currentMember
+        ? isPreview
+          ? 'Select a preview member to check eligibility.'
+          : 'Eligibility could not be checked.'
+        : `You can’t review this task: ${reasons.join(' ')}`;
+      return { eligible: false, approvable: false, note };
+    }
+    const blocked = dependencyStatus(task, tasks, tasksByIdMap).approvalBlocked;
+    return {
+      eligible: true,
+      approvable: approvableIds.has(task.id),
+      note: blocked ? 'Approval waits until all direct hard dependencies are Completed.' : null,
+    };
   };
 
   return (
@@ -45,8 +66,10 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
           <h1>Reviews</h1>
           <p className="page-subtitle">
             {waiting.length} submitted
-            {currentMember ? ` · ${pendingMine.length} eligible for you to review` : ''}.
-            Approval also requires hard dependencies to be completed.
+            {currentMember
+              ? ` · ${pendingMine.length} eligible for you to review · ${approvableMine.length} eligible to approve`
+              : ''}.
+            Eligible to review means A4 independence; approval also requires all hard dependencies to be completed (A3).
           </p>
         </div>
       </header>
@@ -70,7 +93,7 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
         ) : (
           <ul className="task-list">
             {visibleWaiting.map((t) => {
-              const { eligible, note } = reviewInfo(t);
+              const { eligible, approvable, note } = reviewInfo(t);
               return (
                 <TaskRow
                   key={t.id}
@@ -82,8 +105,18 @@ export function ReviewsPage({ tasks, members }: { tasks: Task[]; members: Member
                   footer={(
                     <div className="review-footer">
                       {currentMember && (
-                        <span className={`review-chip ${eligible ? 'review-chip-eligible' : 'review-chip-ineligible'}`}>
-                          {eligible ? 'Eligible to review' : 'Not eligible'}
+                        <span className={`review-chip ${
+                          !eligible
+                            ? 'review-chip-ineligible'
+                            : approvable
+                              ? 'review-chip-eligible'
+                              : 'review-chip-approval-blocked'
+                        }`}>
+                          {!eligible
+                            ? 'Not eligible'
+                            : approvable
+                              ? 'Eligible to approve'
+                              : 'Eligible to review — approval blocked'}
                         </span>
                       )}
                       {note && <p className="muted small">{note}</p>}

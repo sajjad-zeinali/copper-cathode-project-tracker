@@ -19,6 +19,11 @@ function teamOrder(displayName: string): number {
   return index === -1 ? TEAM_DISPLAY_ORDER.length : index;
 }
 
+/** Explicit truncation indicator whenever a Dashboard shortlist is capped. */
+function showingOf(shown: number, total: number) {
+  return total > shown ? <p className="muted small">Showing {shown} of {total}</p> : null;
+}
+
 export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Member[] }) {
   const { currentUserId } = useSession();
   const stats = useMemo(() => dashboardStats(tasks), [tasks]);
@@ -72,12 +77,12 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
             </p>
           </div>
           <div>
-            <p className="summary-label">Pending your review</p>
+            <p className="summary-label">Pending your approval</p>
             <p className="summary-value">
               <Link to="/reviews">{pendingCount}</Link>
             </p>
             <p className="summary-detail">
-              {currentMember ? 'Eligible for you to review' : 'Waiting for review'}
+              {currentMember ? 'Eligible for you to approve' : 'Waiting for approval'}
             </p>
           </div>
         </div>
@@ -158,9 +163,12 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
               In Progress <span className="count-pill" aria-hidden="true">{personal.inProgress.length}</span>
             </h3>
             {personal.inProgress.length > 0 ? (
-              <ul className="task-card-list">
-                {personal.inProgress.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
-              </ul>
+              <>
+                <ul className="task-card-list">
+                  {personal.inProgress.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
+                </ul>
+                {showingOf(personal.inProgress.length, personal.inProgressTotal)}
+              </>
             ) : (
               <p className="muted small">No tasks currently in progress.</p>
             )}
@@ -170,9 +178,12 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
               Next Tasks <span className="count-pill" aria-hidden="true">{personal.nextTasks.length}</span>
             </h3>
             {personal.nextTasks.length > 0 ? (
-              <ul className="task-card-list">
-                {personal.nextTasks.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
-              </ul>
+              <>
+                <ul className="task-card-list">
+                  {personal.nextTasks.map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
+                </ul>
+                {showingOf(personal.nextTasks.length, personal.nextTasksTotal)}
+              </>
             ) : (
               <p className="muted small">No ready tasks available to start.</p>
             )}
@@ -181,13 +192,16 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
         </section>
 
         <section className="panel" aria-labelledby="reviews-heading">
-          <h2 id="reviews-heading">Waiting for review</h2>
+          <h2 id="reviews-heading">Waiting for your approval</h2>
           {personal.waitingForReview.length === 0 ? (
-            <p className="muted">No tasks are currently eligible for your review.</p>
+            <p className="muted">No tasks are currently eligible for your approval.</p>
           ) : (
-            <ul className="task-card-list">
-              {personal.waitingForReview.slice(0, 5).map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
-            </ul>
+            <>
+              <ul className="task-card-list">
+                {personal.waitingForReview.slice(0, 5).map((t) => <TaskCard key={t.id} task={t} members={membersById} />)}
+              </ul>
+              {showingOf(Math.min(5, personal.waitingForReview.length), personal.waitingForReviewTotal)}
+            </>
           )}
           <p><Link to="/reviews">Open Reviews →</Link></p>
         </section>

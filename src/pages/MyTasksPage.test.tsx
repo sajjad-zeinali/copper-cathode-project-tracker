@@ -134,7 +134,7 @@ describe('MyTasksPage personal work queue', () => {
 
   it('shows own In Progress and Under Review tasks, never Completed for submitted work', () => {
     renderQueue(TASKS);
-    const active = section('In Progress & Under Review');
+    const active = section('In Progress, Blocked & Under Review');
     const rows = within(active).getAllByRole('listitem');
     expect(rows.map((r) => r.querySelector('.task-row-title')?.textContent)).toEqual([
       'My active task', 'My submitted task',
@@ -182,7 +182,7 @@ describe('MyTasksPage personal work queue', () => {
   it('shows distinct compact empty states for every section without misleading global empty states', () => {
     renderQueue([]);
     expect(within(section('Next Tasks')).getByText('No suggested tasks available')).toBeTruthy();
-    expect(within(section('In Progress & Under Review')).getByText('No tasks currently in progress or under review')).toBeTruthy();
+    expect(within(section('In Progress, Blocked & Under Review')).getByText('No tasks currently in progress, blocked, or under review')).toBeTruthy();
     expect(screen.queryByText('You have no tasks yet')).toBeNull();
 
     const toggle = screen.getByRole('button', { name: /Completed Tasks/ });
@@ -197,7 +197,7 @@ describe('MyTasksPage personal work queue', () => {
     })];
     renderQueue(onlyActive);
     expect(within(section('Next Tasks')).getByText('No suggested tasks available')).toBeTruthy();
-    expect(within(section('In Progress & Under Review')).getByText('Task 2.1.1.1')).toBeTruthy();
+    expect(within(section('In Progress, Blocked & Under Review')).getByText('Task 2.1.1.1')).toBeTruthy();
     expect(screen.queryByText('You have no tasks yet')).toBeNull();
   });
 
@@ -219,13 +219,27 @@ describe('MyTasksPage personal work queue', () => {
     const started = { ...initial, actualExecutorId: ME, status: 'in_progress' as const };
     rerender(wrap([started]));
     expect(within(section('Next Tasks')).queryByText('Refreshable task')).toBeNull();
-    expect(within(section('In Progress & Under Review')).getByText('Refreshable task')).toBeTruthy();
+    expect(within(section('In Progress, Blocked & Under Review')).getByText('Refreshable task')).toBeTruthy();
 
     const done = { ...started, status: 'completed' as const };
     rerender(wrap([done]));
-    expect(within(section('In Progress & Under Review')).queryByText('Refreshable task')).toBeNull();
+    expect(within(section('In Progress, Blocked & Under Review')).queryByText('Refreshable task')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Completed Tasks/ }));
     expect(within(section('Completed Tasks')).getByText('Refreshable task')).toBeTruthy();
+  });
+
+  it('shows a Blocked owned task under the heading that names Blocked tasks', () => {
+    renderQueue([
+      makeTask({
+        id: '2.1.1.1', sortOrder: 12, title: 'Own blocked task', suggestedAssigneeId: OTHER,
+        actualExecutorId: ME, status: 'blocked', blockedReason: 'Waiting on source data',
+      }),
+    ]);
+    const active = section('In Progress, Blocked & Under Review');
+    expect(within(active).getByText('Own blocked task')).toBeTruthy();
+    expect(within(active).getByText('Blocked')).toBeTruthy();
+    expect(within(active).getByText('Blocked reason: Waiting on source data')).toBeTruthy();
+    expect(within(active).queryByText('No tasks currently in progress, blocked, or under review')).toBeNull();
   });
 
   it('navigates to existing task details without changing task actions', () => {

@@ -117,7 +117,11 @@ export function LoginPage({ members, membersReady }: { members: Member[]; member
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <p className="field-hint" id="password-hint">At least 10 characters.</p>
+              <p className="field-hint" id="password-hint">
+                {backendConfigured
+                  ? 'Use the password provided by the project coordinator.'
+                  : 'At least 10 characters (local preview validation only).'}
+              </p>
             </div>
 
             {errors.length > 0 && (
