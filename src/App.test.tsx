@@ -25,6 +25,18 @@ vi.mock('./lib/supabaseClient', () => ({
   },
 }));
 
+// jsdom does not implement window.scrollTo; model its effect on scrollY so
+// scroll-reset behaviour can be asserted without noisy "Not implemented" logs.
+let scrollY = 0;
+const scrollToMock = vi.fn((_x: number, y: number) => {
+  scrollY = y;
+});
+const originalScrollTo = window.scrollTo;
+
+function setScroll(y: number) {
+  scrollY = y;
+}
+
 function renderApp(hash = '#/login') {
   window.location.hash = hash;
   return render(<App />);
@@ -43,10 +55,16 @@ beforeEach(() => {
   window.localStorage.clear();
   document.documentElement.dataset.theme = 'light';
   window.location.hash = '';
+  scrollY = 0;
+  scrollToMock.mockClear();
+  window.scrollTo = scrollToMock as unknown as typeof window.scrollTo;
+  Object.defineProperty(window, 'scrollY', { get: () => scrollY, configurable: true });
 });
 
 afterEach(() => {
   cleanup();
+  window.scrollTo = originalScrollTo;
+  Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
   window.location.hash = '';
 });
 
@@ -103,6 +121,25 @@ describe('preview shell navigation', () => {
     fireEvent.click(screen.getByRole('link', { name: 'All Tasks' }));
     expect(await screen.findByRole('heading', { name: 'All Tasks' })).toBeTruthy();
     expect(screen.getByText('WBS tree')).toBeTruthy();
+  });
+
+  it('resets window scroll to the top when navigating between pages', async () => {
+    renderApp();
+    await enterPreview();
+    await screen.findByRole('heading', { name: 'Dashboard' });
+    scrollToMock.mockClear();
+
+    setScroll(480);
+    fireEvent.click(screen.getByRole('link', { name: 'All Tasks' }));
+    await screen.findByRole('heading', { name: 'All Tasks' });
+    expect(scrollToMock).toHaveBeenLastCalledWith(0, 0);
+    expect(window.scrollY).toBe(0);
+
+    setScroll(360);
+    fireEvent.click(screen.getByRole('link', { name: 'Reviews' }));
+    await screen.findByRole('heading', { name: 'Reviews' });
+    expect(scrollToMock).toHaveBeenLastCalledWith(0, 0);
+    expect(window.scrollY).toBe(0);
   });
 
   it('searches tasks by ID and title, and shows an empty state for no matches', async () => {

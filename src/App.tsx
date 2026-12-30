@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
+import { ScrollToTop } from './components/ScrollToTop';
 import { ErrorState, LoadingState } from './components/ui';
 import { SessionProvider, useSession } from './context/SessionContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -109,6 +110,7 @@ export default function App() {
     <SessionProvider>
       <ThemeProvider>
         <HashRouter>
+          <ScrollToTop />
           <RoutedApp />
         </HashRouter>
       </ThemeProvider>
