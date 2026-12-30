@@ -151,14 +151,15 @@ export interface DashboardStats {
   completedEffort: number;
 }
 
-/** Per-member weighted progress over their originally Suggested tasks. */
+/** Per-member weighted progress: completed work credited to its Actual Executor. */
 export interface MemberProgress {
   memberId: string;
   displayName: string;
-  /** Expected hours of tasks suggested to and completed by this member. */
+  /** Expected hours of Completed tasks whose Actual Executor is this member. */
   completedEffort: number;
-  /** Expected hours of tasks suggested to this member, excluding any
-   *  Completed by a different Actual Executor. */
+  /** Expected hours of uncompleted tasks suggested to this member, Completed
+   *  tasks with no executor suggested to this member, and Completed tasks
+   *  executed by this member (whoever they were suggested to). */
   eligibleEffort: number;
   /** completedEffort / eligibleEffort * 100, or null when eligibleEffort is 0. */
   percent: number | null;

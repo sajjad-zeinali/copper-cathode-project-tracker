@@ -108,7 +108,7 @@ describe('individualTeamProgress', () => {
     expect(ali.percent).toBeCloseTo(2.941176, 4);
   });
 
-  it('case 2+6: a task suggested to A completed by B leaves A denominator, enters neither numerator', () => {
+  it('case 2+6: a task suggested to A completed by B moves out of A and into B numerator and denominator', () => {
     const progress = byId([
       task('a-by-b', 10, { suggestedAssigneeId: 'ali', actualExecutorId: 'helia', status: 'completed' }),
       task('a-open', 90, { suggestedAssigneeId: 'ali', status: 'not_started' }),
@@ -119,8 +119,9 @@ describe('individualTeamProgress', () => {
     expect(ali.eligibleEffort).toBeCloseTo(90, 6);
     expect(ali.percent).toBe(0);
     const helia = progress.get('helia')!;
-    expect(helia.completedEffort).toBe(0);
-    expect(helia.eligibleEffort).toBeCloseTo(40, 6);
+    expect(helia.completedEffort).toBeCloseTo(10, 6);
+    expect(helia.eligibleEffort).toBeCloseTo(50, 6);
+    expect(helia.percent).toBeCloseTo(20, 6);
   });
 
   it('case 3: a task suggested to A merely started by B stays in A denominator', () => {
@@ -166,18 +167,225 @@ describe('individualTeamProgress', () => {
     expect(withWorkload.map((p) => p.percent)).toEqual([0, 0, 0, 0]);
   });
 
-  it('percent is 100 (never above) when every eligible task was completed by its suggested member', () => {
+  it('percent is 100 (never above) when every owned task was completed by its owner', () => {
     const progress = byId([
       task('a', 60, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'sajjad', status: 'completed' }),
       task('b', 40, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'sajjad', status: 'completed' }),
       task('c', 25, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'ali', status: 'completed' }),
     ]);
+    // Sajjad: 100h self-completed; 25h reassigned out leaves his workload.
     const sajjad = progress.get('sajjad')!;
+    expect(sajjad.completedEffort).toBeCloseTo(100, 6);
+    expect(sajjad.eligibleEffort).toBeCloseTo(100, 6);
     expect(sajjad.percent).toBe(100);
     expect(sajjad.percent!).toBeLessThanOrEqual(100);
-    // The task Ali completed was not suggested to Ali: no numerator credit for Ali.
+    // Ali completed c even though it was suggested to Sajjad: 25h of 25h.
+    const ali = progress.get('ali')!;
+    expect(ali.completedEffort).toBeCloseTo(25, 6);
+    expect(ali.eligibleEffort).toBeCloseTo(25, 6);
+    expect(ali.percent).toBe(100);
+  });
+
+  it('credits a task suggested to Helia but completed by Sajjad to Sajjad only', () => {
+    const progress = byId([
+      task('h-by-s', 2.1, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('h-open', 10, { suggestedAssigneeId: 'helia', status: 'not_started' }),
+      task('s-self', 1.5, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('s-open', 8.5, { suggestedAssigneeId: 'sajjad', status: 'not_started' }),
+    ]);
+    const helia = progress.get('helia')!;
+    expect(helia.completedEffort).toBeCloseTo(0, 6);
+    expect(helia.eligibleEffort).toBeCloseTo(10, 6);
+    expect(helia.percent).toBe(0);
+    const sajjad = progress.get('sajjad')!;
+    expect(sajjad.completedEffort).toBeCloseTo(3.6, 6);
+    expect(sajjad.eligibleEffort).toBeCloseTo(12.1, 6);
+    expect(sajjad.percent).toBeCloseTo((3.6 / 12.1) * 100, 6);
     expect(progress.get('ali')!.completedEffort).toBe(0);
-    expect(progress.get('ali')!.percent).toBeNull();
+    expect(progress.get('tahura')!.completedEffort).toBe(0);
+  });
+
+  it('credits a task suggested to Ali but completed by Tahura to Tahura only', () => {
+    const progress = byId([
+      task('a-by-t', 4, { suggestedAssigneeId: 'ali', actualExecutorId: 'tahura', status: 'completed' }),
+      task('a-open', 6, { suggestedAssigneeId: 'ali', status: 'not_started' }),
+      task('t-open', 10, { suggestedAssigneeId: 'tahura', status: 'not_started' }),
+    ]);
+    expect(progress.get('ali')!.eligibleEffort).toBeCloseTo(6, 6);
+    expect(progress.get('ali')!.completedEffort).toBe(0);
+    expect(progress.get('tahura')!.completedEffort).toBeCloseTo(4, 6);
+    expect(progress.get('tahura')!.eligibleEffort).toBeCloseTo(14, 6);
+    expect(progress.get('tahura')!.percent).toBeCloseTo((4 / 14) * 100, 6);
+  });
+
+  it('keeps a task suggested to one member but started by another with the suggested member', () => {
+    const progress = byId([
+      task('a-started-by-t', 12, { suggestedAssigneeId: 'ali', actualExecutorId: 'tahura', status: 'in_progress' }),
+      task('a-submitted-by-t', 8, { suggestedAssigneeId: 'ali', actualExecutorId: 'tahura', status: 'under_review' }),
+    ]);
+    expect(progress.get('ali')!.eligibleEffort).toBeCloseTo(20, 6);
+    expect(progress.get('ali')!.completedEffort).toBe(0);
+    expect(progress.get('tahura')!.eligibleEffort).toBe(0);
+    expect(progress.get('tahura')!.completedEffort).toBe(0);
+    expect(progress.get('tahura')!.percent).toBeNull();
+  });
+
+  it('keeps a completed task with a missing Actual Executor in the suggested workload, with no completed credit', () => {
+    const progress = individualTeamProgress([
+      task('no-executor', 7, { suggestedAssigneeId: 'helia', actualExecutorId: null, status: 'completed' }),
+      task('h-open', 3, { suggestedAssigneeId: 'helia', status: 'not_started' }),
+      task('orphan-no-executor', 5, { suggestedAssigneeId: null, actualExecutorId: null, status: 'completed' }),
+    ], members);
+    for (const p of progress) {
+      expect(p.completedEffort, p.memberId).toBe(0);
+    }
+    // The 7h stays in Helia's denominator; the 5h with no suggested assignee belongs to nobody.
+    expect(progress.find((p) => p.memberId === 'helia')!.eligibleEffort).toBeCloseTo(10, 6);
+    expect(progress.find((p) => p.memberId === 'helia')!.percent).toBe(0);
+    expect(progress.reduce((sum, p) => sum + p.eligibleEffort, 0)).toBeCloseTo(10, 6);
+
+    // A member whose only workload is a null-executor Completed task has 0%, not null.
+    const sole = byId([task('sole-no-executor', 4, { suggestedAssigneeId: 'tahura', actualExecutorId: null, status: 'completed' })]);
+    expect(sole.get('tahura')!.eligibleEffort).toBeCloseTo(4, 6);
+    expect(sole.get('tahura')!.completedEffort).toBe(0);
+    expect(sole.get('tahura')!.percent).toBe(0);
+  });
+
+  it('transfers workload and completed credit to a valid team-member executor, including with no suggested assignee', () => {
+    const progress = byId([
+      task('h-by-s', 6.6, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('h-open', 175.6, { suggestedAssigneeId: 'helia', status: 'not_started' }),
+      task('null-suggested-by-t', 2, { suggestedAssigneeId: null, actualExecutorId: 'tahura', status: 'completed' }),
+    ]);
+    expect(progress.get('helia')!.eligibleEffort).toBeCloseTo(175.6, 6);
+    expect(progress.get('helia')!.completedEffort).toBe(0);
+    const sajjad = progress.get('sajjad')!;
+    expect(sajjad.completedEffort).toBeCloseTo(6.6, 6);
+    expect(sajjad.eligibleEffort).toBeCloseTo(6.6, 6);
+    expect(sajjad.percent).toBe(100);
+    const tahura = progress.get('tahura')!;
+    expect(tahura.completedEffort).toBeCloseTo(2, 6);
+    expect(tahura.eligibleEffort).toBeCloseTo(2, 6);
+    expect(tahura.percent).toBe(100);
+  });
+
+  it('excludes completed tasks with a non-member Actual Executor from all denominators and numerators', () => {
+    const progress = individualTeamProgress([
+      task('ghost-from-helia', 4, { suggestedAssigneeId: 'helia', actualExecutorId: 'ghost', status: 'completed' }),
+      task('h-open', 6, { suggestedAssigneeId: 'helia', status: 'not_started' }),
+      task('ghost-no-suggested', 3, { suggestedAssigneeId: null, actualExecutorId: 'ghost', status: 'completed' }),
+    ], members);
+    for (const p of progress) {
+      expect(p.completedEffort, p.memberId).toBe(0);
+    }
+    expect(progress.find((p) => p.memberId === 'helia')!.eligibleEffort).toBeCloseTo(6, 6);
+    expect(progress.find((p) => p.memberId === 'helia')!.percent).toBe(0);
+    expect(progress.reduce((sum, p) => sum + p.eligibleEffort, 0)).toBeCloseTo(6, 6);
+  });
+
+  it('reproduces the live Helia 177.6h -> 175.6h shift when 1.2.3.1 (2.0h) becomes Completed', () => {
+    const remainingHelia = task('helia-remaining', 175.6, { suggestedAssigneeId: 'helia', status: 'not_started' });
+    const completed_1412 = task('1.4.1.2', 2.1, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'completed' });
+    const completed_1421 = task('1.4.2.1', 2.5, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'completed' });
+    const underReview_1231 = task('1.2.3.1', 2.0, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'under_review' });
+    const completed_1231 = task('1.2.3.1', 2.0, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'completed' });
+
+    expect(byId([underReview_1231, completed_1412, completed_1421, remainingHelia]).get('helia')!.eligibleEffort)
+      .toBeCloseTo(177.6, 6);
+    const after = byId([completed_1231, completed_1412, completed_1421, remainingHelia]);
+    expect(after.get('helia')!.eligibleEffort).toBeCloseTo(175.6, 6);
+    expect(after.get('sajjad')!.completedEffort).toBeCloseTo(6.6, 6);
+    expect(after.get('sajjad')!.eligibleEffort).toBeCloseTo(6.6, 6);
+  });
+
+  it('handles multiple reassigned completed tasks and reciprocal reassignments without double counting', () => {
+    const progress = individualTeamProgress([
+      task('h-by-s1', 2, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('h-by-s2', 3, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('s-by-h', 4, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'helia', status: 'completed' }),
+      task('a-by-t', 5, { suggestedAssigneeId: 'ali', actualExecutorId: 'tahura', status: 'completed' }),
+      task('self-s', 6, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('open-h', 10, { suggestedAssigneeId: 'helia', status: 'not_started' }),
+    ], members);
+    const expected: Record<string, { done: number; eligible: number }> = {
+      tahura: { done: 5, eligible: 5 },
+      helia: { done: 4, eligible: 14 }, // 4 executed + 10 suggested open
+      sajjad: { done: 11, eligible: 11 }, // 2+3+6 executed; 4 suggested out
+      ali: { done: 0, eligible: 0 },
+    };
+    for (const p of progress) {
+      expect(p.completedEffort, p.memberId).toBeCloseTo(expected[p.memberId].done, 6);
+      expect(p.eligibleEffort, p.memberId).toBeCloseTo(expected[p.memberId].eligible, 6);
+      expect(p.percent, p.memberId).toBeCloseTo(
+        expected[p.memberId].eligible > 0
+          ? (expected[p.memberId].done / expected[p.memberId].eligible) * 100
+          : 0,
+        6,
+      );
+    }
+    expect(progress.reduce((s, p) => s + p.completedEffort, 0)).toBeCloseTo(20, 6);
+    expect(progress.reduce((s, p) => s + p.eligibleEffort, 0)).toBeCloseTo(30, 6);
+  });
+
+  it('handles zero-hour and missing-effort tasks without NaN/Infinity and reports zero-denominator as null', () => {
+    const progress = individualTeamProgress([
+      task('zero-self', 0, { suggestedAssigneeId: 'ali', actualExecutorId: 'ali', status: 'completed' }),
+      task('zero-reassigned', 0, { suggestedAssigneeId: 'ali', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('missing-effort', undefined as unknown as number, {
+        suggestedAssigneeId: 'ali', actualExecutorId: 'sajjad', status: 'completed',
+      }),
+    ], members);
+    for (const p of progress) {
+      expect(Number.isFinite(p.completedEffort), p.memberId).toBe(true);
+      expect(Number.isFinite(p.eligibleEffort), p.memberId).toBe(true);
+      expect(p.completedEffort, p.memberId).toBe(0);
+      expect(p.eligibleEffort, p.memberId).toBe(0);
+      expect(p.percent, p.memberId).toBeNull();
+    }
+  });
+
+  it('reconciles every task exactly once across the four members and keeps percentages exact', () => {
+    const tasks = [
+      task('h-by-s', 2.5, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('a-by-t', 3.5, { suggestedAssigneeId: 'ali', actualExecutorId: 'tahura', status: 'completed' }),
+      task('s-self', 4, { suggestedAssigneeId: 'sajjad', actualExecutorId: 'sajjad', status: 'completed' }),
+      task('null-suggested', 1, { suggestedAssigneeId: null, actualExecutorId: 'ali', status: 'completed' }),
+      task('no-executor', 2, { suggestedAssigneeId: 'tahura', actualExecutorId: null, status: 'completed' }),
+      task('open-h', 5, { suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'in_progress' }),
+      task('open-s', 6, { suggestedAssigneeId: 'sajjad', status: 'not_started' }),
+      task('open-a', 7, { suggestedAssigneeId: 'ali', status: 'blocked' }),
+      task('open-t', 8, { suggestedAssigneeId: 'tahura', status: 'under_review', actualExecutorId: 'tahura' }),
+      task('unknown-executor', 9, { suggestedAssigneeId: 'helia', actualExecutorId: 'ghost', status: 'completed' }),
+    ];
+    const progress = individualTeamProgress(tasks, members);
+    // Every task with a member owner contributes to exactly one denominator;
+    // completed tasks with a known member executor contribute to exactly one numerator.
+    const memberIds = new Set(members.map((m) => m.id));
+    const owner = (t: Task): string | null => {
+      if (t.status !== 'completed' || t.actualExecutorId === null) return t.suggestedAssigneeId;
+      return memberIds.has(t.actualExecutorId) ? t.actualExecutorId : null;
+    };
+    const expectedDenominator = tasks.reduce(
+      (sum, t) => sum + (owner(t) && memberIds.has(owner(t)!) ? t.effort.expected : 0),
+      0,
+    );
+    const expectedNumerator = tasks.reduce(
+      (sum, t) => sum + (t.status === 'completed' && t.actualExecutorId && memberIds.has(t.actualExecutorId) ? t.effort.expected : 0),
+      0,
+    );
+    expect(progress.reduce((s, p) => s + p.eligibleEffort, 0)).toBeCloseTo(expectedDenominator, 6);
+    expect(progress.reduce((s, p) => s + p.completedEffort, 0)).toBeCloseTo(expectedNumerator, 6);
+    for (const p of progress) {
+      expect(p.completedEffort).toBeLessThanOrEqual(p.eligibleEffort);
+      expect(p.percent).toBe(p.eligibleEffort > 0 ? (p.completedEffort / p.eligibleEffort) * 100 : null);
+    }
+    expect(progress.find((p) => p.memberId === 'sajjad')!.completedEffort).toBeCloseTo(6.5, 6);
+    expect(progress.find((p) => p.memberId === 'sajjad')!.eligibleEffort).toBeCloseTo(12.5, 6);
+    // no-executor (2h suggested to Tahura) stays in Tahura's denominator with no credit;
+    // unknown-executor (9h suggested to Helia) is excluded from every member.
+    expect(progress.find((p) => p.memberId === 'tahura')!.eligibleEffort).toBeCloseTo(13.5, 6);
+    expect(progress.find((p) => p.memberId === 'tahura')!.completedEffort).toBeCloseTo(3.5, 6);
+    expect(progress.find((p) => p.memberId === 'helia')!.eligibleEffort).toBeCloseTo(5, 6);
   });
 
   it('leaves the overall dashboardStats weighted progress unchanged', () => {
@@ -361,12 +569,12 @@ describe('prebuilt task index parity', () => {
     expect(stats.weightedPercent).toBeCloseTo((5 / 735.5) * 100, 6);
 
     const progress = new Map(individualTeamProgress(tasks, members).map((p) => [p.memberId, p]));
-    // Ali: 2h completed of 3h suggested (t1 + under_review t3); t2 suggested
-    // to Helia but completed by Ali leaves Helia's denominator and credits nobody.
+    // Ali: t1 (2h) + t2 (3h, suggested to Helia but completed by Ali) = 5h
+    // completed of 6h owned (t3, 1h under review, stays with its suggested owner).
     // Helia retains only t4 (1h, under review) in her denominator.
-    expect(progress.get('ali')!.completedEffort).toBe(2);
-    expect(progress.get('ali')!.eligibleEffort).toBe(3);
-    expect(progress.get('ali')!.percent).toBeCloseTo((2 / 3) * 100, 6);
+    expect(progress.get('ali')!.completedEffort).toBe(5);
+    expect(progress.get('ali')!.eligibleEffort).toBe(6);
+    expect(progress.get('ali')!.percent).toBeCloseTo((5 / 6) * 100, 6);
     expect(progress.get('helia')!.eligibleEffort).toBe(1);
     expect(progress.get('helia')!.completedEffort).toBe(0);
     expect(progress.get('helia')!.percent).toBe(0);

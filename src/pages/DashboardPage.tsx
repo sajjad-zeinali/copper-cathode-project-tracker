@@ -109,8 +109,8 @@ export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Memb
       <section className="panel" aria-labelledby="individual-progress-heading">
         <h2 id="individual-progress-heading">Individual Team Progress</h2>
         <p className="team-progress-note">
-          Based on each member&apos;s suggested tasks. A task completed by someone else no
-          longer counts against the member it was suggested to.
+          Based on suggested and completed work. A task completed by someone else leaves the
+          Suggested Assignee&apos;s workload and is credited to its Actual Executor.
         </p>
         {teamProgress.length === 0 ? (
           <p className="muted">No team members to show.</p>

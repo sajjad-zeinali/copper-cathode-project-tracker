@@ -89,16 +89,27 @@ export function dashboardStats(tasks: Task[]): DashboardStats {
 }
 
 /**
- * Weighted individual progress per member, from Suggested tasks.
+ * Weighted individual progress per member: completed work is attributed to the
+ * Actual Executor, not to the advisory Suggested Assignee.
  *
- * Numerator: Expected hours where Suggested Assignee === member,
- * Actual Executor === member and status === 'completed'.
- * Denominator: Expected hours where Suggested Assignee === member, EXCEPT
- * tasks Completed by a different Actual Executor (those leave the original
- * member's denominator and never enter their numerator; they enter the
- * executor's numerator only when also suggested to that executor).
- * Tasks not yet Completed stay in the denominator even if started/submitted
- * by someone else. Percent is null (no eligible workload) when the
+ * Numerator (Completed Hours): Expected hours of tasks where status ===
+ * 'completed' and Actual Executor === member, regardless of Suggested Assignee.
+ *
+ * Denominator (Assigned Workload): Expected hours of tasks owned by this member
+ * after attribution:
+ *  - Not Completed: stays with the Suggested Assignee, even if started or
+ *    submitted by someone else.
+ *  - Completed by the Suggested Assignee: stays in that member's denominator
+ *    and numerator (counted once).
+ *  - Completed by a different Actual Executor who is a team member: leaves the
+ *    original Suggested Assignee's denominator, enters the executor's
+ *    denominator and numerator (once, never double-counted).
+ *  - Completed with a missing Actual Executor (null): stays in the original
+ *    Suggested Assignee's denominator and is credited to nobody's completed
+ *    hours.
+ *  - Completed by a non-member Actual Executor: excluded from every member's
+ *    denominator and credited to nobody.
+ * Zero or non-finite expected hours contribute 0; percent is null when the
  * denominator is 0 — never NaN/Infinity.
  */
 export function individualTeamProgress(tasks: Task[], members: Member[]): MemberProgress[] {
@@ -108,14 +119,25 @@ export function individualTeamProgress(tasks: Task[], members: Member[]): Member
     if (!totals.has(member.id)) totals.set(member.id, { completedEffort: 0, eligibleEffort: 0 });
   }
   for (const task of tasks) {
-    if (!task.suggestedAssigneeId) continue;
-    const acc = totals.get(task.suggestedAssigneeId);
-    if (!acc) continue;
+    const expected = task.effort.expected;
+    const hours = Number.isFinite(expected) ? expected : 0;
     const isCompleted = task.status === 'completed';
-    const completedByOther = isCompleted && task.actualExecutorId !== task.suggestedAssigneeId;
-    if (!completedByOther) acc.eligibleEffort += task.effort.expected;
-    if (isCompleted && task.actualExecutorId === task.suggestedAssigneeId) {
-      acc.completedEffort += task.effort.expected;
+    const executor = task.actualExecutorId;
+    const executorIsMember = executor !== null && totals.has(executor);
+    // One workload owner per task: a Completed task with a known executor
+    // belongs to that executor (if a team member) and is excluded otherwise;
+    // a task with no executor — Completed or not — stays with its Suggested
+    // Assignee. No member ever receives the same task twice.
+    let workloadOwner = task.suggestedAssigneeId;
+    if (isCompleted && executor) {
+      workloadOwner = executorIsMember ? executor : null;
+    }
+    if (workloadOwner) {
+      const acc = totals.get(workloadOwner);
+      if (acc) acc.eligibleEffort += hours;
+    }
+    if (isCompleted && executorIsMember) {
+      totals.get(executor)!.completedEffort += hours;
     }
   }
   return members.map((member) => {

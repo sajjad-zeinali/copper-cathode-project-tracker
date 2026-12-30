@@ -121,7 +121,8 @@ describe('Dashboard individual team progress', () => {
       makeTask({ id: 'a-open', suggestedAssigneeId: 'ali', effort: withHours(165) }),
       makeTask({ id: 'h-done', suggestedAssigneeId: 'helia', actualExecutorId: 'helia', status: 'completed', effort: withHours(50) }),
       makeTask({ id: 't-open', suggestedAssigneeId: 'tahura', effort: withHours(20) }),
-      // Completed by Ali but suggested to Sajjad: leaves Sajjad denominator, no credit anywhere.
+      // Completed by Ali but suggested to Sajjad: leaves Sajjad's workload and
+      // is credited to Ali's completed hours and workload.
       makeTask({ id: 's-by-ali', suggestedAssigneeId: 'sajjad', actualExecutorId: 'ali', status: 'completed', effort: withHours(10) }),
     ]);
 
@@ -134,9 +135,9 @@ describe('Dashboard individual team progress', () => {
       expect.stringContaining('Sajjad'),
       expect.stringContaining('Ali'),
     ]);
-    // Ali: 5h of 170h = 2.9%; Helia 50/50 = 100%.
-    expect(within(sectionEl).getByText('2.9%')).toBeTruthy();
-    expect(within(sectionEl).getByText('5h of 170h')).toBeTruthy();
+    // Ali: 5h self-completed + 10h reassigned = 15h of 180h = 8.3%; Helia 50/50 = 100%.
+    expect(within(sectionEl).getByText('8.3%')).toBeTruthy();
+    expect(within(sectionEl).getByText('15h of 180h')).toBeTruthy();
     expect(within(sectionEl).getByText('100.0%')).toBeTruthy();
     expect(within(sectionEl).getByText('50h of 50h')).toBeTruthy();
     // Tahura 0%; Sajjad has no eligible workload after the completed-by-other exclusion.
@@ -152,10 +153,26 @@ describe('Dashboard individual team progress', () => {
     expect(values).toHaveLength(4);
     expect(values).toContain(100);
     expect(values).toContain(0);
-    expect(values.some((v) => Math.abs(v - (5 / 170) * 100) < 1e-9)).toBe(true);
+    expect(values.some((v) => Math.abs(v - (15 / 180) * 100) < 1e-9)).toBe(true);
     for (const v of values) {
       if (!Number.isNaN(v)) expect(v).toBeLessThanOrEqual(100);
     }
+  });
+
+  it('credits a completed task to its Actual Executor rather than its Suggested Assignee', () => {
+    renderDashboard([
+      makeTask({ id: 'h-by-s', suggestedAssigneeId: 'helia', actualExecutorId: 'sajjad', status: 'completed', effort: withHours(2.5) }),
+      makeTask({ id: 'h-open', suggestedAssigneeId: 'helia', effort: withHours(7.5) }),
+      makeTask({ id: 's-self', suggestedAssigneeId: 'sajjad', actualExecutorId: 'sajjad', status: 'completed', effort: withHours(1.5) }),
+      makeTask({ id: 's-open', suggestedAssigneeId: 'sajjad', effort: withHours(8.5) }),
+    ]);
+    const sectionEl = screen.getByRole('region', { name: 'Individual Team Progress' });
+    // Helia: 2.5h suggested-to-her work completed by Sajjad leaves her workload.
+    expect(within(sectionEl).getByText('0h of 7.5h')).toBeTruthy();
+    expect(within(sectionEl).getByText('0.0%')).toBeTruthy();
+    // Sajjad: 2.5h reassigned + 1.5h self-completed = 4h of 12.5h = 32.0%.
+    expect(within(sectionEl).getByText('4h of 12.5h')).toBeTruthy();
+    expect(within(sectionEl).getByText('32.0%')).toBeTruthy();
   });
 
   it('shows all four members with an empty state when there is no data at all', () => {
