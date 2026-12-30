@@ -82,21 +82,12 @@ function renderDashboard(tasks: Task[], members: Member[] = MEMBERS) {
   );
 }
 
-function renderDashboardAs(
-  tasks: Task[],
-  memberId: string,
-  members: Member[] = MEMBERS,
-  recordedDecisionIds?: ReadonlySet<string>,
-) {
+function renderDashboardAs(tasks: Task[], memberId: string, members: Member[] = MEMBERS) {
   return render(
     <SessionProvider>
       <PreviewMember memberId={memberId}>
         <MemoryRouter>
-          <DashboardPage
-            tasks={tasks}
-            members={members}
-            recordedDecisionIds={recordedDecisionIds}
-          />
+          <DashboardPage tasks={tasks} members={members} />
         </MemoryRouter>
       </PreviewMember>
     </SessionProvider>,
@@ -242,7 +233,7 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(pendingReviewCount()).toBe(0);
   });
 
-  it('excludes contributor-only tasks in In Progress, Blocked and Not Started states', () => {
+  it('excludes contributor-only In Progress work, but does not block an otherwise executable Next Task', () => {
     renderDashboardAs([
       makeTask({ id: 'contrib-ip', sortOrder: 1, status: 'in_progress', suggestedAssigneeId: ALI, actualExecutorId: ALI, contributors: [SAJJAD] }),
       makeTask({ id: 'contrib-new', sortOrder: 2, status: 'not_started', suggestedAssigneeId: SAJJAD, actualExecutorId: null, contributors: [SAJJAD] }),
@@ -250,9 +241,31 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     ], SAJJAD);
 
     expect(inProgressIds()).toEqual(['owned']);
-    expect(nextTaskIds()).toEqual([]);
-    expect(myTaskIds()).toEqual(['owned']);
+    expect(nextTaskIds()).toEqual(['contrib-new']);
+    expect(myTaskIds()).toEqual(['owned', 'contrib-new']);
     expect(waitingIds()).toEqual([]);
+  });
+
+  it('allows contributor authorship on a Next Task while A4 still bars reviewing that same task', () => {
+    const doneDep = makeTask({ id: 'done-dep', sortOrder: 1, status: 'completed', actualExecutorId: HELIA });
+    renderDashboardAs([
+      doneDep,
+      makeTask({
+        id: 'contrib-ready', sortOrder: 2, status: 'not_started', suggestedAssigneeId: SAJJAD,
+        actualExecutorId: null, contributors: [SAJJAD], hardDependencyIds: ['done-dep'],
+      }),
+      makeTask({
+        id: 'contrib-under-review', sortOrder: 3, status: 'under_review',
+        suggestedAssigneeId: ALI, actualExecutorId: ALI, contributors: [SAJJAD],
+      }),
+    ], SAJJAD);
+
+    // Contributor authorship is not an execution restriction.
+    expect(nextTaskIds()).toEqual(['contrib-ready']);
+    expect(inProgressIds()).toEqual([]);
+    // A4 reviewer independence is unchanged: a contributor cannot review their own task.
+    expect(waitingIds()).toEqual([]);
+    expect(pendingReviewCount()).toBe(0);
   });
 
   it('places a genuinely ready suggested-assignee-only task in Next Tasks and keeps reviewer-only tasks in Waiting for review', () => {
@@ -396,23 +409,32 @@ describe('Dashboard My Tasks and Waiting for review', () => {
     expect(inProgressIds()).toEqual(['started-by-me']);
   });
 
-  it('unlocks DEC-gated Next Tasks once their decision is recorded, without changing assignments or statuses', () => {
-    const tasks = [
-      makeTask({ id: 'gated', sortOrder: 1, status: 'not_started', suggestedAssigneeId: SAJJAD, decRefs: ['DEC-08'] }),
-      makeTask({ id: 'plain', sortOrder: 2, status: 'not_started', suggestedAssigneeId: SAJJAD }),
-    ];
+  it('fails closed on DEC gates even when decision IDs are recorded, while ungated tasks stay eligible', () => {
+    // The Project Decisions Register has no structured gate-satisfaction
+    // outcome, so recorded decision IDs (or their free text) never unlock a
+    // DEC-referenced Next Task. DEC-gated work stays visible in All Tasks.
+    const doneDep = makeTask({ id: 'done-dep', sortOrder: 1, status: 'completed', actualExecutorId: HELIA });
+    renderDashboardAs([
+      doneDep,
+      makeTask({
+        id: 'gated-single', sortOrder: 2, status: 'not_started', suggestedAssigneeId: SAJJAD,
+        decRefs: ['DEC-08'], gateText: 'decision gate DEC-08',
+      }),
+      makeTask({
+        id: 'gated-multi', sortOrder: 3, status: 'not_started', suggestedAssigneeId: SAJJAD,
+        decRefs: ['DEC-01', 'DEC-08'], gateText: 'decision gate DEC-01, DEC-08',
+        hardDependencyIds: ['done-dep'],
+      }),
+      makeTask({
+        id: 'gated-missing-record', sortOrder: 4, status: 'not_started', suggestedAssigneeId: SAJJAD,
+        decRefs: ['DEC-99'], gateText: 'decision gate DEC-99',
+      }),
+      makeTask({ id: 'ungated', sortOrder: 5, status: 'not_started', suggestedAssigneeId: SAJJAD }),
+    ], SAJJAD);
 
-    const { unmount } = renderDashboardAs(tasks, SAJJAD);
-    expect(nextTaskIds()).toEqual(['plain']);
-    unmount();
-
-    renderDashboardAs(tasks, SAJJAD, MEMBERS, new Set(['DEC-08']));
-    expect(nextTaskIds()).toEqual(['gated', 'plain']);
+    expect(nextTaskIds()).toEqual(['ungated']);
     expect(inProgressIds()).toEqual([]);
-    expect(tasks.map((t) => [t.status, t.actualExecutorId, t.suggestedAssigneeId])).toEqual([
-      ['not_started', null, SAJJAD],
-      ['not_started', null, SAJJAD],
-    ]);
+    expect(waitingIds()).toEqual([]);
   });
 
   it('Waiting for review excludes tasks with unmet approval-time hard dependencies', () => {

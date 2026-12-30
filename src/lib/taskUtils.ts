@@ -326,16 +326,21 @@ export function dependencyStatus(
 }
 
 /**
- * A DEC reference is a recorded decision gate, never an outcome to infer.
- * Execution is permitted only once every referenced DEC has a recorded
- * decision; an empty gate list is unrestricted. Conditional dependencies are
- * non-blocking under the approved workflow rules.
+ * Conservative DEC gate check for Next Tasks. `decRefs` (extracted from
+ * `gate_text`) marks a task as gated by one or more DEC decisions. The Project
+ * Decisions Register records agreed decisions, but has no structured field
+ * stating whether a specific task's gate is satisfied, deferred, blocked or not
+ * applicable; a row's existence, title or description is therefore NOT proof
+ * of execution eligibility and is deliberately not consulted here.
+ *
+ * Fail closed: any DEC-referenced task is excluded from Next Tasks until an
+ * explicit, reliable gate-satisfaction outcome exists. Ungated tasks are
+ * unrestricted, and DEC-gated tasks remain visible in All Tasks and other
+ * project views. Conditional dependencies are non-blocking under the approved
+ * workflow rules.
  */
-export function decGatesPermitExecution(
-  task: Task,
-  recordedDecisionIds: ReadonlySet<string> = new Set(),
-): boolean {
-  return task.decRefs.every((ref) => recordedDecisionIds.has(ref));
+export function decGatesPermitExecution(task: Task): boolean {
+  return task.decRefs.length === 0;
 }
 
 export interface DashboardPersonalQueues {
@@ -355,13 +360,15 @@ export interface DashboardPersonalQueues {
  * In Progress never includes Under Review, Blocked, Not Started or Completed
  * work. Next Tasks draws only from `myTasksQueue.readyNext` (Suggested
  * Assignee is the member, Actual Executor is null, every hard dependency is
- * Completed), additionally requiring status Not Started, no contributor
- * authorship (reviewer independence), satisfied DEC gates and a 3-task cap.
+ * Completed), additionally requiring status Not Started, no DEC gate
+ * references (fail closed) and a 3-task cap. Contributor authorship is an A4
+ * reviewer-independence restriction only, never an execution restriction, so
+ * it does not exclude a member from Next Tasks; A4 rules remain intact in
+ * `reviewEligibility`, `pendingReviewsFor` and `approvableReviewsFor`.
  */
 export function dashboardPersonalQueues(
   tasks: Task[],
   userId: string | null,
-  recordedDecisionIds: ReadonlySet<string> = new Set(),
   byId?: Map<string, Task>,
 ): DashboardPersonalQueues {
   if (!userId) return { inProgress: [], nextTasks: [], waitingForReview: [] };
@@ -374,9 +381,8 @@ export function dashboardPersonalQueues(
         (t) =>
           t.status === 'not_started' &&
           t.actualExecutorId === null &&
-          !t.contributors.includes(userId) &&
           !dependencyStatus(t, tasks, index).approvalBlocked &&
-          decGatesPermitExecution(t, recordedDecisionIds),
+          decGatesPermitExecution(t),
       )
       .slice(0, 3),
     waitingForReview: approvableReviewsFor(tasks, userId, index),

@@ -585,24 +585,30 @@ describe('prebuilt task index parity', () => {
 });
 
 describe('decGatesPermitExecution, approvableReviewsFor and dashboardPersonalQueues', () => {
-  it('requires every referenced DEC gate to have a recorded decision', () => {
+  it('fails closed for any DEC reference, irrespective of recorded decisions', () => {
+    // Project decisions have no structured gate-satisfaction outcome, so a
+    // recorded decision ID (or its free text) must never unlock execution.
     const plain = makeTask({ id: 'plain' });
-    const gated = makeTask({ id: 'gated', decRefs: ['DEC-01', 'DEC-08'] });
+    const single = makeTask({ id: 'single', decRefs: ['DEC-08'], gateText: 'decision gate DEC-08' });
+    const multiple = makeTask({ id: 'multiple', decRefs: ['DEC-01', 'DEC-08'], gateText: 'decision gate DEC-01, DEC-08' });
+    const missingRecord = makeTask({ id: 'missing-record', decRefs: ['DEC-99'] });
     expect(decGatesPermitExecution(plain)).toBe(true);
-    expect(decGatesPermitExecution(gated)).toBe(false);
-    expect(decGatesPermitExecution(gated, new Set(['DEC-01']))).toBe(false);
-    expect(decGatesPermitExecution(gated, new Set(['DEC-01', 'DEC-08', 'DEC-11']))).toBe(true);
+    expect(decGatesPermitExecution(single)).toBe(false);
+    expect(decGatesPermitExecution(multiple)).toBe(false);
+    expect(decGatesPermitExecution(missingRecord)).toBe(false);
   });
 
-  it('approvableReviewsFor adds the approval-time hard-dependency guard to pendingReviewsFor', () => {
+  it('approvableReviewsFor preserves A4 independence and adds the approval-time hard-dependency guard', () => {
     const openDep = makeTask({ id: 'open-dep', status: 'in_progress', actualExecutorId: 'helia' });
     const doneDep = makeTask({ id: 'done-dep', status: 'completed', actualExecutorId: 'helia' });
     const tasks = [
       openDep, doneDep,
       makeTask({ id: 'blocked-approval', status: 'under_review', actualExecutorId: 'helia', hardDependencyIds: ['open-dep'] }),
       makeTask({ id: 'self', status: 'under_review', actualExecutorId: 'sajjad' }),
+      makeTask({ id: 'contributor', status: 'under_review', actualExecutorId: 'helia', contributors: ['sajjad'] }),
       makeTask({ id: 'ready', status: 'under_review', actualExecutorId: 'ali', hardDependencyIds: ['done-dep'] }),
     ];
+    // A4 still excludes the contributor-authored task before the dependency guard runs.
     expect(pendingReviewsFor(tasks, 'sajjad').map((t) => t.id)).toEqual(['blocked-approval', 'ready']);
     expect(approvableReviewsFor(tasks, 'sajjad').map((t) => t.id)).toEqual(['ready']);
     expect(approvableReviewsFor(tasks, 'sajjad', tasksById(tasks)).map((t) => t.id)).toEqual(['ready']);
@@ -628,13 +634,31 @@ describe('decGatesPermitExecution, approvableReviewsFor and dashboardPersonalQue
       nextTasks: ['next-1', 'next-2', 'next-3'],
       waitingForReview: ['review'],
     };
-    const actual = dashboardPersonalQueues(tasks, 'sajjad', new Set(), tasksById(tasks));
+    const actual = dashboardPersonalQueues(tasks, 'sajjad', tasksById(tasks));
     expect({
       inProgress: actual.inProgress.map((t) => t.id),
       nextTasks: actual.nextTasks.map((t) => t.id),
       waitingForReview: actual.waitingForReview.map((t) => t.id),
     }).toEqual(expected);
-    expect(dashboardPersonalQueues(tasks, 'sajjad')).toEqual(dashboardPersonalQueues(tasks, 'sajjad', new Set(), tasksById(tasks)));
+    expect(dashboardPersonalQueues(tasks, 'sajjad')).toEqual(dashboardPersonalQueues(tasks, 'sajjad', tasksById(tasks)));
     expect(dashboardPersonalQueues(tasks, null)).toEqual({ inProgress: [], nextTasks: [], waitingForReview: [] });
+  });
+
+  it('keeps dependency, DEC and contributor rules distinct in Next Tasks', () => {
+    const done = makeTask({ id: 'done', sortOrder: 1, status: 'completed' });
+    const open = makeTask({ id: 'open', sortOrder: 2, status: 'in_progress' });
+    const tasks = [
+      done, open,
+      makeTask({
+        id: 'ready-contributor', sortOrder: 3, suggestedAssigneeId: 'sajjad',
+        contributors: ['sajjad'], hardDependencyIds: ['done'],
+      }),
+      makeTask({ id: 'incomplete-dep', sortOrder: 4, suggestedAssigneeId: 'sajjad', hardDependencyIds: ['open'] }),
+      makeTask({ id: 'missing-dep', sortOrder: 5, suggestedAssigneeId: 'sajjad', hardDependencyIds: ['nonexistent'] }),
+      makeTask({ id: 'dec-gated', sortOrder: 6, suggestedAssigneeId: 'sajjad', decRefs: ['DEC-01'] }),
+      makeTask({ id: 'conditional', sortOrder: 7, suggestedAssigneeId: 'sajjad', conditionalDependencyIds: ['open'] }),
+    ];
+    expect(dashboardPersonalQueues(tasks, 'sajjad').nextTasks.map((t) => t.id))
+      .toEqual(['ready-contributor', 'conditional']);
   });
 });

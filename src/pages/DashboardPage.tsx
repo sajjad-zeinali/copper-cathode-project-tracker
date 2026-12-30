@@ -19,23 +19,14 @@ function teamOrder(displayName: string): number {
   return index === -1 ? TEAM_DISPLAY_ORDER.length : index;
 }
 
-export function DashboardPage({
-  tasks,
-  members,
-  recordedDecisionIds,
-}: {
-  tasks: Task[];
-  members: Member[];
-  /** Decision IDs recorded in the Project Decisions Register; DEC gates remain closed without them. */
-  recordedDecisionIds?: ReadonlySet<string>;
-}) {
+export function DashboardPage({ tasks, members }: { tasks: Task[]; members: Member[] }) {
   const { currentUserId } = useSession();
   const stats = useMemo(() => dashboardStats(tasks), [tasks]);
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const tasksByIdMap = useMemo(() => tasksById(tasks), [tasks]);
   const personal = useMemo(
-    () => dashboardPersonalQueues(tasks, currentUserId, recordedDecisionIds, tasksByIdMap),
-    [tasks, currentUserId, recordedDecisionIds, tasksByIdMap],
+    () => dashboardPersonalQueues(tasks, currentUserId, tasksByIdMap),
+    [tasks, currentUserId, tasksByIdMap],
   );
   const currentMember = useMemo(
     () => members.find((m) => m.id === currentUserId) ?? null,
